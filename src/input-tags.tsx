@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Chip } from './chip.js';
 import { Input } from './input.js';
 import { useValue } from './use-value.js';
@@ -11,18 +11,30 @@ export function InputTags({
 }: State<readonly string[]> & { label: string; removeLabel?: string }) {
   const [items, set] = useValue<readonly string[]>(state, []),
     [text, edit] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  function remove(s: string) {
+    set(items.filter((x) => x !== s));
+    input.current?.focus();
+  }
   return (
     <div className="neu-input-tags__control">
       {items.map((s) => (
         <Chip
           key={s}
           removeLabel={removeLabel + ' ' + s}
-          onRemove={() => set(items.filter((x) => x !== s))}
+          onRemove={() => remove(s)}
+          onRemoveKeyDown={(e) => {
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+              e.preventDefault();
+              remove(s);
+            }
+          }}
         >
           {s}
         </Chip>
       ))}
       <Input
+        ref={input}
         label={label}
         value={text}
         onChange={(e) => edit(e.target.value)}

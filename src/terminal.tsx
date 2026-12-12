@@ -9,6 +9,9 @@ export function Terminal({
 }) {
   const [history, set] = useState<string[]>([]),
     [text, edit] = useState('');
+  const [commands, remember] = useState<string[]>([]),
+    [cursor, seek] = useState<number | null>(null),
+    [draft, preserve] = useState('');
   return (
     <form
       className="neu-terminal"
@@ -16,6 +19,9 @@ export function Terminal({
         e.preventDefault();
         if (!text.trim()) return;
         set([...history, '> ' + text, onCommand(text)]);
+        remember((prev) => [...prev, text]);
+        seek(null);
+        preserve('');
         edit('');
       }}
     >
@@ -31,7 +37,30 @@ export function Terminal({
           autoComplete="off"
           aria-label={label}
           value={text}
-          onChange={(e) => edit(e.target.value)}
+          onChange={(e) => {
+            edit(e.target.value);
+            seek(null);
+          }}
+          onKeyDown={(e) => {
+            if (
+              e.nativeEvent.isComposing ||
+              !commands.length ||
+              !['ArrowUp', 'ArrowDown'].includes(e.key)
+            )
+              return;
+            if (cursor === null && e.key === 'ArrowDown') return;
+            e.preventDefault();
+            if (cursor === null) preserve(text);
+            const next = Math.max(
+              0,
+              Math.min(
+                commands.length,
+                (cursor ?? commands.length) + (e.key === 'ArrowUp' ? -1 : 1),
+              ),
+            );
+            seek(next === commands.length ? null : next);
+            edit(commands[next] ?? draft);
+          }}
         />
       </div>
     </form>

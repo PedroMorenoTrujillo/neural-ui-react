@@ -27,7 +27,11 @@ export function Alert({
         (outline ? ' neu-alert--outline' : ' neu-alert--soft')
       }
     >
-      <span aria-hidden="true" className="neu-alert__icon">
+      <span
+        aria-hidden="true"
+        className="neu-alert__icon"
+        style={{ inlineSize: '1.1em' }}
+      >
         {tone === 'success'
           ? '✓'
           : tone === 'warning' || tone === 'danger'

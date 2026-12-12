@@ -29,6 +29,10 @@ export function StatsCard({
                   aria-hidden="true"
                   style={{
                     display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flex: 'none',
+                    lineHeight: 1,
                     width: '0.875rem',
                     height: '0.875rem',
                   }}
@@ -37,7 +41,7 @@ export function StatsCard({
                 </span>
               )}{' '}
               {change > 0 ? '+' : ''}
-              {change}%
+              {change < 0 ? '−' + Math.abs(change) : change}%
             </span>
             {comparison && (
               <span className="neu-stats-card__label">{comparison}</span>

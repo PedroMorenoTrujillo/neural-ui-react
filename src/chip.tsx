@@ -7,12 +7,14 @@ export function Chip({
   tone = 'neutral',
   disabled,
   onRemove,
+  onRemoveKeyDown,
   removeLabel = 'Remove',
 }: {
   children: ReactNode;
   tone?: Tone;
   disabled?: boolean;
   onRemove?: () => void;
+  onRemoveKeyDown?: React.KeyboardEventHandler<HTMLButtonElement>;
   removeLabel?: string;
 }) {
   return (
@@ -24,6 +26,7 @@ export function Chip({
           className="neu-chip__remove"
           disabled={disabled}
           onClick={onRemove}
+          onKeyDown={onRemoveKeyDown}
           aria-label={removeLabel}
         >
           <Icon name="close" />

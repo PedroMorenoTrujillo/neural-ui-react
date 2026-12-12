@@ -924,6 +924,11 @@
         "type": "(() => void)"
       },
       {
+        "name": "onRemoveKeyDown",
+        "required": false,
+        "type": "KeyboardEventHandler<HTMLButtonElement>"
+      },
+      {
         "name": "removeLabel",
         "required": false,
         "type": "string"
