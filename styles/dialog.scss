@@ -1,0 +1,11 @@
+.neu-react-dialog {box-sizing:border-box;color:var(--neu-text);background:var(--neu-surface);border:1px solid var(--neu-border);border-radius:var(--neu-radius-lg);box-shadow:var(--neu-shadow-lg);padding:0;margin:auto;inline-size:min(calc(100vw - 2rem),var(--_neu-dialog-width));max-block-size:var(--neu-dialog-max-height,90dvh);font-family:var(--neu-font-sans);overflow:auto;overscroll-behavior:contain}
+.neu-react-dialog--sm{--_neu-dialog-width:var(--neu-dialog-width-sm,400px)}.neu-react-dialog--md{--_neu-dialog-width:var(--neu-dialog-width-md,560px)}.neu-react-dialog--lg{--_neu-dialog-width:var(--neu-dialog-width-lg,720px)}.neu-react-dialog--xl{--_neu-dialog-width:var(--neu-dialog-width-xl,900px)}.neu-react-dialog--full{--_neu-dialog-width:var(--neu-dialog-width-full,1120px)}
+.neu-react-dialog::backdrop{background:var(--neu-overlay-bg);backdrop-filter:blur(4px)}
+.neu-react-dialog__header,.neu-react-dialog__footer{display:flex;align-items:center;gap:var(--neu-space-3);padding:var(--neu-space-4) var(--neu-space-6)}
+.neu-react-dialog__header{justify-content:space-between;border-block-end:1px solid var(--neu-border)}
+.neu-react-dialog__header h2{margin:0;font-size:var(--neu-text-lg)}
+.neu-react-dialog__body{padding:var(--neu-space-5) var(--neu-space-6)}
+.neu-react-dialog__footer{justify-content:flex-end;border-block-start:1px solid var(--neu-border);flex-wrap:wrap}
+.neu-react-dialog__close{background:transparent;color:inherit;border:0;border-radius:var(--neu-radius-sm);min-inline-size:2.5rem;min-block-size:2.5rem;font:inherit;font-size:1.5rem;cursor:pointer}
+.neu-react-dialog__close:hover{background:var(--neu-surface-2)}
+.neu-react-dialog :focus-visible{outline:2px solid var(--neu-border-focus);outline-offset:2px}

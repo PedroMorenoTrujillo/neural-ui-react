@@ -1,0 +1,13 @@
+.neu-react-table{font-family:var(--neu-font-sans);color:var(--neu-text);background:var(--neu-surface);border-radius:var(--neu-radius);border:1px solid var(--neu-border);min-inline-size:0}
+.neu-react-table__scroll{overflow-x:auto;border-radius:inherit}
+.neu-react-table table{border-collapse:collapse;inline-size:100%;text-align:start;font-size:var(--neu-text-sm)}
+.neu-react-table caption,.neu-react-table th,.neu-react-table td{padding:var(--neu-space-3) var(--neu-space-4);text-align:start}
+.neu-react-table caption{font-weight:600;background:var(--neu-surface);border-block-end:1px solid var(--neu-border)}
+.neu-react-table th{background:var(--neu-surface-2);white-space:nowrap}
+.neu-react-table td{border-block-start:1px solid var(--neu-border)}
+.neu-react-table tbody tr:hover{background:var(--neu-surface-2)}
+.neu-react-table button{background:transparent;border:0;border-radius:var(--neu-radius-sm);padding:var(--neu-space-2);color:inherit;font:inherit;cursor:pointer}
+.neu-react-table button:hover:not(:disabled){background:var(--neu-surface-3)}
+.neu-react-table button:disabled{opacity:.5;cursor:default}
+.neu-react-table :focus-visible{outline:2px solid var(--neu-border-focus);outline-offset:2px}
+.neu-react-table__footer{display:flex;justify-content:space-between;align-items:center;gap:var(--neu-space-2);border-block-start:1px solid var(--neu-border);padding:var(--neu-space-2)}

@@ -1,0 +1,881 @@
+{
+  "schemaVersion": 1,
+  "coreCommit": "f8ff29df23a9726d074839ef9b3fb6cf41d52593",
+  "source": "projects/ui-core/public-contract.v2.json",
+  "categories": [
+    {
+      "id": "actions",
+      "label": {
+        "en": "Actions",
+        "es": "Acciones"
+      }
+    },
+    {
+      "id": "forms",
+      "label": {
+        "en": "Forms and selection",
+        "es": "Formularios y selección"
+      }
+    },
+    {
+      "id": "data",
+      "label": {
+        "en": "Data and hierarchy",
+        "es": "Datos y jerarquía"
+      }
+    },
+    {
+      "id": "navigation",
+      "label": {
+        "en": "Navigation",
+        "es": "Navegación"
+      }
+    },
+    {
+      "id": "overlays",
+      "label": {
+        "en": "Overlays",
+        "es": "Capas y diálogos"
+      }
+    },
+    {
+      "id": "feedback",
+      "label": {
+        "en": "Feedback and status",
+        "es": "Estados y avisos"
+      }
+    },
+    {
+      "id": "layout",
+      "label": {
+        "en": "Layout and content",
+        "es": "Diseño y contenido"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "NeuAccordionComponent",
+      "entrypoint": "@neural-ui/core/accordion",
+      "category": "navigation",
+      "slug": "accordion",
+      "status": "live"
+    },
+    {
+      "name": "NeuAlertComponent",
+      "entrypoint": "@neural-ui/core/alert",
+      "category": "feedback",
+      "slug": "alert",
+      "status": "live"
+    },
+    {
+      "name": "NeuAutocompleteComponent",
+      "entrypoint": "@neural-ui/core/autocomplete",
+      "category": "forms",
+      "slug": "autocomplete",
+      "status": "live"
+    },
+    {
+      "name": "NeuAvatarComponent",
+      "entrypoint": "@neural-ui/core/avatar",
+      "category": "layout",
+      "slug": "avatar",
+      "status": "live"
+    },
+    {
+      "name": "NeuAvatarGroupComponent",
+      "entrypoint": "@neural-ui/core/avatar-group",
+      "category": "layout",
+      "slug": "avatar-group",
+      "status": "live"
+    },
+    {
+      "name": "NeuBadgeComponent",
+      "entrypoint": "@neural-ui/core/badge",
+      "category": "feedback",
+      "slug": "badge",
+      "status": "live"
+    },
+    {
+      "name": "NeuBarcodeScannerComponent",
+      "entrypoint": "@neural-ui/core/barcode-scanner",
+      "category": "forms",
+      "slug": "barcode-scanner",
+      "status": "live"
+    },
+    {
+      "name": "NeuBlockUIComponent",
+      "entrypoint": "@neural-ui/core/block-ui",
+      "category": "feedback",
+      "slug": "block-ui",
+      "status": "live"
+    },
+    {
+      "name": "NeuBottomSheetComponent",
+      "entrypoint": "@neural-ui/core/bottom-sheet",
+      "category": "overlays",
+      "slug": "bottom-sheet",
+      "status": "live"
+    },
+    {
+      "name": "NeuBreadcrumbComponent",
+      "entrypoint": "@neural-ui/core/breadcrumb",
+      "category": "navigation",
+      "slug": "breadcrumb",
+      "status": "live"
+    },
+    {
+      "name": "NeuButtonComponent",
+      "entrypoint": "@neural-ui/core/button",
+      "category": "actions",
+      "slug": "button",
+      "status": "live"
+    },
+    {
+      "name": "NeuButtonGroupComponent",
+      "entrypoint": "@neural-ui/core/button-group",
+      "category": "actions",
+      "slug": "button-group",
+      "status": "live"
+    },
+    {
+      "name": "NeuCalendarComponent",
+      "entrypoint": "@neural-ui/core/calendar",
+      "category": "data",
+      "slug": "calendar",
+      "status": "live"
+    },
+    {
+      "name": "NeuCardComponent",
+      "entrypoint": "@neural-ui/core/card",
+      "category": "layout",
+      "slug": "card",
+      "status": "live"
+    },
+    {
+      "name": "NeuCarouselComponent",
+      "entrypoint": "@neural-ui/core/carousel",
+      "category": "layout",
+      "slug": "carousel",
+      "status": "live"
+    },
+    {
+      "name": "NeuCascadeSelectComponent",
+      "entrypoint": "@neural-ui/core/cascade-select",
+      "category": "forms",
+      "slug": "cascade-select",
+      "status": "live"
+    },
+    {
+      "name": "NeuCheckboxComponent",
+      "entrypoint": "@neural-ui/core/checkbox",
+      "category": "forms",
+      "slug": "checkbox",
+      "status": "live"
+    },
+    {
+      "name": "NeuChipComponent",
+      "entrypoint": "@neural-ui/core/chip",
+      "category": "feedback",
+      "slug": "chip",
+      "status": "live"
+    },
+    {
+      "name": "NeuCodeBlockComponent",
+      "entrypoint": "@neural-ui/core/code-block",
+      "category": "layout",
+      "slug": "code-block",
+      "status": "live"
+    },
+    {
+      "name": "NeuColorPickerComponent",
+      "entrypoint": "@neural-ui/core/color-picker",
+      "category": "forms",
+      "slug": "color-picker",
+      "status": "live"
+    },
+    {
+      "name": "NeuCommandPaletteComponent",
+      "entrypoint": "@neural-ui/core/command-palette",
+      "category": "navigation",
+      "slug": "command-palette",
+      "status": "live"
+    },
+    {
+      "name": "NeuCompareComponent",
+      "entrypoint": "@neural-ui/core/compare",
+      "category": "layout",
+      "slug": "compare",
+      "status": "live"
+    },
+    {
+      "name": "NeuCompareHandleComponent",
+      "entrypoint": "@neural-ui/core/compare",
+      "category": "layout",
+      "slug": "compare-handle",
+      "status": "live"
+    },
+    {
+      "name": "NeuCompareIndicatorComponent",
+      "entrypoint": "@neural-ui/core/compare",
+      "category": "layout",
+      "slug": "compare-indicator",
+      "status": "live"
+    },
+    {
+      "name": "NeuCompareItemComponent",
+      "entrypoint": "@neural-ui/core/compare",
+      "category": "layout",
+      "slug": "compare-item",
+      "status": "live"
+    },
+    {
+      "name": "NeuConfirmDialogComponent",
+      "entrypoint": "@neural-ui/core/confirm-dialog",
+      "category": "overlays",
+      "slug": "confirm-dialog",
+      "status": "live"
+    },
+    {
+      "name": "NeuConfirmPopupComponent",
+      "entrypoint": "@neural-ui/core/confirm-popup",
+      "category": "overlays",
+      "slug": "confirm-popup",
+      "status": "live"
+    },
+    {
+      "name": "NeuContextMenuDirective",
+      "entrypoint": "@neural-ui/core/context-menu",
+      "category": "overlays",
+      "slug": "context-menu",
+      "status": "live",
+      "kind": "directive"
+    },
+    {
+      "name": "NeuDashboardGridComponent",
+      "entrypoint": "@neural-ui/core/dashboard-grid",
+      "category": "layout",
+      "slug": "dashboard-grid",
+      "status": "live"
+    },
+    {
+      "name": "NeuDataImporterComponent",
+      "entrypoint": "@neural-ui/core/data-importer",
+      "category": "data",
+      "slug": "data-importer",
+      "status": "live"
+    },
+    {
+      "name": "NeuDataViewComponent",
+      "entrypoint": "@neural-ui/core/data-view",
+      "category": "data",
+      "slug": "data-view",
+      "status": "live"
+    },
+    {
+      "name": "NeuDateInputControl",
+      "entrypoint": "@neural-ui/core/date-input",
+      "category": "forms",
+      "slug": "date-input",
+      "status": "live"
+    },
+    {
+      "name": "NeuDateTimeRangeInputComponent",
+      "entrypoint": "@neural-ui/core/date-input",
+      "category": "forms",
+      "slug": "date-time-range-input",
+      "status": "live"
+    },
+    {
+      "name": "NeuDetailItemComponent",
+      "entrypoint": "@neural-ui/core/detail-list",
+      "category": "layout",
+      "slug": "detail-item",
+      "status": "live"
+    },
+    {
+      "name": "NeuDetailListComponent",
+      "entrypoint": "@neural-ui/core/detail-list",
+      "category": "layout",
+      "slug": "detail-list",
+      "status": "live"
+    },
+    {
+      "name": "NeuDialogComponent",
+      "entrypoint": "@neural-ui/core/modal",
+      "category": "overlays",
+      "slug": "dialog",
+      "status": "live"
+    },
+    {
+      "name": "NeuDividerComponent",
+      "entrypoint": "@neural-ui/core/divider",
+      "category": "layout",
+      "slug": "divider",
+      "status": "live"
+    },
+    {
+      "name": "NeuDockComponent",
+      "entrypoint": "@neural-ui/core/dock",
+      "category": "actions",
+      "slug": "dock",
+      "status": "live"
+    },
+    {
+      "name": "NeuEmptyStateComponent",
+      "entrypoint": "@neural-ui/core/empty-state",
+      "category": "feedback",
+      "slug": "empty-state",
+      "status": "live"
+    },
+    {
+      "name": "NeuFieldsetComponent",
+      "entrypoint": "@neural-ui/core/panel",
+      "category": "layout",
+      "slug": "fieldset",
+      "status": "live"
+    },
+    {
+      "name": "NeuFileManagerComponent",
+      "entrypoint": "@neural-ui/core/file-manager",
+      "category": "data",
+      "slug": "file-manager",
+      "status": "live"
+    },
+    {
+      "name": "NeuFilterBarComponent",
+      "entrypoint": "@neural-ui/core/filter-bar",
+      "category": "data",
+      "slug": "filter-bar",
+      "status": "live"
+    },
+    {
+      "name": "NeuFilterBuilderComponent",
+      "entrypoint": "@neural-ui/core/filter-builder",
+      "category": "data",
+      "slug": "filter-builder",
+      "status": "live"
+    },
+    {
+      "name": "NeuFormErrorSummaryComponent",
+      "entrypoint": "@neural-ui/core/form-field",
+      "category": "forms",
+      "slug": "form-error-summary",
+      "status": "live"
+    },
+    {
+      "name": "NeuFormFieldComponent",
+      "entrypoint": "@neural-ui/core/form-field",
+      "category": "forms",
+      "slug": "form-field",
+      "status": "live"
+    },
+    {
+      "name": "NeuGalleryComponent",
+      "entrypoint": "@neural-ui/core/gallery",
+      "category": "layout",
+      "slug": "gallery",
+      "status": "live"
+    },
+    {
+      "name": "NeuImageCropperComponent",
+      "entrypoint": "@neural-ui/core/image-cropper",
+      "category": "forms",
+      "slug": "image-cropper",
+      "status": "live"
+    },
+    {
+      "name": "NeuImageViewerDirective",
+      "entrypoint": "@neural-ui/core/image-viewer",
+      "category": "layout",
+      "slug": "image-viewer",
+      "status": "live",
+      "kind": "directive"
+    },
+    {
+      "name": "NeuInlineEditorControl",
+      "entrypoint": "@neural-ui/core/inline-editor",
+      "category": "actions",
+      "slug": "inline-editor",
+      "status": "live"
+    },
+    {
+      "name": "NeuInputComponent",
+      "entrypoint": "@neural-ui/core/input",
+      "category": "forms",
+      "slug": "input",
+      "status": "live"
+    },
+    {
+      "name": "NeuInputGroupComponent",
+      "entrypoint": "@neural-ui/core/form-field",
+      "category": "forms",
+      "slug": "input-group",
+      "status": "live"
+    },
+    {
+      "name": "NeuInputMaskComponent",
+      "entrypoint": "@neural-ui/core/input-mask",
+      "category": "forms",
+      "slug": "input-mask",
+      "status": "live"
+    },
+    {
+      "name": "NeuInputOTPComponent",
+      "entrypoint": "@neural-ui/core/input-otp",
+      "category": "forms",
+      "slug": "input-otp",
+      "status": "live"
+    },
+    {
+      "name": "NeuInputTagsComponent",
+      "entrypoint": "@neural-ui/core/input-tags",
+      "category": "forms",
+      "slug": "input-tags",
+      "status": "live"
+    },
+    {
+      "name": "NeuJsonEditorComponent",
+      "entrypoint": "@neural-ui/core/json-editor",
+      "category": "forms",
+      "slug": "json-editor",
+      "status": "live"
+    },
+    {
+      "name": "NeuKanbanComponent",
+      "entrypoint": "@neural-ui/core/kanban",
+      "category": "data",
+      "slug": "kanban",
+      "status": "live"
+    },
+    {
+      "name": "NeuKnobComponent",
+      "entrypoint": "@neural-ui/core/knob",
+      "category": "forms",
+      "slug": "knob",
+      "status": "live"
+    },
+    {
+      "name": "NeuListboxComponent",
+      "entrypoint": "@neural-ui/core/listbox",
+      "category": "forms",
+      "slug": "listbox",
+      "status": "live"
+    },
+    {
+      "name": "NeuMegaMenuComponent",
+      "entrypoint": "@neural-ui/core/mega-menu",
+      "category": "navigation",
+      "slug": "mega-menu",
+      "status": "live"
+    },
+    {
+      "name": "NeuMentionComponent",
+      "entrypoint": "@neural-ui/core/mention",
+      "category": "forms",
+      "slug": "mention",
+      "status": "live"
+    },
+    {
+      "name": "NeuMenubarComponent",
+      "entrypoint": "@neural-ui/core/menu",
+      "category": "navigation",
+      "slug": "menubar",
+      "status": "live"
+    },
+    {
+      "name": "NeuMenuButtonComponent",
+      "entrypoint": "@neural-ui/core/menu",
+      "category": "navigation",
+      "slug": "menu-button",
+      "status": "live"
+    },
+    {
+      "name": "NeuMenuComponent",
+      "entrypoint": "@neural-ui/core/menu",
+      "category": "navigation",
+      "slug": "menu",
+      "status": "live"
+    },
+    {
+      "name": "NeuMeterGroupComponent",
+      "entrypoint": "@neural-ui/core/meter-group",
+      "category": "feedback",
+      "slug": "meter-group",
+      "status": "live"
+    },
+    {
+      "name": "NeuNavComponent",
+      "entrypoint": "@neural-ui/core/nav",
+      "category": "navigation",
+      "slug": "nav",
+      "status": "live"
+    },
+    {
+      "name": "NeuNotificationCenterComponent",
+      "entrypoint": "@neural-ui/core/notification-center",
+      "category": "feedback",
+      "slug": "notification-center",
+      "status": "live"
+    },
+    {
+      "name": "NeuNumberInputComponent",
+      "entrypoint": "@neural-ui/core/number-input",
+      "category": "forms",
+      "slug": "number-input",
+      "status": "live"
+    },
+    {
+      "name": "NeuOrderListComponent",
+      "entrypoint": "@neural-ui/core/pick-list",
+      "category": "forms",
+      "slug": "order-list",
+      "status": "live"
+    },
+    {
+      "name": "NeuPaginationComponent",
+      "entrypoint": "@neural-ui/core/pagination",
+      "category": "data",
+      "slug": "pagination",
+      "status": "live"
+    },
+    {
+      "name": "NeuPanelComponent",
+      "entrypoint": "@neural-ui/core/panel",
+      "category": "layout",
+      "slug": "panel",
+      "status": "live"
+    },
+    {
+      "name": "NeuPasswordComponent",
+      "entrypoint": "@neural-ui/core/password",
+      "category": "forms",
+      "slug": "password",
+      "status": "live"
+    },
+    {
+      "name": "NeuPdfViewerComponent",
+      "entrypoint": "@neural-ui/core/pdf-viewer",
+      "category": "layout",
+      "slug": "pdf-viewer",
+      "status": "live"
+    },
+    {
+      "name": "NeuPhoneInputComponent",
+      "entrypoint": "@neural-ui/core/phone-input",
+      "category": "forms",
+      "slug": "phone-input",
+      "status": "live"
+    },
+    {
+      "name": "NeuPickListComponent",
+      "entrypoint": "@neural-ui/core/pick-list",
+      "category": "forms",
+      "slug": "pick-list",
+      "status": "live"
+    },
+    {
+      "name": "NeuPopoverDirective",
+      "entrypoint": "@neural-ui/core/popover",
+      "category": "overlays",
+      "slug": "popover",
+      "status": "live",
+      "kind": "directive"
+    },
+    {
+      "name": "NeuProgressBarComponent",
+      "entrypoint": "@neural-ui/core/progress-bar",
+      "category": "feedback",
+      "slug": "progress-bar",
+      "status": "live"
+    },
+    {
+      "name": "NeuQrCodeComponent",
+      "entrypoint": "@neural-ui/core/qr-code",
+      "category": "layout",
+      "slug": "qr-code",
+      "status": "live"
+    },
+    {
+      "name": "NeuRadioComponent",
+      "entrypoint": "@neural-ui/core/radio",
+      "category": "forms",
+      "slug": "radio",
+      "status": "live"
+    },
+    {
+      "name": "NeuRadioGroupComponent",
+      "entrypoint": "@neural-ui/core/radio",
+      "category": "forms",
+      "slug": "radio-group",
+      "status": "live"
+    },
+    {
+      "name": "NeuRatingComponent",
+      "entrypoint": "@neural-ui/core/rating",
+      "category": "forms",
+      "slug": "rating",
+      "status": "live"
+    },
+    {
+      "name": "NeuRichTextEditorComponent",
+      "entrypoint": "@neural-ui/core/rich-text-editor",
+      "category": "forms",
+      "slug": "rich-text-editor",
+      "status": "live"
+    },
+    {
+      "name": "NeuSavedViewsComponent",
+      "entrypoint": "@neural-ui/core/saved-views",
+      "category": "data",
+      "slug": "saved-views",
+      "status": "live"
+    },
+    {
+      "name": "NeuSchedulerComponent",
+      "entrypoint": "@neural-ui/core/scheduler",
+      "category": "data",
+      "slug": "scheduler",
+      "status": "live"
+    },
+    {
+      "name": "NeuScrollAreaComponent",
+      "entrypoint": "@neural-ui/core/panel",
+      "category": "layout",
+      "slug": "scroll-area",
+      "status": "live"
+    },
+    {
+      "name": "NeuScrollTopComponent",
+      "entrypoint": "@neural-ui/core/scroll-top",
+      "category": "navigation",
+      "slug": "scroll-top",
+      "status": "live"
+    },
+    {
+      "name": "NeuSelectComponent",
+      "entrypoint": "@neural-ui/core/select",
+      "category": "forms",
+      "slug": "select",
+      "status": "live"
+    },
+    {
+      "name": "NeuSidebarComponent",
+      "entrypoint": "@neural-ui/core/sidebar",
+      "category": "overlays",
+      "slug": "sidebar",
+      "status": "live"
+    },
+    {
+      "name": "NeuSignaturePadComponent",
+      "entrypoint": "@neural-ui/core/signature-pad",
+      "category": "forms",
+      "slug": "signature-pad",
+      "status": "live"
+    },
+    {
+      "name": "NeuSkeletonComponent",
+      "entrypoint": "@neural-ui/core/skeleton",
+      "category": "feedback",
+      "slug": "skeleton",
+      "status": "live"
+    },
+    {
+      "name": "NeuSliderComponent",
+      "entrypoint": "@neural-ui/core/slider",
+      "category": "forms",
+      "slug": "slider",
+      "status": "live"
+    },
+    {
+      "name": "NeuSpeedDialComponent",
+      "entrypoint": "@neural-ui/core/speed-dial",
+      "category": "actions",
+      "slug": "speed-dial",
+      "status": "live"
+    },
+    {
+      "name": "NeuSpinnerComponent",
+      "entrypoint": "@neural-ui/core/spinner",
+      "category": "feedback",
+      "slug": "spinner",
+      "status": "live"
+    },
+    {
+      "name": "NeuSplitButtonComponent",
+      "entrypoint": "@neural-ui/core/split-button",
+      "category": "actions",
+      "slug": "split-button",
+      "status": "live"
+    },
+    {
+      "name": "NeuSplitterComponent",
+      "entrypoint": "@neural-ui/core/splitter",
+      "category": "layout",
+      "slug": "splitter",
+      "status": "live"
+    },
+    {
+      "name": "NeuStatsCardComponent",
+      "entrypoint": "@neural-ui/core/stats-card",
+      "category": "layout",
+      "slug": "stats-card",
+      "status": "live"
+    },
+    {
+      "name": "NeuStepperComponent",
+      "entrypoint": "@neural-ui/core/stepper",
+      "category": "navigation",
+      "slug": "stepper",
+      "status": "live"
+    },
+    {
+      "name": "NeuSwitchComponent",
+      "entrypoint": "@neural-ui/core/switch",
+      "category": "forms",
+      "slug": "switch",
+      "status": "live"
+    },
+    {
+      "name": "NeuTableComponent",
+      "entrypoint": "@neural-ui/core/table",
+      "category": "data",
+      "slug": "table",
+      "status": "live"
+    },
+    {
+      "name": "NeuTabPanelComponent",
+      "entrypoint": "@neural-ui/core/tabs",
+      "category": "navigation",
+      "slug": "tab-panel",
+      "status": "live"
+    },
+    {
+      "name": "NeuTabsComponent",
+      "entrypoint": "@neural-ui/core/tabs",
+      "category": "navigation",
+      "slug": "tabs",
+      "status": "live"
+    },
+    {
+      "name": "NeuTagComponent",
+      "entrypoint": "@neural-ui/core/tag",
+      "category": "feedback",
+      "slug": "tag",
+      "status": "live"
+    },
+    {
+      "name": "NeuTerminalComponent",
+      "entrypoint": "@neural-ui/core/terminal",
+      "category": "layout",
+      "slug": "terminal",
+      "status": "live"
+    },
+    {
+      "name": "NeuTextareaComponent",
+      "entrypoint": "@neural-ui/core/textarea",
+      "category": "forms",
+      "slug": "textarea",
+      "status": "live"
+    },
+    {
+      "name": "NeuTieredMenuComponent",
+      "entrypoint": "@neural-ui/core/menu",
+      "category": "navigation",
+      "slug": "tiered-menu",
+      "status": "live"
+    },
+    {
+      "name": "NeuTimelineComponent",
+      "entrypoint": "@neural-ui/core/timeline",
+      "category": "layout",
+      "slug": "timeline",
+      "status": "live"
+    },
+    {
+      "name": "NeuTimelineGridComponent",
+      "entrypoint": "@neural-ui/core/timeline-grid",
+      "category": "data",
+      "slug": "timeline-grid",
+      "status": "live"
+    },
+    {
+      "name": "NeuToastContainerComponent",
+      "entrypoint": "@neural-ui/core/toast",
+      "category": "feedback",
+      "slug": "toast-container",
+      "status": "live"
+    },
+    {
+      "name": "NeuToggleButtonGroupComponent",
+      "entrypoint": "@neural-ui/core/toggle-button-group",
+      "category": "actions",
+      "slug": "toggle-button-group",
+      "status": "live"
+    },
+    {
+      "name": "NeuToolbarComponent",
+      "entrypoint": "@neural-ui/core/toolbar",
+      "category": "actions",
+      "slug": "toolbar",
+      "status": "live"
+    },
+    {
+      "name": "NeuTooltipDirective",
+      "entrypoint": "@neural-ui/core/tooltip",
+      "category": "overlays",
+      "slug": "tooltip",
+      "status": "live",
+      "kind": "directive"
+    },
+    {
+      "name": "NeuTourComponent",
+      "entrypoint": "@neural-ui/core/tour",
+      "category": "overlays",
+      "slug": "tour",
+      "status": "live"
+    },
+    {
+      "name": "NeuTreeComponent",
+      "entrypoint": "@neural-ui/core/tree",
+      "category": "data",
+      "slug": "tree",
+      "status": "live"
+    },
+    {
+      "name": "NeuTreeSelectComponent",
+      "entrypoint": "@neural-ui/core/tree-select",
+      "category": "forms",
+      "slug": "tree-select",
+      "status": "live"
+    },
+    {
+      "name": "NeuTreeTableComponent",
+      "entrypoint": "@neural-ui/core/tree-table",
+      "category": "data",
+      "slug": "tree-table",
+      "status": "live"
+    },
+    {
+      "name": "NeuUploaderComponent",
+      "entrypoint": "@neural-ui/core/uploader",
+      "category": "forms",
+      "slug": "uploader",
+      "status": "live"
+    },
+    {
+      "name": "NeuVirtualListComponent",
+      "entrypoint": "@neural-ui/core/virtual-list",
+      "category": "data",
+      "slug": "virtual-list",
+      "status": "live"
+    },
+    {
+      "name": "NeuWatermarkComponent",
+      "entrypoint": "@neural-ui/core/watermark",
+      "category": "layout",
+      "slug": "watermark",
+      "status": "live"
+    }
+  ]
+}

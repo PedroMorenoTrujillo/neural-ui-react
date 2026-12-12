@@ -1,0 +1,28 @@
+{
+  "name": "@neural-ui/react",
+  "version": "0.0.1-preview.0",
+  "private": true,
+  "description": "Neural UI React · private port of Angular v2 design system",
+  "license": "MIT",
+  "type": "module",
+  "files": ["dist", "LICENSE"],
+  "sideEffects": ["**/*.css"],
+  "peerDependencies": {"react": "^19.0.0", "react-dom": "^19.0.0"},
+  "exports": {
+    ".": {"types": "./dist/index.d.ts","import": "./dist/index.js"},
+    "./button": {"types": "./dist/button.d.ts","import": "./dist/button.js"},
+    "./dialog": {"types": "./dist/dialog.d.ts","import": "./dist/dialog.js"},
+    "./table": {"types": "./dist/table.d.ts","import": "./dist/table.js"},
+    "./styles.css": "./dist/styles.css",
+    "./styles/tokens.css": "./dist/tokens.css",
+    "./styles/button.css": "./dist/button.css",
+    "./styles/dialog.css": "./dist/dialog.css",
+    "./styles/table.css": "./dist/table.css",
+    "./catalog.json": "./dist/catalog.json"
+  },
+  "scripts": {
+    "build": "node scripts/build-catalog.mjs && tsc -p tsconfig.json && sass --no-source-map styles/index.scss dist/styles.css && sass --no-source-map styles/theme.scss dist/tokens.css && sass --no-source-map styles/button.scss dist/button.css && sass --no-source-map styles/dialog.scss dist/dialog.css && sass --no-source-map styles/table.scss dist/table.css",
+    "test": "npm run build && node --test"
+  },
+  "devDependencies": {"@types/react":"^19.0.0","@types/react-dom":"^19.0.0","react":"^19.0.0","react-dom":"^19.0.0","sass":"^1.89.0","typescript":"^5.9.0"}
+}
