@@ -1,0 +1,5715 @@
+[
+  {
+    "slug": "accordion",
+    "category": "navigation",
+    "symbol": "Accordion",
+    "source": "@neural-ui/core/accordion",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "bordered",
+      "expandedKeys",
+      "initialExpandedKeys",
+      "items",
+      "multiple",
+      "expandedKeysChange",
+      "panelToggle"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: readonly string[]) => void)"
+      },
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly { id: string; title: string; content: ReactNode; disabled?: boolean; }[]"
+      },
+      {
+        "name": "multiple",
+        "required": false,
+        "type": "boolean"
+      }
+    ],
+    "variants": [
+      "multiple"
+    ]
+  },
+  {
+    "slug": "alert",
+    "category": "feedback",
+    "symbol": "Alert",
+    "source": "@neural-ui/core/alert",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "closable",
+      "closeLabel",
+      "icon",
+      "showIcon",
+      "title",
+      "tone",
+      "variant",
+      "closed"
+    ],
+    "api": [
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "title",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "tone",
+        "required": false,
+        "type": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\""
+      },
+      {
+        "name": "onDismiss",
+        "required": false,
+        "type": "(() => void)"
+      },
+      {
+        "name": "closeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "outline",
+        "required": false,
+        "type": "boolean"
+      }
+    ],
+    "variants": [
+      "tone"
+    ]
+  },
+  {
+    "slug": "autocomplete",
+    "category": "forms",
+    "symbol": "Autocomplete",
+    "source": "@neural-ui/core/autocomplete",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaDescribedBy",
+      "ariaLabel",
+      "ariaLabelledBy",
+      "autocomplete",
+      "autofocus",
+      "autoHighlight",
+      "autoOptionFocus",
+      "clearable",
+      "clearAriaLabel",
+      "compareWith",
+      "completeOnFocus",
+      "dataFirst",
+      "delay",
+      "dirty",
+      "disabled",
+      "dropdown",
+      "dropdownAriaLabel",
+      "dropdownMode",
+      "emptyLabel",
+      "emptySelectionMessage",
+      "errorMessage",
+      "errors",
+      "filterConfig",
+      "floatingLabel",
+      "fluid",
+      "focusOnHover",
+      "groupConfig",
+      "groups",
+      "groupSuggestions",
+      "hidden",
+      "hint",
+      "id",
+      "inputId",
+      "inputSize",
+      "invalid",
+      "label",
+      "lazy",
+      "listAriaLabel",
+      "loading",
+      "loadingLabel",
+      "maxLength",
+      "minLength",
+      "minQueryLength",
+      "mode",
+      "name",
+      "optionDisabled",
+      "optionLabel",
+      "options",
+      "optionValue",
+      "pattern",
+      "pending",
+      "placeholder",
+      "readonly",
+      "required",
+      "scrollHeight",
+      "searchMessage",
+      "selectionMessage",
+      "selectOnFocus",
+      "showEmptyMessage",
+      "size",
+      "suggestions",
+      "tabindex",
+      "totalItems",
+      "touched",
+      "type",
+      "variant",
+      "virtualScroll",
+      "virtualScrollBuffer",
+      "virtualScrollItemSize",
+      "virtualScrollVisibleItems",
+      "value",
+      "cleared",
+      "closed",
+      "dropdownClick",
+      "focusEntered",
+      "focusLeft",
+      "inputKeydown",
+      "keyUp",
+      "opened",
+      "optionActivated",
+      "queryChange",
+      "suggestionsRequest",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "suggestions",
+        "required": true,
+        "type": "readonly string[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "avatar",
+    "category": "layout",
+    "symbol": "Avatar",
+    "source": "@neural-ui/core/avatar",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "alt",
+      "color",
+      "name",
+      "shape",
+      "size",
+      "src",
+      "status"
+    ],
+    "api": [
+      {
+        "name": "name",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "src",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\""
+      },
+      {
+        "name": "shape",
+        "required": false,
+        "type": "\"circle\" | \"square\""
+      },
+      {
+        "name": "status",
+        "required": false,
+        "type": "\"online\" | \"offline\" | \"busy\" | \"away\""
+      }
+    ],
+    "variants": [
+      "size",
+      "shape",
+      "status"
+    ]
+  },
+  {
+    "slug": "avatar-group",
+    "category": "layout",
+    "symbol": "AvatarGroup",
+    "source": "@neural-ui/core/avatar-group",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "ariaLabelledBy"
+    ],
+    "api": [
+      {
+        "name": "people",
+        "required": true,
+        "type": "readonly { name: string; src?: string; }[]"
+      },
+      {
+        "name": "max",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "badge",
+    "category": "feedback",
+    "symbol": "Badge",
+    "source": "@neural-ui/core/badge",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "dot",
+      "pill",
+      "size",
+      "tone",
+      "variant"
+    ],
+    "api": [
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "tone",
+        "required": false,
+        "type": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\""
+      },
+      {
+        "name": "dot",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "pill",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "outline",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\""
+      }
+    ],
+    "variants": [
+      "tone",
+      "size"
+    ]
+  },
+  {
+    "slug": "barcode-scanner",
+    "category": "forms",
+    "symbol": "BarcodeScanner",
+    "source": "@neural-ui/core/barcode-scanner",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "allowImage",
+      "scanError",
+      "scanned"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onScan",
+        "required": true,
+        "type": "(value: string) => void"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "block-ui",
+    "category": "feedback",
+    "symbol": "BlockUI",
+    "source": "@neural-ui/core/block-ui",
+    "kind": "utility",
+    "reactStatus": "review",
+    "angular": [
+      "blocked",
+      "message",
+      "variant"
+    ],
+    "api": [
+      {
+        "name": "blocked",
+        "required": true,
+        "type": "boolean"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "bottom-sheet",
+    "category": "overlays",
+    "symbol": "BottomSheet",
+    "source": "@neural-ui/core/bottom-sheet",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "backdrop",
+      "closeLabel",
+      "disableClose",
+      "initialFocus",
+      "open",
+      "size",
+      "title",
+      "closed",
+      "closeRequested",
+      "opened"
+    ],
+    "api": [
+      {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "title",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\""
+      },
+      {
+        "name": "initialFocus",
+        "required": false,
+        "type": "RefObject<HTMLElement | null>"
+      },
+      {
+        "name": "open",
+        "required": true,
+        "type": "boolean"
+      },
+      {
+        "name": "onOpenChange",
+        "required": true,
+        "type": "(open: boolean) => void"
+      },
+      {
+        "name": "description",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "closeLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": [
+      "size"
+    ]
+  },
+  {
+    "slug": "breadcrumb",
+    "category": "navigation",
+    "symbol": "Breadcrumb",
+    "source": "@neural-ui/core/breadcrumb",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "items",
+      "separator"
+    ],
+    "api": [
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly { label: string; href: string; }[]"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "button",
+    "category": "actions",
+    "symbol": "Button",
+    "source": "@neural-ui/core/button",
+    "kind": "component",
+    "reactStatus": "pilot",
+    "angular": [
+      "ariaLabel",
+      "disabled",
+      "fullWidth",
+      "icon",
+      "iconOnly",
+      "iconPosition",
+      "loading",
+      "size",
+      "tone",
+      "variant",
+      "neuClick"
+    ],
+    "api": [
+      {
+        "name": "icon",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "iconPosition",
+        "required": false,
+        "type": "\"start\" | \"end\""
+      },
+      {
+        "name": "tone",
+        "required": false,
+        "type": "ButtonTone"
+      },
+      {
+        "name": "variant",
+        "required": false,
+        "type": "ButtonVariant"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "fullWidth",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "loading",
+        "required": false,
+        "type": "boolean"
+      }
+    ],
+    "variants": [
+      "iconPosition",
+      "tone",
+      "variant",
+      "size",
+      "loading"
+    ]
+  },
+  {
+    "slug": "button-group",
+    "category": "actions",
+    "symbol": "ButtonGroup",
+    "source": "@neural-ui/core/button-group",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "ariaLabelledBy",
+      "fluid",
+      "orientation"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "vertical",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "calendar",
+    "category": "data",
+    "symbol": "Calendar",
+    "source": "@neural-ui/core/calendar",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "events",
+      "firstDayOfWeek",
+      "labels",
+      "locale",
+      "maxVisibleEvents",
+      "selectedDate",
+      "showHeader",
+      "view",
+      "eventClick",
+      "selectedDateChange"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "month",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "locale",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "previous",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "next",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "card",
+    "category": "layout",
+    "symbol": "Card",
+    "source": "@neural-ui/core/card",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "bordered",
+      "flat",
+      "hoverable",
+      "padding"
+    ],
+    "api": [
+      {
+        "name": "header",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "flat",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "bordered",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "padding",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\" | \"none\""
+      }
+    ],
+    "variants": [
+      "padding"
+    ]
+  },
+  {
+    "slug": "carousel",
+    "category": "layout",
+    "symbol": "Carousel",
+    "source": "@neural-ui/core/carousel",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "autoplayInterval",
+      "circular",
+      "emptyLabel",
+      "indicatorLabel",
+      "initialPage",
+      "items",
+      "nextLabel",
+      "numScroll",
+      "numVisible",
+      "orientation",
+      "page",
+      "previousLabel",
+      "responsiveOptions",
+      "showIndicators",
+      "showNavigators",
+      "trackBy",
+      "verticalViewPortHeight",
+      "pageChange"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: number) => void)"
+      },
+      {
+        "name": "slides",
+        "required": true,
+        "type": "readonly ReactNode[]"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "previous",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "next",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "cascade-select",
+    "category": "forms",
+    "symbol": "CascadeSelect",
+    "source": "@neural-ui/core/cascade-select",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "backAriaLabel",
+      "breadcrumbAriaLabel",
+      "clearable",
+      "clearAriaLabel",
+      "compareWith",
+      "dirty",
+      "disabled",
+      "emptyLabel",
+      "errors",
+      "hidden",
+      "invalid",
+      "label",
+      "optionChildren",
+      "optionDisabled",
+      "optionLabel",
+      "options",
+      "optionValue",
+      "pending",
+      "placeholder",
+      "readonly",
+      "required",
+      "rootLabel",
+      "touched",
+      "value",
+      "closed",
+      "groupChange",
+      "opened",
+      "optionActivated",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "readonly [string, string]"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "readonly [string, string]"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: readonly [string, string]) => void)"
+      },
+      {
+        "name": "groups",
+        "required": true,
+        "type": "readonly (Option & { options: readonly Option[]; })[]"
+      },
+      {
+        "name": "labels",
+        "required": true,
+        "type": "[string, string]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "checkbox",
+    "category": "forms",
+    "symbol": "Checkbox",
+    "source": "@neural-ui/core/checkbox",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "dirty",
+      "disabled",
+      "errors",
+      "hidden",
+      "indeterminate",
+      "invalid",
+      "label",
+      "name",
+      "pending",
+      "readonly",
+      "required",
+      "tabIndex",
+      "touched",
+      "checked",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "chip",
+    "category": "feedback",
+    "symbol": "Chip",
+    "source": "@neural-ui/core/chip",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "disabled",
+      "removable",
+      "removeAriaLabel",
+      "selected",
+      "size",
+      "tone",
+      "removed",
+      "selectedChange"
+    ],
+    "api": [
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "tone",
+        "required": false,
+        "type": "Tone"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onRemove",
+        "required": false,
+        "type": "(() => void)"
+      },
+      {
+        "name": "removeLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": [
+      "tone",
+      "disabled"
+    ]
+  },
+  {
+    "slug": "code-block",
+    "category": "layout",
+    "symbol": "CodeBlock",
+    "source": "@neural-ui/core/code-block",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "code",
+      "copiedAriaLabel",
+      "copiedLabel",
+      "copyAriaLabel",
+      "copyLabel",
+      "density",
+      "lang",
+      "language",
+      "wrap"
+    ],
+    "api": [
+      {
+        "name": "code",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "language",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "copyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "copiedLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "color-picker",
+    "category": "forms",
+    "symbol": "ColorPicker",
+    "source": "@neural-ui/core/color-picker",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaDescribedBy",
+      "ariaLabel",
+      "ariaLabelledBy",
+      "dirty",
+      "disabled",
+      "errors",
+      "hidden",
+      "inputId",
+      "invalid",
+      "mode",
+      "pending",
+      "readonly",
+      "required",
+      "showAlpha",
+      "showChannels",
+      "touched",
+      "value",
+      "closed",
+      "opened",
+      "touch",
+      "valueCommitted"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "command-palette",
+    "category": "navigation",
+    "symbol": "CommandPalette",
+    "source": "@neural-ui/core/command-palette",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "commands",
+      "commandAction"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "shortcut",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly MenuItem[]"
+      },
+      {
+        "name": "closeLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "compare",
+    "category": "layout",
+    "symbol": "Compare",
+    "source": "@neural-ui/core/compare",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "defaultValue",
+      "disabled",
+      "max",
+      "min",
+      "orientation",
+      "slideOnHover",
+      "step",
+      "value",
+      "valueChange",
+      "valueChangeEnd"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: number) => void)"
+      },
+      {
+        "name": "before",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "after",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "height",
+        "required": false,
+        "type": "number"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "compare-handle",
+    "category": "layout",
+    "symbol": "CompareHandle",
+    "source": "@neural-ui/core/compare",
+    "kind": "composition",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "ariaLabelledBy"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: number) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "compare-indicator",
+    "category": "layout",
+    "symbol": "CompareIndicator",
+    "source": "@neural-ui/core/compare",
+    "kind": "composition",
+    "reactStatus": "review",
+    "angular": [],
+    "api": [
+      {
+        "name": "value",
+        "required": true,
+        "type": "number"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "compare-item",
+    "category": "layout",
+    "symbol": "CompareItem",
+    "source": "@neural-ui/core/compare",
+    "kind": "composition",
+    "reactStatus": "review",
+    "angular": [
+      "position"
+    ],
+    "api": [
+      {
+        "name": "background",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "confirm-dialog",
+    "category": "overlays",
+    "symbol": "ConfirmDialog",
+    "source": "@neural-ui/core/confirm-dialog",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [],
+    "api": [
+      {
+        "name": "title",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\""
+      },
+      {
+        "name": "placement",
+        "required": false,
+        "type": "\"center\" | \"start\" | \"end\" | \"bottom\""
+      },
+      {
+        "name": "initialFocus",
+        "required": false,
+        "type": "RefObject<HTMLElement | null>"
+      },
+      {
+        "name": "open",
+        "required": true,
+        "type": "boolean"
+      },
+      {
+        "name": "onOpenChange",
+        "required": true,
+        "type": "(open: boolean) => void"
+      },
+      {
+        "name": "description",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "closeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onConfirm",
+        "required": true,
+        "type": "() => void"
+      },
+      {
+        "name": "accept",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "cancel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": [
+      "size",
+      "placement"
+    ]
+  },
+  {
+    "slug": "confirm-popup",
+    "category": "overlays",
+    "symbol": "ConfirmPopup",
+    "source": "@neural-ui/core/confirm-popup",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "acceptLabel",
+      "message",
+      "open",
+      "rejectLabel",
+      "title",
+      "accepted",
+      "rejected"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "question",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "accept",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "cancel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onConfirm",
+        "required": true,
+        "type": "() => void"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "context-menu",
+    "category": "overlays",
+    "symbol": "ContextMenu",
+    "source": "@neural-ui/core/context-menu",
+    "kind": "utility",
+    "reactStatus": "review",
+    "angular": [
+      "neuContextMenu",
+      "neuContextMenuDisabled",
+      "menuClosed",
+      "menuItemClick",
+      "menuOpened"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly MenuItem[]"
+      },
+      {
+        "name": "horizontal",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onClose",
+        "required": false,
+        "type": "(() => void)"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "dashboard-grid",
+    "category": "layout",
+    "symbol": "DashboardGrid",
+    "source": "@neural-ui/core/dashboard-grid",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "columns",
+      "tiles",
+      "orderChange"
+    ],
+    "api": [
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "minWidth",
+        "required": false,
+        "type": "number"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "data-importer",
+    "category": "data",
+    "symbol": "DataImporter",
+    "source": "@neural-ui/core/data-importer",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "columns",
+      "confirmLabel",
+      "disabled",
+      "editable",
+      "label",
+      "imported"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "initialText",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "submit",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onImport",
+        "required": true,
+        "type": "(rows: string[][]) => void"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "data-view",
+    "category": "data",
+    "symbol": "DataView",
+    "source": "@neural-ui/core/data-view",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "currentPage",
+      "emptyLabel",
+      "items",
+      "loading",
+      "loadingLabel",
+      "mode",
+      "modeLabels",
+      "modes",
+      "nextLabel",
+      "pageSize",
+      "pagination",
+      "paginationAriaLabel",
+      "previousLabel",
+      "searchable",
+      "searchAriaLabel",
+      "searchFields",
+      "searchPlaceholder",
+      "sortAriaLabel",
+      "sortOptions",
+      "total",
+      "trackBy",
+      "viewAriaLabel",
+      "viewSwitcher",
+      "modeChange",
+      "pageChange",
+      "searchChange",
+      "sortChange"
+    ],
+    "api": [
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly T[]"
+      },
+      {
+        "name": "getKey",
+        "required": true,
+        "type": "(item: T) => Key"
+      },
+      {
+        "name": "renderItem",
+        "required": true,
+        "type": "(item: T) => ReactNode"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "labels",
+        "required": false,
+        "type": "[string, string]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "date-input",
+    "category": "forms",
+    "symbol": "DateInput",
+    "source": "@neural-ui/core/date-input",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "ariaDescribedBy",
+      "ariaLabel",
+      "dateFormat",
+      "dirty",
+      "disabled",
+      "disabledDates",
+      "errorMessage",
+      "errors",
+      "firstDayOfWeek",
+      "floatingLabel",
+      "hidden",
+      "hint",
+      "inputId",
+      "invalid",
+      "label",
+      "locale",
+      "max",
+      "min",
+      "mode",
+      "name",
+      "pending",
+      "placeholder",
+      "presentation",
+      "presets",
+      "readonly",
+      "required",
+      "showMonthYearPicker",
+      "showWeekNumbers",
+      "size",
+      "step",
+      "touched",
+      "yearRange",
+      "value",
+      "cleared",
+      "closed",
+      "opened",
+      "touch",
+      "viewChange"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "date-time-range-input",
+    "category": "forms",
+    "symbol": "DateTimeRangeInput",
+    "source": "@neural-ui/core/date-input",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "disabled",
+      "earliest",
+      "endLabel",
+      "errorMessage",
+      "errors",
+      "floatingLabel",
+      "hidden",
+      "invalid",
+      "label",
+      "latest",
+      "locale",
+      "pending",
+      "readonly",
+      "required",
+      "startLabel",
+      "step",
+      "value",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "DateRange"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "DateRange"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: DateRange) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "startLabel",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "endLabel",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "min",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "max",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "detail-item",
+    "category": "layout",
+    "symbol": "DetailItem",
+    "source": "@neural-ui/core/detail-list",
+    "kind": "composition",
+    "reactStatus": "review",
+    "angular": [
+      "label"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "detail-list",
+    "category": "layout",
+    "symbol": "DetailList",
+    "source": "@neural-ui/core/detail-list",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "columns"
+    ],
+    "api": [
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "columns",
+        "required": false,
+        "type": "number"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "dialog",
+    "category": "overlays",
+    "symbol": "Dialog",
+    "source": "@neural-ui/core/modal",
+    "kind": "component",
+    "reactStatus": "pilot",
+    "angular": [
+      "closeLabel",
+      "disableClose",
+      "draggable",
+      "layout",
+      "maximizable",
+      "maximized",
+      "maximizeLabel",
+      "open",
+      "resizable",
+      "resizeLabel",
+      "responsive",
+      "restoreFocus",
+      "restoreLabel",
+      "size",
+      "title",
+      "closed",
+      "closeRequested",
+      "maximizedChange",
+      "opened"
+    ],
+    "api": [
+      {
+        "name": "placement",
+        "required": false,
+        "type": "\"center\" | \"start\" | \"end\" | \"bottom\""
+      },
+      {
+        "name": "initialFocus",
+        "required": false,
+        "type": "RefObject<HTMLElement | null>"
+      },
+      {
+        "name": "open",
+        "required": true,
+        "type": "boolean"
+      },
+      {
+        "name": "onOpenChange",
+        "required": true,
+        "type": "(open: boolean) => void"
+      },
+      {
+        "name": "title",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "description",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "closeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\""
+      }
+    ],
+    "variants": [
+      "placement",
+      "size"
+    ]
+  },
+  {
+    "slug": "divider",
+    "category": "layout",
+    "symbol": "Divider",
+    "source": "@neural-ui/core/divider",
+    "kind": "utility",
+    "reactStatus": "review",
+    "angular": [
+      "label",
+      "orientation"
+    ],
+    "api": [
+      {
+        "name": "vertical",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "label",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "dock",
+    "category": "actions",
+    "symbol": "Dock",
+    "source": "@neural-ui/core/dock",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "ariaLabelledBy",
+      "breakpoint",
+      "direction",
+      "items",
+      "magnification",
+      "position",
+      "itemBlur",
+      "itemClick",
+      "itemFocus"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "links",
+        "required": true,
+        "type": "readonly { label: string; href: string; icon: ReactNode; }[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "empty-state",
+    "category": "feedback",
+    "symbol": "EmptyState",
+    "source": "@neural-ui/core/empty-state",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "actionLabel",
+      "density",
+      "description",
+      "icon",
+      "iconSize",
+      "size",
+      "title",
+      "tone",
+      "action"
+    ],
+    "api": [
+      {
+        "name": "title",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "description",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "icon",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "children",
+        "required": false,
+        "type": "ReactNode"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "fieldset",
+    "category": "layout",
+    "symbol": "Fieldset",
+    "source": "@neural-ui/core/panel",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "collapsed",
+      "collapsible",
+      "disabled",
+      "legend",
+      "collapsedChange"
+    ],
+    "api": [
+      {
+        "name": "legend",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "file-manager",
+    "category": "data",
+    "symbol": "FileManager",
+    "source": "@neural-ui/core/file-manager",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "entries",
+      "readonly",
+      "rootLabel",
+      "folderId",
+      "request"
+    ],
+    "api": [
+      {
+        "name": "files",
+        "required": true,
+        "type": "readonly FileEntry[]"
+      },
+      {
+        "name": "back",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onOpen",
+        "required": true,
+        "type": "(file: FileEntry) => void"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "filter-bar",
+    "category": "data",
+    "symbol": "FilterBar",
+    "source": "@neural-ui/core/filter-bar",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "clearable",
+      "clearLabel",
+      "filters",
+      "multi",
+      "filterChange"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "clear",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "filter-builder",
+    "category": "data",
+    "symbol": "FilterBuilder",
+    "source": "@neural-ui/core/filter-builder",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "commit",
+      "editor",
+      "fields",
+      "labels",
+      "readonly",
+      "value",
+      "valueChange"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "readonly FilterRule[]"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "readonly FilterRule[]"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: readonly FilterRule[]) => void)"
+      },
+      {
+        "name": "fields",
+        "required": true,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "add",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "remove",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "form-error-summary",
+    "category": "forms",
+    "symbol": "FormErrorSummary",
+    "source": "@neural-ui/core/form-field",
+    "kind": "utility",
+    "reactStatus": "review",
+    "angular": [
+      "errors",
+      "title"
+    ],
+    "api": [
+      {
+        "name": "title",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "errors",
+        "required": true,
+        "type": "readonly { id: string; message: string; }[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "form-field",
+    "category": "forms",
+    "symbol": "FormField",
+    "source": "@neural-ui/core/form-field",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "error",
+      "forId",
+      "hint",
+      "id",
+      "label",
+      "prefix",
+      "size",
+      "suffix"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "(attrs: { id: string; \"aria-describedby\"?: string; \"aria-invalid\"?: boolean; }) => ReactNode"
+      }
+    ],
+    "variants": [
+      "children"
+    ]
+  },
+  {
+    "slug": "gallery",
+    "category": "layout",
+    "symbol": "Gallery",
+    "source": "@neural-ui/core/gallery",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "activeIndex",
+      "ariaLabel",
+      "circular",
+      "closeLabel",
+      "downloadLabel",
+      "flipHorizontalLabel",
+      "flipVerticalLabel",
+      "imageLoading",
+      "initialIndex",
+      "items",
+      "maxZoom",
+      "nextLabel",
+      "objectFit",
+      "previewEnabled",
+      "previewLabel",
+      "previousLabel",
+      "resetLabel",
+      "rotateLeftLabel",
+      "rotateRightLabel",
+      "showCounter",
+      "showItemNavigators",
+      "showThumbnails",
+      "thumbnailLabel",
+      "thumbnailPosition",
+      "toolbarLabel",
+      "zoomInLabel",
+      "zoomOutLabel",
+      "activeIndexChange",
+      "flipChange",
+      "imageError",
+      "previewChange",
+      "rotationChange",
+      "zoomChange"
+    ],
+    "api": [
+      {
+        "name": "images",
+        "required": true,
+        "type": "readonly { src: string; alt: string; }[]"
+      },
+      {
+        "name": "closeLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "image-cropper",
+    "category": "forms",
+    "symbol": "ImageCropper",
+    "source": "@neural-ui/core/image-cropper",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "aspectRatio",
+      "file",
+      "locale",
+      "cancelRequested",
+      "cropped"
+    ],
+    "api": [
+      {
+        "name": "src",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "alt",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "zoomLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "cropLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onCrop",
+        "required": true,
+        "type": "(png: string) => void"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "image-viewer",
+    "category": "layout",
+    "symbol": "ImageViewer",
+    "source": "@neural-ui/core/image-viewer",
+    "kind": "utility",
+    "reactStatus": "review",
+    "angular": [
+      "neuImageViewer",
+      "neuIvIndex",
+      "closed",
+      "opened"
+    ],
+    "api": [
+      {
+        "name": "src",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "alt",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "closeLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "inline-editor",
+    "category": "actions",
+    "symbol": "InlineEditor",
+    "source": "@neural-ui/core/inline-editor",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaDescribedBy",
+      "cancelLabel",
+      "dirty",
+      "disabled",
+      "editLabel",
+      "emptyLabel",
+      "errors",
+      "hidden",
+      "invalid",
+      "options",
+      "pending",
+      "placeholder",
+      "readonly",
+      "required",
+      "saveLabel",
+      "saveOnBlur",
+      "size",
+      "startInEdit",
+      "touched",
+      "type",
+      "value",
+      "editCancel",
+      "editStart",
+      "touch",
+      "valueCommitted"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "save",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "cancel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "input",
+    "category": "forms",
+    "symbol": "Input",
+    "source": "@neural-ui/core/input",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "autocomplete",
+      "dirty",
+      "disabled",
+      "endIcon",
+      "errorMessage",
+      "errors",
+      "floatingLabel",
+      "hidden",
+      "hint",
+      "icon",
+      "iconPosition",
+      "inputId",
+      "invalid",
+      "label",
+      "max",
+      "maxLength",
+      "min",
+      "minLength",
+      "name",
+      "pattern",
+      "pending",
+      "placeholder",
+      "readonly",
+      "required",
+      "size",
+      "startIcon",
+      "touched",
+      "type",
+      "value",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "input-group",
+    "category": "forms",
+    "symbol": "InputGroup",
+    "source": "@neural-ui/core/form-field",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "attached",
+      "size"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "start",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "end",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "input-mask",
+    "category": "forms",
+    "symbol": "InputMask",
+    "source": "@neural-ui/core/input-mask",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "dirty",
+      "disabled",
+      "errorMessage",
+      "errors",
+      "hidden",
+      "hint",
+      "inputId",
+      "invalid",
+      "label",
+      "mask",
+      "maxLength",
+      "minLength",
+      "name",
+      "pattern",
+      "pending",
+      "placeholder",
+      "readonly",
+      "required",
+      "touched",
+      "value",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "mask",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "input-otp",
+    "category": "forms",
+    "symbol": "InputOtp",
+    "source": "@neural-ui/core/input-otp",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "dirty",
+      "disabled",
+      "errors",
+      "hidden",
+      "inputId",
+      "invalid",
+      "length",
+      "maxLength",
+      "minLength",
+      "name",
+      "pending",
+      "readonly",
+      "required",
+      "touched",
+      "type",
+      "value",
+      "completed",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "length",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onComplete",
+        "required": false,
+        "type": "((code: string) => void)"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "input-tags",
+    "category": "forms",
+    "symbol": "InputTags",
+    "source": "@neural-ui/core/input-tags",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "allowDuplicates",
+      "ariaDescribedBy",
+      "ariaLabel",
+      "ariaLabelledBy",
+      "ariaRequired",
+      "autocomplete",
+      "autofocus",
+      "autoOptionFocus",
+      "commitOnBlur",
+      "compareWith",
+      "completeOnFocus",
+      "delay",
+      "dirty",
+      "disabled",
+      "emptyMessage",
+      "errors",
+      "fluid",
+      "focusOnHover",
+      "groups",
+      "hidden",
+      "hint",
+      "inputId",
+      "invalid",
+      "label",
+      "loading",
+      "maxItems",
+      "maxlength",
+      "minlength",
+      "minQueryLength",
+      "name",
+      "normalizeToken",
+      "optionDisabled",
+      "optionLabel",
+      "options",
+      "optionValue",
+      "pending",
+      "placeholder",
+      "readonly",
+      "removeLabel",
+      "required",
+      "scrollHeight",
+      "separators",
+      "size",
+      "tabindex",
+      "textValue",
+      "title",
+      "touched",
+      "typeahead",
+      "variant",
+      "value",
+      "cleared",
+      "closed",
+      "focusEntered",
+      "focusLeft",
+      "itemRemoved",
+      "itemReordered",
+      "opened",
+      "optionActivated",
+      "pasteResult",
+      "suggestionsRequest",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: readonly string[]) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "removeLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "json-editor",
+    "category": "forms",
+    "symbol": "JsonEditor",
+    "source": "@neural-ui/core/json-editor",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "label",
+      "readonly",
+      "rows",
+      "validate",
+      "value",
+      "committed"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "formatLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "kanban",
+    "category": "data",
+    "symbol": "Kanban",
+    "source": "@neural-ui/core/kanban",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "columns",
+      "columnWidth",
+      "moveButtonLabel",
+      "showCounts",
+      "showWipLimit",
+      "cardMove"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "readonly TaskCard[]"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "readonly TaskCard[]"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: readonly TaskCard[]) => void)"
+      },
+      {
+        "name": "columns",
+        "required": true,
+        "type": "readonly string[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "knob",
+    "category": "forms",
+    "symbol": "Knob",
+    "source": "@neural-ui/core/knob",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaDescribedBy",
+      "ariaLabel",
+      "dirty",
+      "disabled",
+      "errors",
+      "hidden",
+      "inputId",
+      "invalid",
+      "label",
+      "max",
+      "min",
+      "name",
+      "pending",
+      "readonly",
+      "required",
+      "showValue",
+      "size",
+      "step",
+      "touched",
+      "valueText",
+      "value",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: number) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "min",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "max",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "step",
+        "required": false,
+        "type": "number"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "listbox",
+    "category": "forms",
+    "symbol": "Listbox",
+    "source": "@neural-ui/core/listbox",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaDescribedBy",
+      "ariaFilterLabel",
+      "ariaLabel",
+      "ariaLabelledBy",
+      "autoOptionFocus",
+      "checkbox",
+      "checkmark",
+      "compareWith",
+      "dataFirst",
+      "dirty",
+      "disabled",
+      "dragdrop",
+      "emptyLabel",
+      "errors",
+      "filterConfig",
+      "filterValue",
+      "fluid",
+      "focusOnHover",
+      "groupConfig",
+      "groups",
+      "hidden",
+      "highlightOnSelect",
+      "hint",
+      "id",
+      "invalid",
+      "label",
+      "lazy",
+      "listStyle",
+      "listStyleClass",
+      "loading",
+      "metaKeySelection",
+      "mode",
+      "name",
+      "noResultsMessage",
+      "optionDisabled",
+      "optionLabel",
+      "options",
+      "optionValue",
+      "pending",
+      "readonly",
+      "required",
+      "scrollHeight",
+      "searchable",
+      "searchPlaceholder",
+      "selectOnFocus",
+      "showToggleAll",
+      "striped",
+      "tabindex",
+      "toggleAllLabel",
+      "totalItems",
+      "touched",
+      "virtualScroll",
+      "virtualScrollBuffer",
+      "virtualScrollItemSize",
+      "virtualScrollViewportItems",
+      "value",
+      "dataRequest",
+      "drop",
+      "filterChange",
+      "focusEntered",
+      "focusLeft",
+      "optionActivated",
+      "rangeChange",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "options",
+        "required": true,
+        "type": "readonly Option[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "mega-menu",
+    "category": "navigation",
+    "symbol": "MegaMenu",
+    "source": "@neural-ui/core/mega-menu",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "ariaLabelledBy",
+      "breakpoint",
+      "direction",
+      "disabled",
+      "id",
+      "items",
+      "menuButtonAriaLabel",
+      "orientation",
+      "scrollHeight",
+      "itemClick",
+      "mobileActiveChange"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "groups",
+        "required": true,
+        "type": "readonly { title: string; links: readonly NavLink[]; }[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "mention",
+    "category": "forms",
+    "symbol": "Mention",
+    "source": "@neural-ui/core/mention",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "disabled",
+      "invalid",
+      "label",
+      "readonly",
+      "required",
+      "suggestions",
+      "suggestionsLabel",
+      "value",
+      "queryChange",
+      "suggestionSelected",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "names",
+        "required": true,
+        "type": "readonly string[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "menubar",
+    "category": "navigation",
+    "symbol": "Menubar",
+    "source": "@neural-ui/core/menu",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "items",
+      "itemClick"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly MenuItem[]"
+      },
+      {
+        "name": "onClose",
+        "required": false,
+        "type": "(() => void)"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "menu-button",
+    "category": "navigation",
+    "symbol": "MenuButton",
+    "source": "@neural-ui/core/menu",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "disabled",
+      "items",
+      "label",
+      "itemClick",
+      "openChange"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly MenuItem[]"
+      },
+      {
+        "name": "horizontal",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onClose",
+        "required": false,
+        "type": "(() => void)"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "menu",
+    "category": "navigation",
+    "symbol": "Menu",
+    "source": "@neural-ui/core/menu",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "expandedKeys",
+      "items",
+      "itemTemplate",
+      "expandedKeysChange",
+      "itemClick"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly MenuItem[]"
+      },
+      {
+        "name": "horizontal",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onClose",
+        "required": false,
+        "type": "(() => void)"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "meter-group",
+    "category": "feedback",
+    "symbol": "MeterGroup",
+    "source": "@neural-ui/core/meter-group",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "height",
+      "items",
+      "rounded",
+      "showLegend",
+      "total"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly { label: string; value: number; color: string; }[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "nav",
+    "category": "navigation",
+    "symbol": "Nav",
+    "source": "@neural-ui/core/nav",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "collapsed",
+      "collapseLabel",
+      "collapsible",
+      "expandLabel",
+      "items",
+      "collapsedChange"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly NavLink[]"
+      },
+      {
+        "name": "current",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "notification-center",
+    "category": "feedback",
+    "symbol": "NotificationCenter",
+    "source": "@neural-ui/core/notification-center",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [],
+    "api": [
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly { id: string; text: string; read: boolean; }[]"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "onRead",
+        "required": true,
+        "type": "(id: string) => void"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "number-input",
+    "category": "forms",
+    "symbol": "NumberInput",
+    "source": "@neural-ui/core/number-input",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaDescribedBy",
+      "ariaLabel",
+      "ariaLabelledBy",
+      "decrementLabel",
+      "dirty",
+      "disabled",
+      "errors",
+      "floatingLabel",
+      "formatOptions",
+      "hidden",
+      "incrementLabel",
+      "inputId",
+      "invalid",
+      "label",
+      "layout",
+      "max",
+      "min",
+      "name",
+      "pending",
+      "readonly",
+      "required",
+      "size",
+      "step",
+      "touched",
+      "value",
+      "inputDetail",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "increaseLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "decreaseLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "order-list",
+    "category": "forms",
+    "symbol": "OrderList",
+    "source": "@neural-ui/core/pick-list",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "dragDrop",
+      "emptyFilterLabel",
+      "filter",
+      "filterConfig",
+      "filterLabel",
+      "filterPlaceholder",
+      "filterValue",
+      "items",
+      "optionDisabled",
+      "optionLabel",
+      "optionValue",
+      "selectionKeys",
+      "filterChange",
+      "itemDrop",
+      "orderChange",
+      "selectionChange"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: readonly string[]) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "up",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "down",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "pagination",
+    "category": "data",
+    "symbol": "Pagination",
+    "source": "@neural-ui/core/pagination",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "maxVisible",
+      "page",
+      "pageSize",
+      "pageSizeAriaLabel",
+      "pageSizeOptions",
+      "total",
+      "pageChange",
+      "pageSizeChange"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: number) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "pages",
+        "required": true,
+        "type": "number"
+      },
+      {
+        "name": "previous",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "next",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "panel",
+    "category": "layout",
+    "symbol": "Panel",
+    "source": "@neural-ui/core/panel",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "collapsed",
+      "collapseLabel",
+      "collapsible",
+      "expandLabel",
+      "header",
+      "initialCollapsed",
+      "collapsedChange"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: boolean) => void)"
+      },
+      {
+        "name": "title",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "expand",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "collapse",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "password",
+    "category": "forms",
+    "symbol": "Password",
+    "source": "@neural-ui/core/password",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "autocomplete",
+      "dirty",
+      "disabled",
+      "errors",
+      "floatingLabel",
+      "hidden",
+      "hideLabel",
+      "inputId",
+      "invalid",
+      "label",
+      "maxLength",
+      "minLength",
+      "name",
+      "pattern",
+      "pending",
+      "placeholder",
+      "readonly",
+      "required",
+      "showLabel",
+      "showStrength",
+      "toggleable",
+      "touched",
+      "value",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "showLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "hideLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "pdf-viewer",
+    "category": "layout",
+    "symbol": "PdfViewer",
+    "source": "@neural-ui/core/pdf-viewer",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "filename",
+      "source",
+      "workerSrc",
+      "loadError",
+      "pageChange"
+    ],
+    "api": [
+      {
+        "name": "src",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "title",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "height",
+        "required": false,
+        "type": "number"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "phone-input",
+    "category": "forms",
+    "symbol": "PhoneInput",
+    "source": "@neural-ui/core/phone-input",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "defaultRegion",
+      "disabled",
+      "errorMessage",
+      "errors",
+      "hidden",
+      "hint",
+      "invalid",
+      "label",
+      "name",
+      "readonly",
+      "required",
+      "value",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "pick-list",
+    "category": "forms",
+    "symbol": "PickList",
+    "source": "@neural-ui/core/pick-list",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "dragDrop",
+      "emptyFilterLabel",
+      "filter",
+      "filterConfig",
+      "filterPlaceholder",
+      "moveAllScope",
+      "optionDisabled",
+      "optionLabel",
+      "optionValue",
+      "source",
+      "sourceFilterLabel",
+      "sourceFilterValue",
+      "sourceHeader",
+      "sourceSelectionKeys",
+      "target",
+      "targetFilterLabel",
+      "targetFilterValue",
+      "targetHeader",
+      "targetSelectionKeys",
+      "itemDrop",
+      "itemsChange",
+      "sourceChange",
+      "sourceFilterChange",
+      "sourceSelectionChange",
+      "targetChange",
+      "targetFilterChange",
+      "targetSelectionChange"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: readonly string[]) => void)"
+      },
+      {
+        "name": "options",
+        "required": true,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "labels",
+        "required": true,
+        "type": "[string, string]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "popover",
+    "category": "overlays",
+    "symbol": "Popover",
+    "source": "@neural-ui/core/popover",
+    "kind": "utility",
+    "reactStatus": "review",
+    "angular": [
+      "neuPopover",
+      "neuPopoverContext",
+      "neuPopoverDisabled",
+      "neuPopoverPosition",
+      "neuPopoverText",
+      "neuPopoverTrigger",
+      "popoverClosed",
+      "popoverOpened"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "(close: () => void) => ReactNode"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "progress-bar",
+    "category": "feedback",
+    "symbol": "ProgressBar",
+    "source": "@neural-ui/core/progress-bar",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "indeterminate",
+      "label",
+      "showValue",
+      "size",
+      "tone",
+      "value"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "value",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "tone",
+        "required": false,
+        "type": "Tone"
+      }
+    ],
+    "variants": [
+      "tone"
+    ]
+  },
+  {
+    "slug": "qr-code",
+    "category": "layout",
+    "symbol": "QrCode",
+    "source": "@neural-ui/core/qr-code",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "correction",
+      "errorLabel",
+      "label",
+      "size",
+      "value"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "level",
+        "required": false,
+        "type": "\"L\" | \"M\" | \"Q\" | \"H\""
+      }
+    ],
+    "variants": [
+      "size",
+      "level"
+    ]
+  },
+  {
+    "slug": "radio",
+    "category": "forms",
+    "symbol": "Radio",
+    "source": "@neural-ui/core/radio",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "disabled",
+      "inputId",
+      "label",
+      "value"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "radio-group",
+    "category": "forms",
+    "symbol": "RadioGroup",
+    "source": "@neural-ui/core/radio",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "compareWith",
+      "direction",
+      "dirty",
+      "disabled",
+      "errors",
+      "hidden",
+      "invalid",
+      "name",
+      "pending",
+      "readonly",
+      "required",
+      "touched",
+      "value",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "options",
+        "required": true,
+        "type": "readonly { value: string; label: string; disabled?: boolean; }[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "rating",
+    "category": "forms",
+    "symbol": "Rating",
+    "source": "@neural-ui/core/rating",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaDescribedBy",
+      "ariaLabel",
+      "dirty",
+      "disabled",
+      "errors",
+      "hidden",
+      "inputId",
+      "invalid",
+      "label",
+      "name",
+      "pending",
+      "readonly",
+      "required",
+      "stars",
+      "step",
+      "touched",
+      "value",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: number) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "max",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      }
+    ],
+    "variants": [
+      "disabled"
+    ]
+  },
+  {
+    "slug": "rich-text-editor",
+    "category": "forms",
+    "symbol": "RichTextEditor",
+    "source": "@neural-ui/core/rich-text-editor",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "dirty",
+      "disabled",
+      "editorId",
+      "errorMessage",
+      "errors",
+      "hidden",
+      "hint",
+      "invalid",
+      "label",
+      "labels",
+      "maxPastedImageBytes",
+      "minHeight",
+      "pending",
+      "placeholder",
+      "previewLabel",
+      "readonly",
+      "required",
+      "showPreview",
+      "size",
+      "touched",
+      "variables",
+      "variablesAriaLabel",
+      "variablesLabel",
+      "value",
+      "imageRejected",
+      "touch",
+      "valueCommitted"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "initialText",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "boldLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "italicLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onTextChange",
+        "required": false,
+        "type": "((text: string) => void)"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "saved-views",
+    "category": "data",
+    "symbol": "SavedViews",
+    "source": "@neural-ui/core/saved-views",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "disabled",
+      "label",
+      "shareable",
+      "value",
+      "views",
+      "applied",
+      "shared"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": true,
+        "type": "T"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "save",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onApply",
+        "required": true,
+        "type": "(v: T) => void"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "scheduler",
+    "category": "data",
+    "symbol": "Scheduler",
+    "source": "@neural-ui/core/scheduler",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "date",
+      "events",
+      "readonly",
+      "series",
+      "timeZone",
+      "view",
+      "dateChange",
+      "eventChange",
+      "seriesChange",
+      "viewChange"
+    ],
+    "api": [
+      {
+        "name": "date",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "events",
+        "required": true,
+        "type": "readonly Appointment[]"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "onSelect",
+        "required": true,
+        "type": "(e: Appointment) => void"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "scroll-area",
+    "category": "layout",
+    "symbol": "ScrollArea",
+    "source": "@neural-ui/core/panel",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "enhanced",
+      "mask",
+      "maxHeight",
+      "maxWidth",
+      "step",
+      "tabindex",
+      "variant",
+      "scrollPositionChange"
+    ],
+    "api": [
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "height",
+        "required": false,
+        "type": "number"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "scroll-top",
+    "category": "navigation",
+    "symbol": "ScrollTop",
+    "source": "@neural-ui/core/scroll-top",
+    "kind": "utility",
+    "reactStatus": "review",
+    "angular": [
+      "behavior",
+      "buttonAriaLabel",
+      "icon",
+      "target",
+      "threshold"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "target",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "select",
+    "category": "forms",
+    "symbol": "Select",
+    "source": "@neural-ui/core/select",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaDescribedBy",
+      "ariaFilterLabel",
+      "ariaLabel",
+      "ariaLabelledBy",
+      "autocomplete",
+      "autofocus",
+      "autofocusFilter",
+      "autoOptionFocus",
+      "checkmark",
+      "clearable",
+      "clearAllLabel",
+      "clearAriaLabel",
+      "compareWith",
+      "dataFirst",
+      "dirty",
+      "disabled",
+      "emptyMessage",
+      "errorMessage",
+      "errors",
+      "filterConfig",
+      "filterOptions",
+      "filterValue",
+      "floatingLabel",
+      "fluid",
+      "focusOnHover",
+      "groupConfig",
+      "groups",
+      "hidden",
+      "hint",
+      "id",
+      "inputId",
+      "invalid",
+      "label",
+      "lazy",
+      "loading",
+      "loadingLabel",
+      "mode",
+      "name",
+      "noResultsMessage",
+      "open",
+      "optionDisabled",
+      "optionLabel",
+      "options",
+      "optionValue",
+      "pending",
+      "placeholder",
+      "readonly",
+      "required",
+      "resetFilterOnHide",
+      "scrollHeight",
+      "searchable",
+      "searchPlaceholder",
+      "selectAllLabel",
+      "selectionOptions",
+      "selectOnFocus",
+      "size",
+      "tabindex",
+      "totalItems",
+      "touched",
+      "variant",
+      "virtualScroll",
+      "virtualScrollBuffer",
+      "virtualScrollItemSize",
+      "virtualScrollVisibleItems",
+      "value",
+      "cleared",
+      "closed",
+      "dataRequest",
+      "filterChange",
+      "focusEntered",
+      "focusLeft",
+      "openChange",
+      "opened",
+      "optionActivated",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "options",
+        "required": true,
+        "type": "readonly Option[]"
+      },
+      {
+        "name": "placeholder",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "id",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "className",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": [
+      "disabled"
+    ]
+  },
+  {
+    "slug": "sidebar",
+    "category": "overlays",
+    "symbol": "Sidebar",
+    "source": "@neural-ui/core/sidebar",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "closeLabel",
+      "closeOnEscape",
+      "collapsed",
+      "hideHeader",
+      "initialCollapsed",
+      "open",
+      "persistent",
+      "restoreFocus",
+      "side",
+      "closed",
+      "closeRequested",
+      "collapsedChange",
+      "opened"
+    ],
+    "api": [
+      {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "title",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\""
+      },
+      {
+        "name": "initialFocus",
+        "required": false,
+        "type": "RefObject<HTMLElement | null>"
+      },
+      {
+        "name": "open",
+        "required": true,
+        "type": "boolean"
+      },
+      {
+        "name": "onOpenChange",
+        "required": true,
+        "type": "(open: boolean) => void"
+      },
+      {
+        "name": "description",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "closeLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": [
+      "size"
+    ]
+  },
+  {
+    "slug": "signature-pad",
+    "category": "forms",
+    "symbol": "SignaturePad",
+    "source": "@neural-ui/core/signature-pad",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "clearLabel",
+      "disabled",
+      "label",
+      "readonly",
+      "undoLabel",
+      "value",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "clearLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "undoLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "typeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "applyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onChange",
+        "required": false,
+        "type": "((png: string | null) => void)"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "skeleton",
+    "category": "feedback",
+    "symbol": "Skeleton",
+    "source": "@neural-ui/core/skeleton",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "borderRadius",
+      "height",
+      "variant",
+      "width"
+    ],
+    "api": [
+      {
+        "name": "shape",
+        "required": false,
+        "type": "\"circle\" | \"rect\" | \"text\""
+      },
+      {
+        "name": "width",
+        "required": false,
+        "type": "Property.Width<string | number>"
+      },
+      {
+        "name": "height",
+        "required": false,
+        "type": "Property.Height<string | number>"
+      }
+    ],
+    "variants": [
+      "shape"
+    ]
+  },
+  {
+    "slug": "slider",
+    "category": "forms",
+    "symbol": "Slider",
+    "source": "@neural-ui/core/slider",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaDescribedBy",
+      "ariaLabel",
+      "dirty",
+      "disabled",
+      "errors",
+      "hidden",
+      "inputId",
+      "invalid",
+      "label",
+      "maxValue",
+      "minStepsBetweenThumbs",
+      "minValue",
+      "name",
+      "orientation",
+      "pending",
+      "readonly",
+      "required",
+      "showTicks",
+      "showValue",
+      "step",
+      "touched",
+      "unit",
+      "value",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "value",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "unit",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: number) => void)"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "speed-dial",
+    "category": "actions",
+    "symbol": "SpeedDial",
+    "source": "@neural-ui/core/speed-dial",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "animation",
+      "ariaDescribedBy",
+      "ariaLabel",
+      "ariaLabelledBy",
+      "direction",
+      "disabled",
+      "hideOnClickOutside",
+      "id",
+      "items",
+      "mask",
+      "open",
+      "radius",
+      "tabindex",
+      "tooltip",
+      "type",
+      "closed",
+      "itemActivate",
+      "openChange",
+      "opened",
+      "triggerClick"
+    ],
+    "api": [
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly MenuItem[]"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "spinner",
+    "category": "feedback",
+    "symbol": "Spinner",
+    "source": "@neural-ui/core/spinner",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "animationDuration",
+      "ariaLabel",
+      "color",
+      "label",
+      "size",
+      "strokeWidth",
+      "tone"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "tone",
+        "required": false,
+        "type": "Tone"
+      }
+    ],
+    "variants": [
+      "size",
+      "tone"
+    ]
+  },
+  {
+    "slug": "split-button",
+    "category": "actions",
+    "symbol": "SplitButton",
+    "source": "@neural-ui/core/split-button",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "actions",
+      "actionsAriaLabel",
+      "disabled",
+      "label",
+      "loading",
+      "moreActionsAriaLabel",
+      "size",
+      "tone",
+      "variant",
+      "actionClick",
+      "closed",
+      "opened",
+      "primaryClick"
+    ],
+    "api": [
+      {
+        "name": "primary",
+        "required": true,
+        "type": "MenuItem"
+      },
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly MenuItem[]"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "splitter",
+    "category": "layout",
+    "symbol": "Splitter",
+    "source": "@neural-ui/core/splitter",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "orientation",
+      "panes",
+      "resize",
+      "resizeStart",
+      "sizesChange"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: number) => void)"
+      },
+      {
+        "name": "vertical",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "first",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "second",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "stats-card",
+    "category": "layout",
+    "symbol": "StatsCard",
+    "source": "@neural-ui/core/stats-card",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "change",
+      "icon",
+      "label",
+      "title",
+      "trend",
+      "value"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "value",
+        "required": true,
+        "type": "string | number"
+      },
+      {
+        "name": "change",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "comparison",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "stepper",
+    "category": "navigation",
+    "symbol": "Stepper",
+    "source": "@neural-ui/core/stepper",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "activeStep",
+      "linear",
+      "steps",
+      "stepChange"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: number) => void)"
+      },
+      {
+        "name": "steps",
+        "required": true,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "switch",
+    "category": "forms",
+    "symbol": "Switch",
+    "source": "@neural-ui/core/switch",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "dirty",
+      "disabled",
+      "errors",
+      "hidden",
+      "inputId",
+      "invalid",
+      "label",
+      "name",
+      "pending",
+      "readonly",
+      "required",
+      "touched",
+      "checked",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "table",
+    "category": "data",
+    "symbol": "Table",
+    "source": "@neural-ui/core/table",
+    "kind": "component",
+    "reactStatus": "pilot",
+    "angular": [
+      "appearance",
+      "columnOptions",
+      "columns",
+      "data",
+      "dataMode",
+      "editingOptions",
+      "editState",
+      "expandedKeys",
+      "expansionOptions",
+      "filterOptions",
+      "grouping",
+      "groupingOptions",
+      "interactionOptions",
+      "labels",
+      "layout",
+      "metadata",
+      "paginationOptions",
+      "query",
+      "rowKey",
+      "rowOptions",
+      "rowTrackBy",
+      "selection",
+      "selectionOptions",
+      "sortOptions",
+      "virtualizationOptions",
+      "dataRequest",
+      "editCancel",
+      "editCommit",
+      "editStateChange",
+      "expandedKeysChange",
+      "exportRequest",
+      "featureError",
+      "groupingChange",
+      "layoutChange",
+      "pasteResult",
+      "queryChange",
+      "rangeChange",
+      "rowAction",
+      "rowReorder",
+      "selectionChange"
+    ],
+    "api": [
+      {
+        "name": "rows",
+        "required": true,
+        "type": "readonly Row[]"
+      },
+      {
+        "name": "columns",
+        "required": true,
+        "type": "readonly TableColumn<Row>[]"
+      },
+      {
+        "name": "getRowId",
+        "required": true,
+        "type": "(row: Row) => string | number"
+      },
+      {
+        "name": "caption",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "density",
+        "required": false,
+        "type": "\"normal\" | \"compact\" | \"relaxed\""
+      },
+      {
+        "name": "borders",
+        "required": false,
+        "type": "\"none\" | \"rows\" | \"cells\""
+      },
+      {
+        "name": "striped",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "responsive",
+        "required": false,
+        "type": "\"contained-scroll\" | \"stacked\""
+      },
+      {
+        "name": "showCaption",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "pageSize",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "sort",
+        "required": false,
+        "type": "TableSort | null"
+      },
+      {
+        "name": "defaultSort",
+        "required": false,
+        "type": "TableSort | null"
+      },
+      {
+        "name": "onSortChange",
+        "required": false,
+        "type": "((sort: TableSort) => void)"
+      },
+      {
+        "name": "loading",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "labels",
+        "required": false,
+        "type": "{ empty?: string; loading?: string; previous?: string; next?: string; pagination?: string; range?: (start: number, end: number, total: number) => string; }"
+      }
+    ],
+    "variants": [
+      "density",
+      "borders",
+      "responsive",
+      "loading"
+    ]
+  },
+  {
+    "slug": "tab-panel",
+    "category": "navigation",
+    "symbol": "TabPanel",
+    "source": "@neural-ui/core/tabs",
+    "kind": "composition",
+    "reactStatus": "review",
+    "angular": [
+      "tabId"
+    ],
+    "api": [
+      {
+        "name": "id",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "labelledBy",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "active",
+        "required": true,
+        "type": "boolean"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "tabs",
+    "category": "navigation",
+    "symbol": "Tabs",
+    "source": "@neural-ui/core/tabs",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "activeId",
+      "ariaLabel",
+      "flush",
+      "initialActiveId",
+      "tabs",
+      "activeIdChange"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "activation",
+        "required": false,
+        "type": "\"manual\" | \"automatic\""
+      },
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly { id: string; label: string; disabled?: boolean; badge?: ReactNode; content: ReactNode; }[]"
+      }
+    ],
+    "variants": [
+      "activation"
+    ]
+  },
+  {
+    "slug": "tag",
+    "category": "feedback",
+    "symbol": "Tag",
+    "source": "@neural-ui/core/tag",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "icon",
+      "rounded",
+      "tone",
+      "value",
+      "variant"
+    ],
+    "api": [
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      },
+      {
+        "name": "icon",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "tone",
+        "required": false,
+        "type": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\""
+      },
+      {
+        "name": "rounded",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "solid",
+        "required": false,
+        "type": "boolean"
+      }
+    ],
+    "variants": [
+      "tone"
+    ]
+  },
+  {
+    "slug": "terminal",
+    "category": "layout",
+    "symbol": "Terminal",
+    "source": "@neural-ui/core/terminal",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "disabled",
+      "inputAriaLabel",
+      "output",
+      "prompt",
+      "readonly",
+      "response",
+      "welcomeMessage",
+      "commandSubmit"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "onCommand",
+        "required": true,
+        "type": "(command: string) => string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "textarea",
+    "category": "forms",
+    "symbol": "Textarea",
+    "source": "@neural-ui/core/textarea",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaDescribedBy",
+      "ariaLabel",
+      "ariaLabelledBy",
+      "autoResize",
+      "dirty",
+      "disabled",
+      "errorMessage",
+      "errors",
+      "hidden",
+      "hint",
+      "inputId",
+      "invalid",
+      "label",
+      "maxLength",
+      "minLength",
+      "name",
+      "pattern",
+      "pending",
+      "readonly",
+      "required",
+      "resizable",
+      "rows",
+      "size",
+      "touched",
+      "value",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "tiered-menu",
+    "category": "navigation",
+    "symbol": "TieredMenu",
+    "source": "@neural-ui/core/menu",
+    "kind": "family",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "expandedKeys",
+      "items",
+      "expandedKeysChange",
+      "itemClick",
+      "ariaLabel",
+      "expandedKeys",
+      "items",
+      "expandedKeysChange",
+      "itemClick"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly MenuBranch[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "timeline",
+    "category": "layout",
+    "symbol": "Timeline",
+    "source": "@neural-ui/core/timeline",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "align",
+      "ariaLabel",
+      "density",
+      "items",
+      "reverse"
+    ],
+    "api": [
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly { id: string; title: string; time: string; description?: string; }[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "timeline-grid",
+    "category": "data",
+    "symbol": "TimelineGrid",
+    "source": "@neural-ui/core/timeline-grid",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "columns",
+      "density",
+      "minColumnWidth",
+      "rows",
+      "selectedItemId",
+      "selectedSlot",
+      "stickyLabels",
+      "itemClick",
+      "slotClick"
+    ],
+    "api": [
+      {
+        "name": "periods",
+        "required": true,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "rows",
+        "required": true,
+        "type": "readonly { label: string; start: number; end: number; }[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "toast-container",
+    "category": "feedback",
+    "symbol": "ToastContainer",
+    "source": "@neural-ui/core/toast",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [],
+    "api": [
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly ToastItem[]"
+      },
+      {
+        "name": "onDismiss",
+        "required": true,
+        "type": "(id: string) => void"
+      },
+      {
+        "name": "timeout",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "closeLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "toggle-button-group",
+    "category": "actions",
+    "symbol": "ToggleButtonGroup",
+    "source": "@neural-ui/core/toggle-button-group",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "compareWith",
+      "deselectable",
+      "dirty",
+      "disabled",
+      "errors",
+      "hidden",
+      "invalid",
+      "mode",
+      "optionDisabled",
+      "optionLabel",
+      "options",
+      "optionValue",
+      "pending",
+      "readonly",
+      "required",
+      "size",
+      "touched",
+      "value",
+      "optionActivated",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "toolbar",
+    "category": "actions",
+    "symbol": "Toolbar",
+    "source": "@neural-ui/core/toolbar",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "actions",
+      "bordered",
+      "density",
+      "moreActionsLabel",
+      "shadow",
+      "size",
+      "tone",
+      "variant",
+      "wrap",
+      "actionSelected"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "tooltip",
+    "category": "overlays",
+    "symbol": "Tooltip",
+    "source": "@neural-ui/core/tooltip",
+    "kind": "utility",
+    "reactStatus": "review",
+    "angular": [
+      "neuTooltip",
+      "neuTooltipDisabled",
+      "neuTooltipPosition"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "text",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "onClick",
+        "required": false,
+        "type": "(() => void)"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "tour",
+    "category": "overlays",
+    "symbol": "Tour",
+    "source": "@neural-ui/core/tour",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "index",
+      "open",
+      "steps",
+      "completed",
+      "dismissed",
+      "indexChange",
+      "targetMissing"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "steps",
+        "required": true,
+        "type": "readonly { title: string; text: string; }[]"
+      },
+      {
+        "name": "next",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "previous",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "done",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "closeLabel",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "tree",
+    "category": "data",
+    "symbol": "Tree",
+    "source": "@neural-ui/core/tree",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "ariaLabel",
+      "collapseLabel",
+      "emptyLabel",
+      "expandedKeys",
+      "expandLabel",
+      "hierarchy",
+      "indentSize",
+      "invalidTreeLabel",
+      "nodes",
+      "reorderable",
+      "retryLabel",
+      "searchable",
+      "searchLabel",
+      "selection",
+      "virtualization",
+      "childrenRequest",
+      "expandedKeysChange",
+      "nodeAction",
+      "nodeMove",
+      "selectionChange"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "nodes",
+        "required": true,
+        "type": "readonly Branch[]"
+      },
+      {
+        "name": "onSelect",
+        "required": false,
+        "type": "((node: Branch) => void)"
+      },
+      {
+        "name": "selected",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultSelected",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultExpanded",
+        "required": false,
+        "type": "readonly string[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "tree-select",
+    "category": "forms",
+    "symbol": "TreeSelect",
+    "source": "@neural-ui/core/tree-select",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "clearable",
+      "clearLabel",
+      "disabled",
+      "emptyLabel",
+      "expandedKeys",
+      "label",
+      "mode",
+      "nodes",
+      "optionChildren",
+      "optionDisabled",
+      "optionLabel",
+      "optionValue",
+      "placeholder",
+      "readonly",
+      "searchable",
+      "searchPlaceholder",
+      "selectionStrategy",
+      "touched",
+      "virtualizationOptions",
+      "value",
+      "childrenRequest",
+      "cleared",
+      "closed",
+      "expandedKeysChange",
+      "filter",
+      "nodeCollapsed",
+      "nodeExpanded",
+      "opened",
+      "rangeChange",
+      "touch"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "nodes",
+        "required": true,
+        "type": "readonly Branch[]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "tree-table",
+    "category": "data",
+    "symbol": "TreeTable",
+    "source": "@neural-ui/core/tree-table",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "appearance",
+      "columns",
+      "data",
+      "dataMode",
+      "editingOptions",
+      "editState",
+      "expandedKeys",
+      "exportOptions",
+      "filterOptions",
+      "hierarchy",
+      "hierarchyOptions",
+      "interactionOptions",
+      "labels",
+      "layout",
+      "paginationOptions",
+      "query",
+      "rowKey",
+      "rowOptions",
+      "selection",
+      "selectionOptions",
+      "sortOptions",
+      "virtualizationOptions",
+      "dataRequest",
+      "editCancel",
+      "editCommit",
+      "editStateChange",
+      "expandedKeysChange",
+      "exportRequest",
+      "featureError",
+      "layoutChange",
+      "queryChange",
+      "rangeChange",
+      "rowAction",
+      "selectionChange"
+    ],
+    "api": [
+      {
+        "name": "rows",
+        "required": true,
+        "type": "readonly TreeRow[]"
+      },
+      {
+        "name": "caption",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "headers",
+        "required": true,
+        "type": "[string, string]"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "uploader",
+    "category": "forms",
+    "symbol": "Uploader",
+    "source": "@neural-ui/core/uploader",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "accept",
+      "acceptedTypesLabel",
+      "chooseLabel",
+      "chunkSize",
+      "clearLabel",
+      "dirty",
+      "disabled",
+      "dropzone",
+      "dropzoneLabel",
+      "duplicateFileMessage",
+      "emptySelectionMessage",
+      "errorMessage",
+      "errors",
+      "fileCountPluralLabel",
+      "fileCountSingularLabel",
+      "fileStates",
+      "hidden",
+      "hint",
+      "inputId",
+      "invalid",
+      "invalidTypeMessage",
+      "label",
+      "listAriaLabel",
+      "maxFiles",
+      "maxFileSize",
+      "maxFileSizeMessage",
+      "maxFileSizeTextLabel",
+      "maxFilesMessage",
+      "multiple",
+      "pauseLabel",
+      "pending",
+      "pickerDescription",
+      "placeholder",
+      "previewTemplate",
+      "progress",
+      "progressLabel",
+      "readonly",
+      "removeAriaLabel",
+      "required",
+      "resumeLabel",
+      "retryAriaLabel",
+      "retryLabel",
+      "showPickerText",
+      "showProgress",
+      "size",
+      "touched",
+      "uploadChunk",
+      "value",
+      "cleared",
+      "fileRemoved",
+      "fileRetry",
+      "filesRejected",
+      "filesSelected",
+      "touch",
+      "uploaded"
+    ],
+    "api": [
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "accept",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "multiple",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onFiles",
+        "required": true,
+        "type": "(files: File[]) => void"
+      }
+    ],
+    "variants": [
+      "multiple"
+    ]
+  },
+  {
+    "slug": "virtual-list",
+    "category": "data",
+    "symbol": "VirtualList",
+    "source": "@neural-ui/core/virtual-list",
+    "kind": "component",
+    "reactStatus": "review",
+    "angular": [
+      "emptyLabel",
+      "itemKey",
+      "items",
+      "itemSize",
+      "variableHeight",
+      "visibleRows",
+      "rangeChange"
+    ],
+    "api": [
+      {
+        "name": "items",
+        "required": true,
+        "type": "readonly T[]"
+      },
+      {
+        "name": "rowHeight",
+        "required": true,
+        "type": "number"
+      },
+      {
+        "name": "height",
+        "required": true,
+        "type": "number"
+      },
+      {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "renderItem",
+        "required": true,
+        "type": "(item: T, index: number) => ReactNode"
+      },
+      {
+        "name": "getKey",
+        "required": true,
+        "type": "(item: T) => Key"
+      },
+      {
+        "name": "overscan",
+        "required": false,
+        "type": "number"
+      }
+    ],
+    "variants": []
+  },
+  {
+    "slug": "watermark",
+    "category": "layout",
+    "symbol": "Watermark",
+    "source": "@neural-ui/core/watermark",
+    "kind": "utility",
+    "reactStatus": "review",
+    "angular": [
+      "opacity",
+      "rotation",
+      "spacing",
+      "text"
+    ],
+    "api": [
+      {
+        "name": "text",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "children",
+        "required": true,
+        "type": "ReactNode"
+      }
+    ],
+    "variants": []
+  }
+]

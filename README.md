@@ -1,12 +1,39 @@
 # Neural UI React
 
-Private engineering preview of the Neural UI Angular v2.5.0 catalog for React. No Angular runtime dependency.
+Vista previa privada de `@neural-ui/react` en TypeScript estricto. La referencia de diseño y accesibilidad es Neural UI v2.5.0, fijada en `f8ff29df23a9726d074839ef9b3fb6cf41d52593`. El catálogo bilingüe del showcase se fijó en `bd0f56b`. La distribución no monta Angular ni requiere Neural Icons.
 
-- Source baseline: Angular Core v2.5.0 at f8ff29df23a9726d074839ef9b3fb6cf41d52593.
-- 117 source catalog entries and the original public contract are recorded in docs/.
-- Button, Dialog and Table are pilots, not full parity. Unimplemented entries have no placeholder exports and are explicitly pending.
-- The four reusable global style inputs and Button selectors come from the tagged Angular source. Dialog and Table render native HTML with Neural tokens, and still need visual and behavioral parity.
-- React 19 is the initial development target. The manifest range is private and provisional until the compatibility matrix is green; no React 18 support claim.
-- Run npm ci, npm test and npm pack. Keep port-status.json honest. Do not publish this private package.
+## Uso
 
-Next: inventory component-by-component equivalent contracts (Angular-specific bindings are not direct React APIs), finish the three pilots including accessibility, then forms, feedback, navigation, data, overlays and media. Expand the public exports only when the component is real and exercised by the separate showcase.
+Instala el archivo local con `npm install ./neural-ui-react-0.0.1-preview.0.tgz`. Carga `@neural-ui/react/styles.css` una vez en la entrada de la aplicación o en el layout raíz. Incluye los tokens SaaS. Para trabajar solo con los tokens existe `@neural-ui/react/styles/tokens.css`.
+
+```tsx
+'use client'
+import { useState } from 'react'
+import { Button } from '@neural-ui/react/button'
+import { Dialog } from '@neural-ui/react/dialog'
+
+export function Example() {
+  const [open, setOpen] = useState(false)
+  return <>
+    <Button onClick={() => setOpen(true)}>Ver pedido</Button>
+    <Dialog title="Pedido 1402" open={open} onOpenChange={setOpen} closeLabel="Cerrar">
+      <p>El pedido está preparado.</p>
+      <Button onClick={() => setOpen(false)}>Aceptar</Button>
+    </Dialog>
+  </>
+}
+```
+
+Usa las rutas por componente para limitar el grafo de imports. Los componentes que gestionan estado o contexto llevan su propia directiva de cliente. Los manejadores se crean en el cliente. Para integrar iconos, proporciona una función `(name, size) => ReactNode` al contexto `IconProvider` de `@neural-ui/react/icons`. Devuelve `null` para delegar en los trazos internos. Da nombre accesible a las acciones que solo muestran iconos.
+
+## Alcance de la vista previa
+
+[La matriz](docs/coverage.json) relaciona cada ficha de origen con su símbolo React, props y variantes. Distingue 85 componentes, 18 entradas de familia, 5 composiciones y 9 utilidades. Las 117 tienen una implementación y un ejemplo. Button, Dialog y Table siguen marcados como pilotos, las otras 114 como revisión. Ninguna ficha se considera certificada.
+
+La API React usa props nativas cuando es posible. Los controles que admiten `value`, `defaultValue` y `onValueChange` permiten elegir quién mantiene el estado. `Select` ofrece selección simple con teclado y `NativeSelect` conserva el formulario nativo. Para validación de formularios con el primero, controla el valor y proporciona el error desde tu aplicación. El lector de códigos carga su decodificador al leer una imagen. Los ejemplos de PDF dependen de las capacidades del navegador. La tabla, los controles de fecha, los editores y las vistas de datos avanzadas aún requieren ampliar sus contratos.
+
+## Verificación
+
+Con Node 22 ejecuta `npm ci`, `npm test` y `npm pack`. El paquete se mantiene privado. Los scripts de configuración y de inventario se regeneran con `node scripts/configure.mjs` y `npm run build`. Mantén sincronizados los tipos y los estados de [port-status.json](docs/port-status.json).
+
+Las pruebas de consumo se ejecutan en el repositorio hermano neural-ui-react-showcase. Allí, `npm run refresh` instala el archivo generado y `npm test` comprueba el catálogo empaquetado. `npm run test:consumers` usa Vite y Next App Router en instalaciones limpias. Los peers están restringidos a las parejas React y React DOM de la matriz, 19.0.9 y 19.3.1. React 18.3 queda fuera de esta vista previa por los contratos de refs de React 19. Las pruebas de navegador y la comparación visual se documentan en el showcase. La evaluación manual con lectores de pantalla sigue pendiente.

@@ -1,0 +1,62 @@
+'use client';
+import { useState, useRef } from 'react';
+import { useValue } from './use-value.js';
+import { type State } from './shared.js';
+export function InlineEditor({
+  label,
+  save = 'Save',
+  cancel = 'Cancel',
+  ...state
+}: State<string> & { label: string; save?: string; cancel?: string }) {
+  const restore = useRef(false);
+  const [value, set] = useValue(state, ''),
+    [draft, edit] = useState<string | null>(null);
+  return draft === null ? (
+    <button
+      className="neu-inline-editor__display"
+      type="button"
+      ref={(el) => {
+        if (el && restore.current) {
+          restore.current = false;
+          el.focus();
+        }
+      }}
+      onClick={() => {
+        restore.current = true;
+        edit(value);
+      }}
+    >
+      <span className="neu-inline-editor__value">{value || label}</span>
+    </button>
+  ) : (
+    <form
+      className="neu-inline-editor__edit"
+      onSubmit={(e) => {
+        e.preventDefault();
+        set(draft);
+        edit(null);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') edit(null);
+      }}
+    >
+      <input
+        className="neu-inline-editor__field"
+        autoFocus
+        aria-label={label}
+        value={draft}
+        onChange={(e) => edit(e.target.value)}
+      />
+      <button className="neu-button neu-button--sm neu-button--brand neu-button--solid">
+        {save}
+      </button>
+      <button
+        type="button"
+        className="neu-button neu-button--sm neu-button--neutral neu-button--ghost"
+        onClick={() => edit(null)}
+      >
+        {cancel}
+      </button>
+    </form>
+  );
+}

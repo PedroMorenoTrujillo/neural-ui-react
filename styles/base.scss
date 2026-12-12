@@ -1,0 +1,88 @@
+.neu-control,
+.neu-stack,
+.neu-row,
+.neu-surface,
+.neu-action {
+  box-sizing: border-box;
+  font-family: var(--neu-font-sans);
+  color: var(--neu-text);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+.neu-row,
+.neu-stack {
+  display: flex;
+  gap: var(--neu-space-3);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.neu-stack {
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+.neu-control,
+.neu-action,
+.neu-surface {
+  padding: var(--neu-space-3);
+  border: 1px solid var(--neu-border);
+  border-radius: var(--neu-radius);
+  background: var(--neu-surface);
+  font-size: inherit;
+}
+.neu-action,
+.neu-control {
+  padding: calc(var(--neu-space-2) * var(--neu-density-scale, 1))
+    var(--neu-space-3);
+  min-block-size: 2.375rem;
+}
+.neu-action {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--neu-space-2);
+}
+.neu-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.neu-action:is(
+  :hover:not(:disabled),
+  [aria-pressed='true'],
+  [aria-selected='true'],
+  [aria-current]
+) {
+  background: var(--neu-bg);
+  border-color: var(--neu-primary);
+}
+:is(
+  .neu-control,
+  .neu-action,
+  .neu-row *,
+  .neu-stack *,
+  .neu-surface *
+):focus-visible {
+  outline: 2px solid var(--neu-border-focus);
+  outline-offset: 2px;
+}
+.neu-control[aria-invalid='true'] {
+  border-color: var(--neu-error);
+}
+.neu-stack pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .neu-action,
+  .neu-control {
+    min-block-size: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neu-stack *,
+  .neu-row * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

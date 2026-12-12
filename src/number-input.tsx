@@ -1,0 +1,88 @@
+'use client';
+import { useId, type ComponentPropsWithRef } from 'react';
+export type NumberInputProps = Omit<
+  ComponentPropsWithRef<'input'>,
+  'type' | 'children'
+> & {
+  label: string;
+  hint?: string;
+  error?: string;
+  increaseLabel?: string;
+  decreaseLabel?: string;
+};
+export function NumberInput({
+  label,
+  hint,
+  error,
+  id,
+  className,
+  increaseLabel = 'Increase',
+  decreaseLabel = 'Decrease',
+  ...props
+}: NumberInputProps) {
+  const uid = useId(),
+    field = id ?? uid;
+  function step(up: boolean) {
+    const input = document.getElementById(field) as HTMLInputElement;
+    if (props.step === 'any') return;
+    if (up) input.stepUp();
+    else input.stepDown();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  return (
+    <div className="neu-number-input neu-number-input--stacked">
+      <div className="neu-number-input__control">
+        <input
+          {...props}
+          type="number"
+          inputMode="decimal"
+          placeholder={props.placeholder || ' '}
+          id={field}
+          className={['neu-number-input__field', className]
+            .filter(Boolean)
+            .join(' ')}
+          aria-invalid={error ? true : props['aria-invalid']}
+          aria-describedby={
+            error || hint ? uid + 'help' : props['aria-describedby']
+          }
+        />
+        <span className="neu-number-input__stack">
+          {[true, false].map((up) => (
+            <button
+              type="button"
+              className={
+                'neu-number-input__btn neu-number-input__btn--' +
+                (up ? 'inc' : 'dec')
+              }
+              key={Number(up)}
+              disabled={
+                props.disabled || props.readOnly || props.step === 'any'
+              }
+              aria-label={up ? increaseLabel : decreaseLabel}
+              onClick={() => step(up)}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path d={up ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4'} />
+              </svg>
+            </button>
+          ))}
+        </span>
+        <label className="neu-number-input__floating-label" htmlFor={field}>
+          {label}
+        </label>
+      </div>
+      {(error || hint) && (
+        <small id={uid + 'help'} role={error ? 'alert' : undefined}>
+          {error || hint}
+        </small>
+      )}
+    </div>
+  );
+}

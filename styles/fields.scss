@@ -1,0 +1,82 @@
+.neu-switch__input:checked + .neu-switch__track {
+  background: var(--neu-primary);
+}
+.neu-switch__input:checked + .neu-switch__track .neu-switch__thumb {
+  transform: translateX(20px);
+}
+.neu-switch__input:dir(rtl):checked + .neu-switch__track .neu-switch__thumb {
+  transform: translateX(-20px);
+}
+.neu-number-input__field::-webkit-inner-spin-button,
+.neu-number-input__field::-webkit-outer-spin-button {
+  appearance: none;
+}
+.neu-select__label {
+  z-index: 1;
+}
+.neu-select select:focus-visible,
+.neu-listbox select:focus-visible,
+.neu-date-input__trigger:focus-within {
+  outline: 2px solid var(--neu-border-focus);
+  outline-offset: 2px;
+}
+.neu-listbox__options {
+  color: var(--neu-text);
+  font-family: var(--neu-font-sans);
+}
+.neu-choice {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  accent-color: var(--neu-primary);
+}
+.neu-control[type='color'] {
+  inline-size: 7rem;
+  padding: var(--neu-space-1);
+}
+.neu-control[type='range'] {
+  accent-color: var(--neu-primary);
+}
+.neu-stack label {
+  font-size: var(--neu-text-sm);
+  font-weight: 500;
+  gap: var(--neu-space-2);
+}
+.neu-stack small {
+  color: var(--neu-text-muted);
+}
+.neu-stack textarea {
+  resize: vertical;
+}
+.neu-stack [role='alert'] {
+  color: var(--neu-error);
+}
+@media (prefers-reduced-motion: reduce) {
+  .neu-switch__track,
+  .neu-switch__thumb {
+    transition: none;
+  }
+}
+
+.neu-tree [role='treeitem'] {
+  cursor: pointer;
+  list-style: none;
+  padding-block: 0.4rem;
+  border-radius: var(--neu-radius-md);
+}
+.neu-tree [aria-selected='true'] {
+  font-weight: 600;
+  background: var(--neu-bg-subtle);
+}
+:where([class^='neu-'], [class*=' neu-']):focus-visible {
+  outline: 2px solid var(--neu-border-focus, currentColor);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  :is([class^='neu-'], [class*=' neu-']):focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+  .neu-tree [aria-selected='true'] {
+    border-inline-start: 3px solid Highlight;
+  }
+}
