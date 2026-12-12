@@ -9,6 +9,7 @@ export type NumberInputProps = Omit<
   error?: string;
   increaseLabel?: string;
   decreaseLabel?: string;
+  onCommit?: (value: number | null) => void;
 };
 export function NumberInput({
   label,
@@ -16,6 +17,7 @@ export function NumberInput({
   error,
   id,
   className,
+  onCommit,
   increaseLabel = 'Increase',
   decreaseLabel = 'Decrease',
   ...props
@@ -35,6 +37,31 @@ export function NumberInput({
         <input
           {...props}
           type="number"
+          onKeyDown={(e) => {
+            props.onKeyDown?.(e);
+            if (
+              e.defaultPrevented ||
+              props.readOnly ||
+              e.nativeEvent.isComposing
+            )
+              return;
+            const el = e.currentTarget;
+            if (e.key === 'Enter') {
+              if (el.validity.valid)
+                onCommit?.(el.value === '' ? null : el.valueAsNumber);
+              return;
+            }
+            const bound =
+              e.key === 'Home' ? el.min : e.key === 'End' ? el.max : '';
+            if (bound !== '') {
+              e.preventDefault();
+              Object.getOwnPropertyDescriptor(
+                HTMLInputElement.prototype,
+                'value',
+              )?.set?.call(el, bound);
+              el.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+          }}
           inputMode="decimal"
           placeholder={props.placeholder || ' '}
           id={field}

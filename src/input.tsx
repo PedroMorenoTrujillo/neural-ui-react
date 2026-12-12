@@ -2,11 +2,13 @@
 import { useId, type ComponentPropsWithRef } from 'react';
 export type InputProps = Omit<ComponentPropsWithRef<'input'>, 'children'> & {
   label: string;
+  staticLabel?: boolean;
   hint?: string;
   error?: string;
 };
 export function Input({
   label,
+  staticLabel,
   hint,
   error,
   id,
@@ -18,9 +20,15 @@ export function Input({
     field = id ?? uid;
   return (
     <div className="neu-input-host">
+      {staticLabel && (
+        <label className="neu-input__static-label" htmlFor={field}>
+          {label}
+        </label>
+      )}
       <div
         className={[
           'neu-input__wrapper',
+          staticLabel && 'neu-input__wrapper--no-float',
           error && 'neu-input__wrapper--error',
           props.disabled && 'neu-input__wrapper--disabled',
         ]
@@ -40,9 +48,11 @@ export function Input({
               .join(' ') || undefined
           }
         />
-        <label className="neu-input__label" htmlFor={field}>
-          {label}
-        </label>
+        {!staticLabel && (
+          <label className="neu-input__label" htmlFor={field}>
+            {label}
+          </label>
+        )}
       </div>
       {(error || hint) && (
         <p

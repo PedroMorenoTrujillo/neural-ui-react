@@ -193,8 +193,38 @@
     ],
     "api": [
       {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "suggestions",
+        "required": true,
+        "type": "readonly string[]"
+      },
+      {
         "name": "label",
         "required": true,
+        "type": "string"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "dropdownLabel",
+        "required": false,
         "type": "string"
       },
       {
@@ -208,9 +238,9 @@
         "type": "string"
       },
       {
-        "name": "suggestions",
-        "required": true,
-        "type": "readonly string[]"
+        "name": "onSelect",
+        "required": false,
+        "type": "((suggestion: string) => void)"
       }
     ],
     "variants": []
@@ -1546,9 +1576,44 @@
     ],
     "api": [
       {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "id",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "locale",
+        "required": false,
+        "type": "\"es\" | \"en\""
+      },
+      {
+        "name": "labels",
+        "required": false,
+        "type": "Partial<DateLabels>"
       },
       {
         "name": "hint",
@@ -1559,9 +1624,37 @@
         "name": "error",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "min",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "max",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "locale",
+      "disabled"
+    ]
   },
   {
     "slug": "date-time-range-input",
@@ -2331,6 +2424,11 @@
         "type": "string"
       },
       {
+        "name": "staticLabel",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "hint",
         "required": false,
         "type": "string"
@@ -2433,9 +2531,36 @@
         "name": "mask",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "input-otp",
@@ -3187,6 +3312,11 @@
         "name": "decreaseLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "onCommit",
+        "required": false,
+        "type": "((value: number | null) => void)"
       }
     ],
     "variants": []
@@ -3402,6 +3532,11 @@
         "type": "string"
       },
       {
+        "name": "staticLabel",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "hint",
         "required": false,
         "type": "string"
@@ -3486,12 +3621,52 @@
         "type": "string"
       },
       {
+        "name": "staticLabel",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "hint",
         "required": false,
         "type": "string"
       },
       {
         "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "countries",
+        "required": false,
+        "type": "readonly PhoneCountry[]"
+      },
+      {
+        "name": "country",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultCountry",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onCountryChange",
+        "required": false,
+        "type": "((code: string) => void)"
+      },
+      {
+        "name": "countryLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "numberLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "countryName",
         "required": false,
         "type": "string"
       }
@@ -4151,6 +4326,11 @@
         "name": "options",
         "required": true,
         "type": "readonly Option[]"
+      },
+      {
+        "name": "staticLabel",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "placeholder",

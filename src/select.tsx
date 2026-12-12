@@ -59,6 +59,7 @@ export function NativeSelect({
 export type SelectProps = State<string> & {
   label: string;
   options: readonly Option[];
+  staticLabel?: boolean;
   placeholder?: string;
   name?: string;
   id?: string;
@@ -71,6 +72,7 @@ export type SelectProps = State<string> & {
 export function Select({
   label,
   options,
+  staticLabel,
   placeholder,
   name,
   id,
@@ -135,10 +137,12 @@ export function Select({
         readOnly && 'neu-select--readonly',
         invalid && 'neu-select--error neu-select--invalid',
         selected >= 0 && 'neu-select--filled',
+        staticLabel && 'neu-select--no-float',
         !!placeholder && 'neu-select--has-placeholder',
         className,
       )}
     >
+      {staticLabel && <span className="neu-select__static-label">{label}</span>}
       <div
         id={field}
         ref={control}
@@ -221,7 +225,7 @@ export function Select({
           e.preventDefault();
         }}
       >
-        <span className="neu-select__label">{label}</span>
+        {!staticLabel && <span className="neu-select__label">{label}</span>}
         <span className="neu-select__value">
           {options[selected]?.label ?? (
             <span className="neu-select__placeholder">{placeholder}</span>

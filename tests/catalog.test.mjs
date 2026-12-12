@@ -22,3 +22,12 @@ test('CSV supports quoted commas, embedded newlines, escaped quotes and invalid 
   assert.throws(() => parseCsv('a,b\n1'));
   assert.throws(() => parseCsv('"a'));
 });
+
+test('mask accepts letters, numeric and alphanumeric slots and reformatting', async () => {
+  const { formatMask } = await import('@neural-ui/react/input-mask');
+  assert.equal(formatMask('AA-9999', 'AB23x45'), 'AB-2345');
+  assert.equal(formatMask('AA-9999', 'AB-2345'), 'AB-2345');
+  assert.equal(formatMask('**-99', 'Z2x19'), 'Z2-19');
+  assert.equal(formatMask('###-###', '99x8877'), '998-877');
+  assert.equal(formatMask('AA-9999', 'ÁÑ'), 'ÁÑ');
+});

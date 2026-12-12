@@ -1,6 +1,7 @@
 @use 'theme';
 @use 'accordion';
 @use 'alert';
+@use 'autocomplete';
 @use 'avatar-group';
 @use 'avatar';
 @use 'badge';
@@ -28,6 +29,7 @@
 @use 'form-field';
 @use 'gallery';
 @use 'inline-editor';
+@use 'input-mask';
 @use 'input-otp';
 @use 'input-tags';
 @use 'input';
@@ -42,6 +44,7 @@
 @use 'pagination';
 @use 'panel';
 @use 'password';
+@use 'phone-input';
 @use 'pick-list';
 @use 'popover';
 @use 'progress-bar';
