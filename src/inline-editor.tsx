@@ -63,7 +63,8 @@ export function InlineEditor({
             />
           ) : (
             <input
-              className="neu-inline-editor__field"
+              className="neu-inline-editor__control"
+              type="text"
               autoFocus
               aria-label={label}
               value={draft}

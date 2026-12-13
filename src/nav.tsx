@@ -20,7 +20,7 @@ export type NavProps = {
   current?: string;
   groups?: readonly (NavBadge & {
     label: string;
-    links: readonly NavLink[];
+    links: readonly (NavLink | { label: string; links: readonly NavLink[] })[];
     icon?: ReactNode;
   })[];
   collapsed?: boolean;
@@ -72,7 +72,7 @@ export function Nav({
       </span>
     ) : null;
   }
-  function link(item: NavLink, child = false) {
+  function link(item: NavLink, child = false, nested = false) {
     const active = current === item.href;
     return (
       <a
@@ -95,6 +95,7 @@ export function Nav({
                 'neu-nav__item',
                 active && 'neu-nav__item--active',
                 child && 'neu-nav__item--child',
+                nested && 'neu-nav__item--grandchild',
                 item.disabled && 'neu-nav__item--disabled',
               )
         }
@@ -205,7 +206,41 @@ export function Nav({
                 {collapsed && (
                   <div className="neu-nav__flyout-title">{g.label}</div>
                 )}
-                {g.links.map((i) => link(i, true))}
+                {g.links.map((i) =>
+                  !('links' in i) ? (
+                    link(i, true)
+                  ) : collapsed ? (
+                    <div className="neu-nav__flyout-group" key={i.label}>
+                      <span className="neu-nav__flyout-group-label">
+                        {i.label}
+                      </span>
+                      {i.links.map((x) => link(x, true))}
+                    </div>
+                  ) : (
+                    <details
+                      key={i.label}
+                      className="neu-nav__group neu-nav__group--nested"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape' && e.currentTarget.open) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          e.currentTarget.open = false;
+                          e.currentTarget.querySelector('summary')?.focus();
+                        }
+                      }}
+                    >
+                      <summary className="neu-nav__item neu-nav__item--parent neu-nav__item--child">
+                        <span className="neu-nav__item-label">{i.label}</span>
+                        <span className="neu-nav__group-chevron">
+                          <Icon name="next" size={14} />
+                        </span>
+                      </summary>
+                      <div className="neu-nav__submenu neu-nav__submenu--nested">
+                        {i.links.map((x) => link(x, true, true))}
+                      </div>
+                    </details>
+                  ),
+                )}
               </div>
             </details>
           ))}

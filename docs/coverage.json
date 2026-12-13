@@ -213,6 +213,21 @@
         "type": "readonly string[]"
       },
       {
+        "name": "groupBy",
+        "required": false,
+        "type": "((item: string) => string)"
+      },
+      {
+        "name": "loading",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "loadingLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -221,6 +236,41 @@
         "name": "emptyLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "clearable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "clearLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "staticLabel",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "dropdown",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "virtualScroll",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "header",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
       },
       {
         "name": "dropdownLabel",
@@ -243,7 +293,9 @@
         "type": "((suggestion: string) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "loading"
+    ]
   },
   {
     "slug": "avatar",
@@ -574,6 +626,16 @@
         "type": "boolean"
       },
       {
+        "name": "resizable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "resizeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "maximizeLabel",
         "required": false,
         "type": "string"
@@ -614,6 +676,11 @@
       {
         "name": "label",
         "required": true,
+        "type": "string"
+      },
+      {
+        "name": "separator",
+        "required": false,
         "type": "string"
       }
     ],
@@ -861,6 +928,11 @@
         "type": "boolean"
       },
       {
+        "name": "hoverable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "bordered",
         "required": false,
         "type": "boolean"
@@ -1068,6 +1140,21 @@
       },
       {
         "name": "backLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "clearable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "clearLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "emptyLabel",
         "required": false,
         "type": "string"
       }
@@ -1702,6 +1789,16 @@
         "name": "maximizable",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "resizable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "resizeLabel",
+        "required": false,
+        "type": "string"
       },
       {
         "name": "maximizeLabel",
@@ -2471,6 +2568,16 @@
         "name": "maximizable",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "resizable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "resizeLabel",
+        "required": false,
+        "type": "string"
       },
       {
         "name": "maximizeLabel",
@@ -3622,7 +3729,17 @@
         "type": "readonly string[]"
       },
       {
+        "name": "groupBy",
+        "required": false,
+        "type": "((item: string) => string)"
+      },
+      {
         "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "emptyLabel",
         "required": false,
         "type": "string"
       },
@@ -3778,6 +3895,16 @@
       },
       {
         "name": "moveLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "instructions",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "invalidLabel",
         "required": false,
         "type": "string"
       },
@@ -4000,6 +4127,16 @@
       "mobileActiveChange"
     ],
     "api": [
+      {
+        "name": "start",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "end",
+        "required": false,
+        "type": "ReactNode"
+      },
       {
         "name": "label",
         "required": true,
@@ -4409,7 +4546,7 @@
       {
         "name": "groups",
         "required": false,
-        "type": "readonly (NavBadge & { label: string; links: readonly NavLink[]; icon?: ReactNode; })[]"
+        "type": "readonly (NavBadge & { label: string; links: readonly (NavLink | { label: string; links: readonly NavLink[]; })[]; icon?: ReactNode; })[]"
       },
       {
         "name": "collapsed",
@@ -6170,6 +6307,16 @@
         "type": "boolean"
       },
       {
+        "name": "resizable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "resizeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "maximizeLabel",
         "required": false,
         "type": "string"
@@ -7034,6 +7181,11 @@
         "type": "(({ id, labelledBy, active, children, }: { id: string; labelledBy: string; active: boolean; children: ReactNode; }) => JSX.Element)"
       },
       {
+        "name": "flush",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "activation",
         "required": false,
         "type": "\"manual\" | \"automatic\""
@@ -7256,12 +7408,34 @@
     ],
     "api": [
       {
+        "name": "align",
+        "required": false,
+        "type": "\"left\" | \"right\" | \"alternate\""
+      },
+      {
+        "name": "density",
+        "required": false,
+        "type": "\"compact\" | \"normal\" | \"relaxed\""
+      },
+      {
+        "name": "label",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "reverse",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "items",
         "required": true,
         "type": "readonly { id: string; title: string; time: string; tone?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"; icon?: ReactNode; description?: ReactNode; }[]"
       }
     ],
     "variants": [
+      "align",
+      "density",
       "items"
     ]
   },
@@ -7292,6 +7466,11 @@
       {
         "name": "periods",
         "required": true,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "periodDescriptions",
+        "required": false,
         "type": "readonly string[]"
       },
       {
@@ -7362,9 +7541,16 @@
         "name": "closeLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "position",
+        "required": false,
+        "type": "\"top-right\" | \"top-left\" | \"bottom-right\" | \"bottom-left\""
       }
     ],
-    "variants": []
+    "variants": [
+      "position"
+    ]
   },
   {
     "slug": "toggle-button-group",
@@ -7458,6 +7644,21 @@
         "name": "children",
         "required": false,
         "type": "ReactNode"
+      },
+      {
+        "name": "actions",
+        "required": false,
+        "type": "readonly ({ id: string; label: string; disabled?: boolean; icon?: ReactNode; trailing?: ReactNode; shortcut?: string; badge?: string | number; separatorBefore?: boolean; } & { onSelect: () => void; } & { variant?: ButtonVariant; })[]"
+      },
+      {
+        "name": "maxVisibleActions",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "moreLabel",
+        "required": false,
+        "type": "string"
       },
       {
         "name": "start",
@@ -7681,6 +7882,11 @@
         "type": "readonly Branch[]"
       },
       {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "onSelect",
         "required": false,
         "type": "((node: Branch) => void)"
@@ -7827,6 +8033,21 @@
         "name": "nodes",
         "required": true,
         "type": "readonly Branch[]"
+      },
+      {
+        "name": "virtualScroll",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "header",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
       },
       {
         "name": "clearable",
@@ -8113,6 +8334,31 @@
         "name": "headline",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "failedFiles",
+        "required": false,
+        "type": "readonly File[]"
+      },
+      {
+        "name": "onRetry",
+        "required": false,
+        "type": "((file: File) => void)"
+      },
+      {
+        "name": "retryLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "summary",
+        "required": false,
+        "type": "((files: readonly File[]) => string)"
       },
       {
         "name": "rejectedLabel",

@@ -1,0 +1,67 @@
+'use client';
+import { useLayoutEffect, useRef, useState } from 'react';
+
+// Keep the active descendant mounted when a pointer scrolls the viewport.
+export function useOptionWindow<T extends HTMLElement>(
+  enabled: boolean,
+  count: number,
+  active: number,
+) {
+  const view = useRef<T>(null);
+  const [offset, setOffset] = useState(0);
+  const height = 40,
+    page = 6,
+    overscan = 3;
+  const start = enabled
+    ? Math.max(
+        0,
+        Math.min(count - page, Math.floor(offset / height)) - overscan,
+      )
+    : 0;
+  const end = enabled ? Math.min(count, start + page + 2 * overscan) : count;
+  useLayoutEffect(() => {
+    const el = view.current;
+    if (!enabled || !el) return;
+    const padding = parseFloat(getComputedStyle(el).paddingTop) || 0;
+    const top = active * height + padding;
+    if (active < 0) el.scrollTop = 0;
+    else if (top < el.scrollTop) el.scrollTop = top;
+    else if (top + height > el.scrollTop + el.clientHeight)
+      el.scrollTop = top + height - el.clientHeight;
+    setOffset(el.scrollTop);
+  }, [active, count, enabled]);
+  const rows = Array.from(
+    { length: Math.max(0, end - start) },
+    (_, i) => start + i,
+  );
+  const pinned =
+    enabled &&
+    active >= 0 &&
+    active < count &&
+    (active < start || active >= end);
+  if (pinned) rows.push(active);
+  return {
+    rows,
+    top: start * height,
+    bottom: (count - end) * height,
+    viewport: enabled
+      ? {
+          ref: view,
+          style: { maxHeight: height * page, position: 'relative' as const },
+          onScroll: () => setOffset(view.current?.scrollTop ?? 0),
+        }
+      : {},
+    style: (i: number): React.CSSProperties | undefined =>
+      !enabled
+        ? undefined
+        : {
+            height,
+            minHeight: height,
+            boxSizing: 'border-box',
+            overflow: 'hidden',
+            ...(pinned && i === active
+              ? { position: 'absolute', top: i * height, insetInline: 0 }
+              : {}),
+          },
+  };
+}

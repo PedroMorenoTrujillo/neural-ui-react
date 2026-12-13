@@ -1,6 +1,14 @@
 export function Timeline({
   items,
+  align = 'left',
+  density = 'normal',
+  label,
+  reverse = false,
 }: {
+  align?: 'left' | 'right' | 'alternate';
+  density?: 'normal' | 'compact' | 'relaxed';
+  label?: string;
+  reverse?: boolean;
   items: readonly {
     id: string;
     title: string;
@@ -11,9 +19,22 @@ export function Timeline({
   }[];
 }) {
   return (
-    <ol className="neu-timeline">
-      {items.map((item, i) => (
-        <li className="neu-timeline__item" key={item.id}>
+    <ol
+      aria-label={label}
+      className={
+        'neu-timeline' +
+        (align === 'left' ? '' : ' neu-timeline--' + align) +
+        (density === 'normal' ? '' : ' neu-timeline--density-' + density)
+      }
+    >
+      {(reverse ? [...items].reverse() : items).map((item, i) => (
+        <li
+          className={
+            'neu-timeline__item' +
+            (i === items.length - 1 ? ' neu-timeline__item--last' : '')
+          }
+          key={item.id}
+        >
           <div className="neu-timeline__axis">
             <span
               className={

@@ -1,9 +1,11 @@
 export function Breadcrumb({
   items,
   label,
+  separator = '›',
 }: {
   items: readonly { label: string; href: string }[];
   label: string;
+  separator?: string;
 }) {
   return (
     <nav className="neu-breadcrumb" aria-label={label}>
@@ -12,7 +14,7 @@ export function Breadcrumb({
           <li className="neu-breadcrumb__item" key={x.href}>
             {i > 0 && (
               <span className="neu-breadcrumb__separator" aria-hidden="true">
-                ›
+                {separator}
               </span>
             )}
             {i === items.length - 1 ? (

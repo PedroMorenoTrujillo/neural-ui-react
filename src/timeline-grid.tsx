@@ -3,6 +3,7 @@ import type { Tone } from './shared.js';
 export type TimelineActivity = {
   label: string;
   subtitle?: string;
+  meta?: string;
   start: number;
   end: number;
   tone?: Tone;
@@ -13,6 +14,7 @@ export type TimelineRow = { label: string; description?: string } & (
 export type TimelineGridProps = {
   label?: string;
   periods: readonly string[];
+  periodDescriptions?: readonly string[];
   rows: readonly TimelineRow[];
   selected?: string;
   onSelect?: (label: string) => void;
@@ -23,6 +25,7 @@ export type TimelineGridProps = {
 };
 export function TimelineGrid({
   periods,
+  periodDescriptions,
   rows,
   label,
   selected,
@@ -50,9 +53,14 @@ export function TimelineGrid({
           className="neu-timeline-grid__header-track"
           style={{ gridTemplateColumns }}
         >
-          {periods.map((s) => (
+          {periods.map((s, i) => (
             <div key={s} className="neu-timeline-grid__column">
               <span className="neu-timeline-grid__column-label">{s}</span>
+              {periodDescriptions?.[i] && (
+                <span className="neu-timeline-grid__column-desc">
+                  {periodDescriptions[i]}
+                </span>
+              )}
             </div>
           ))}
         </div>
@@ -106,6 +114,11 @@ export function TimelineGrid({
                     {item.subtitle && (
                       <span className="neu-timeline-grid__item-subtitle">
                         {item.subtitle}
+                      </span>
+                    )}
+                    {item.meta && (
+                      <span className="neu-timeline-grid__item-meta">
+                        {item.meta}
                       </span>
                     )}
                   </>

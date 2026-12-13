@@ -11,10 +11,14 @@ export type TaskCard = {
   tags?: readonly string[];
   assignee?: string;
   description?: string;
+  meta?: string;
+  dueDate?: string;
 };
 export type KanbanProps = State<readonly TaskCard[]> & {
   columns: readonly string[];
   moveLabel?: string;
+  instructions?: string;
+  invalidLabel?: string;
   emptyLabel?: string;
   columnWidth?: number;
   showSelect?: boolean;
@@ -24,6 +28,8 @@ export type KanbanProps = State<readonly TaskCard[]> & {
 export function Kanban({
   columns,
   moveLabel = 'Move',
+  instructions = 'Use Move to choose a destination column.',
+  invalidLabel = 'Invalid board',
   emptyLabel = 'No cards',
   columnWidth = 240,
   showSelect = false,
@@ -51,13 +57,31 @@ export function Kanban({
     if (!card || column === card.column || !columns.includes(column)) return;
     set(cards.map((x) => (x === card ? { ...x, column } : x)));
   }
+  const names = new Set(columns),
+    ids = new Set<string>();
+  const invalid = cards.find((card) => {
+    if (!names.has(card.column) || ids.has(card.id)) return true;
+    ids.add(card.id);
+    return false;
+  });
+  if (invalid || names.size !== columns.length)
+    return (
+      <p className="neu-kanban__diagnostic" role="alert">
+        {invalidLabel} {invalid?.id}
+      </p>
+    );
   return (
     <div
+      role="group"
+      aria-describedby={uid}
       className="neu-kanban"
       style={
         { '--neu-kanban-column-width': columnWidth + 'px' } as CSSProperties
       }
     >
+      <p id={uid} className="neu-kanban__sr-only">
+        {instructions}
+      </p>
       {columns.map((col) => {
         const list = cards.filter((c) => c.column === col),
           limit = limits[col];
@@ -136,19 +160,26 @@ export function Kanban({
                         ))}
                       </div>
                     ) : null}
-                    {c.assignee && (
+                    {(c.assignee || c.meta || c.dueDate) && (
                       <div className="neu-kanban__footer">
-                        <div className="neu-kanban__assignee">
-                          <span
-                            className="neu-kanban__avatar"
-                            aria-hidden="true"
-                          >
-                            {c.assignee.slice(0, 2).toUpperCase()}
+                        {c.assignee && (
+                          <div className="neu-kanban__assignee">
+                            <span
+                              className="neu-kanban__avatar"
+                              aria-hidden="true"
+                            >
+                              {c.assignee.slice(0, 2).toUpperCase()}
+                            </span>
+                            <span className="neu-kanban__assignee-name">
+                              {c.assignee}
+                            </span>
+                          </div>
+                        )}
+                        {(c.meta || c.dueDate) && (
+                          <span className="neu-kanban__meta-value">
+                            {c.meta || c.dueDate}
                           </span>
-                          <span className="neu-kanban__assignee-name">
-                            {c.assignee}
-                          </span>
-                        </div>
+                        )}
                       </div>
                     )}
                   </article>

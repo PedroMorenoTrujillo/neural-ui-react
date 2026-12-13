@@ -19,6 +19,7 @@ export function Sidebar({
   const id = useId();
   return (
     <ModalFrame
+      dismissOnBackdrop
       open={open}
       onOpenChange={onOpenChange}
       initialFocus={initialFocus}

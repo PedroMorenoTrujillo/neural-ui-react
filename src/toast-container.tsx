@@ -1,6 +1,14 @@
 'use client';
-import { useEffect, type ReactNode } from 'react';
-export type ToastItem = { id: string; message: ReactNode };
+import { Icon } from './icons.js';
+import { Button } from './button.js';
+import { useEffect, useState, type ReactNode } from 'react';
+export type ToastItem = {
+  id: string;
+  message: ReactNode;
+  title?: string;
+  tone?: 'neutral' | 'success' | 'danger' | 'warning' | 'info';
+  action?: { label: string; run: () => void };
+};
 function Toast({
   item,
   timeout,
@@ -12,20 +20,65 @@ function Toast({
   onDismiss: (id: string) => void;
   label: string;
 }) {
+  const [focused, focus] = useState(false),
+    [hover, point] = useState(false);
+  const tone = item.tone ?? 'info',
+    urgent = tone === 'danger',
+    role = urgent ? 'alert' : 'status';
   useEffect(() => {
-    if (timeout <= 0) return;
+    if (timeout <= 0 || focused || hover) return;
     const id = setTimeout(() => onDismiss(item.id), timeout);
     return () => clearTimeout(id);
-  }, [timeout, item.id, onDismiss]);
+  }, [timeout, item.id, onDismiss, focused, hover]);
   return (
-    <div className="neu-toast neu-toast--info">
-      <span className="neu-toast__body">{item.message}</span>
+    <div
+      className={'neu-toast neu-toast--' + tone}
+      role={item.action ? undefined : role}
+      aria-live={item.action ? undefined : urgent ? 'assertive' : 'polite'}
+      onFocus={() => focus(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) focus(false);
+      }}
+      onMouseEnter={() => point(true)}
+      onMouseLeave={() => point(false)}
+    >
+      <span className="neu-toast__icon-wrap" aria-hidden="true">
+        <Icon
+          name={
+            tone === 'success'
+              ? 'check'
+              : tone === 'warning' || urgent
+                ? 'warning'
+                : 'info'
+          }
+        />
+      </span>
+      <div className="neu-toast__body">
+        <div role={item.action ? role : undefined}>
+          {item.title && <p className="neu-toast__title">{item.title}</p>}
+          <div className="neu-toast__message">{item.message}</div>
+        </div>
+        {item.action && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="neu-toast__action"
+            onClick={() => {
+              item.action?.run();
+              onDismiss(item.id);
+            }}
+          >
+            {item.action.label}
+          </Button>
+        )}
+      </div>
       <button
-        className="neu-action"
         type="button"
+        className="neu-toast__close"
+        aria-label={label}
         onClick={() => onDismiss(item.id)}
       >
-        {label}
+        <Icon name="close" />
       </button>
     </div>
   );
@@ -35,18 +88,16 @@ export function ToastContainer({
   onDismiss,
   timeout = 0,
   closeLabel = 'Dismiss',
+  position = 'top-right',
 }: {
   items: readonly ToastItem[];
   onDismiss: (id: string) => void;
   timeout?: number;
   closeLabel?: string;
+  position?: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
 }) {
   return (
-    <div
-      className="neu-toast-container neu-toast-container--top-right"
-      aria-live="polite"
-      aria-relevant="additions"
-    >
+    <div className={'neu-toast-container neu-toast-container--' + position}>
       {items.map((item) => (
         <Toast
           key={item.id}

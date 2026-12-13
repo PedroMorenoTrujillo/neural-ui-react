@@ -1,12 +1,14 @@
 'use client';
-import { useId, useState, useRef } from 'react';
+import { Fragment, useId, useState, useRef } from 'react';
 import { useValue } from './use-value.js';
 import { cx, type State } from './shared.js';
 export type InputTagsProps = State<readonly string[]> & {
   label: string;
   removeLabel?: string;
   suggestions?: readonly string[];
+  groupBy?: (item: string) => string;
   hint?: string;
+  emptyLabel?: string;
   disabled?: boolean;
   readOnly?: boolean;
   maxTags?: number;
@@ -16,7 +18,9 @@ export function InputTags({
   label,
   removeLabel = 'Remove',
   suggestions = [],
+  groupBy,
   hint,
+  emptyLabel = 'No results',
   disabled = false,
   readOnly = false,
   maxTags = Infinity,
@@ -38,6 +42,12 @@ export function InputTags({
             !items.includes(s) &&
             s.toLowerCase().startsWith(text.trim().toLowerCase()),
         );
+  const visible =
+    !fixed &&
+    !dismiss &&
+    !!text.trim() &&
+    items.length < maxTags &&
+    suggestions.length > 0;
   function remove(i: number) {
     if (fixed) return;
     set(items.filter((_, index) => index !== i));
@@ -119,7 +129,7 @@ export function InputTags({
           readOnly={readOnly}
           autoComplete="off"
           aria-describedby={id + '-summary' + (hint ? ' ' + id + '-hint' : '')}
-          aria-controls={matches.length ? id + '-choices' : undefined}
+          aria-controls={visible ? id + '-choices' : undefined}
           onChange={(e) => {
             hide(false);
             highlight(-1);
@@ -141,7 +151,7 @@ export function InputTags({
           }}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || fixed) return;
-            if (e.key === 'Escape' && matches.length) {
+            if (e.key === 'Escape' && visible) {
               e.stopPropagation();
               hide(true);
               highlight(-1);
@@ -183,7 +193,7 @@ export function InputTags({
       >
         {matches[cursor] ?? items.join(', ')}
       </span>
-      {matches.length > 0 && (
+      {visible && (
         <div
           className="neu-input-tags__panel"
           id={id + '-choices'}
@@ -195,20 +205,33 @@ export function InputTags({
             }
           }}
         >
+          {!matches.length && (
+            <div className="neu-input-tags__empty" role="status">
+              {emptyLabel}
+            </div>
+          )}
           <div className="neu-input-tags__options">
             {matches.map((s, i) => (
-              <button
-                type="button"
-                key={s}
-                className={cx(
-                  'neu-input-tags__option',
-                  cursor === i && 'neu-input-tags__option--active',
-                )}
-                onClick={() => add([s])}
-              >
-                {s}
-              </button>
-            ))}
+              <Fragment key={s}>
+                {groupBy &&
+                  (i === 0 || groupBy(s) !== groupBy(matches[i - 1]!)) && (
+                    <div className="neu-input-tags__group" role="presentation">
+                      {groupBy(s)}
+                    </div>
+                  )}
+                <button
+                  type="button"
+                  key={s}
+                  className={cx(
+                    'neu-input-tags__option',
+                    cursor === i && 'neu-input-tags__option--active',
+                  )}
+                  onClick={() => add([s])}
+                >
+                  {s}
+                </button>
+              </Fragment>
+            ))}{' '}
           </div>
         </div>
       )}

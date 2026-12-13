@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, type ReactNode, type RefObject } from 'react';
+import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { ModalFrame } from './modal-frame.js';
 import { Icon } from './icons.js';
 import { Button } from './button.js';
@@ -43,15 +43,22 @@ export function Tour({
   );
   const current = steps[index],
     target = current?.target;
+  const [rect, measure] = useState<DOMRect>();
   useEffect(() => {
+    measure(undefined);
     const node = target?.current;
     if (!node) return;
     node.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    const before = node.getAttribute('data-neu-tour');
-    node.setAttribute('data-neu-tour', 'active');
+    const update = () => measure(node.getBoundingClientRect());
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    window.addEventListener('scroll', update, true);
+    window.addEventListener('resize', update);
     return () => {
-      if (before === null) node.removeAttribute('data-neu-tour');
-      else node.setAttribute('data-neu-tour', before);
+      observer.disconnect();
+      window.removeEventListener('scroll', update, true);
+      window.removeEventListener('resize', update);
     };
   }, [target, index]);
   function advance() {
@@ -65,8 +72,21 @@ export function Tour({
       <Button disabled={disabled || !steps.length} onClick={() => set(0)}>
         {label}
       </Button>
+      {current && target && rect && (
+        <div
+          aria-hidden="true"
+          className="neu-tour__marker"
+          style={{
+            left: rect.left,
+            top: rect.top,
+            width: rect.width,
+            height: rect.height,
+            zIndex: 'var(--neu-z-modal,200)',
+          }}
+        />
+      )}
       <ModalFrame
-        className="neu-tour"
+        className={target && rect ? 'neu-tour neu-tour--target' : 'neu-tour'}
         open={!!current}
         label={current?.title ?? label}
         onOpenChange={(open) => {

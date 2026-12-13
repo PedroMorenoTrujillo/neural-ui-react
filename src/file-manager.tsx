@@ -162,7 +162,7 @@ export function FileManager({
               key={f.id}
               className="neu-data-view__item neu-file-manager__entry"
             >
-              <div>
+              <div className="neu-file-manager__identity">
                 <small>
                   {f.children
                     ? es
@@ -215,7 +215,7 @@ export function FileManager({
       >
         {request && (
           <form
-            className="neu-stack"
+            className="neu-file-manager__editor neu-stack"
             onSubmit={(e) => {
               e.preventDefault();
               if (!canEdit || !request) return;

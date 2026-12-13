@@ -1,5 +1,6 @@
 'use client';
-import { useId, useState, useRef, useEffect } from 'react';
+import { useOptionWindow } from './option-window.js';
+import { Fragment, useId, useState, useRef, useEffect } from 'react';
 import { useValue } from './use-value.js';
 import { cx, type State } from './shared.js';
 
@@ -15,8 +16,18 @@ export type AutocompleteProps = State<string> &
     | 'size'
   > & {
     suggestions: readonly string[];
+    groupBy?: (item: string) => string;
+    loading?: boolean;
+    loadingLabel?: string;
     label: string;
     emptyLabel?: string;
+    clearable?: boolean;
+    clearLabel?: string;
+    staticLabel?: boolean;
+    dropdown?: boolean;
+    virtualScroll?: boolean;
+    header?: React.ReactNode;
+    footer?: React.ReactNode;
     dropdownLabel?: string;
     hint?: string;
     error?: string;
@@ -24,9 +35,19 @@ export type AutocompleteProps = State<string> &
   };
 export function Autocomplete({
   suggestions,
+  groupBy,
+  loading = false,
+  loadingLabel = 'Loading',
   label,
   emptyLabel = 'No matches',
   dropdownLabel = 'Suggestions',
+  clearLabel = 'Clear',
+  clearable = false,
+  dropdown = true,
+  staticLabel = false,
+  virtualScroll = false,
+  header,
+  footer,
   hint,
   error,
   value,
@@ -52,11 +73,19 @@ export function Autocomplete({
     [all, unfilter] = useState(false),
     [cursor, move] = useState(-1);
   const composing = useRef(false);
-  const matches = suggestions.filter(
-    (x) =>
-      all || x.toLocaleLowerCase().includes(text.trim().toLocaleLowerCase()),
-  );
+  const matches = loading
+    ? []
+    : suggestions.filter(
+        (x) =>
+          all ||
+          x.toLocaleLowerCase().includes(text.trim().toLocaleLowerCase()),
+      );
   const open = focus && shown && !disabled && !readOnly;
+  const windowed = useOptionWindow<HTMLUListElement>(
+    open && virtualScroll && !groupBy,
+    matches.length,
+    cursor,
+  );
   const active =
     open && cursor >= 0 && cursor < matches.length
       ? panel + '-' + cursor
@@ -73,7 +102,8 @@ export function Autocomplete({
   return (
     <div
       className={cx(
-        'neu-autocomplete neu-autocomplete--floating',
+        'neu-autocomplete',
+        !staticLabel && 'neu-autocomplete--floating',
         focus && 'neu-autocomplete--focused',
         !!text && 'neu-autocomplete--has-value',
         open && 'neu-autocomplete--open',
@@ -81,7 +111,18 @@ export function Autocomplete({
         readOnly && 'neu-autocomplete--readonly',
       )}
     >
-      <div className="neu-autocomplete__input-wrap">
+      {staticLabel && (
+        <label className="neu-autocomplete__label" htmlFor={field}>
+          {label}
+        </label>
+      )}
+      <div
+        className={cx(
+          'neu-autocomplete__input-wrap',
+          focus && 'neu-autocomplete__input-wrap--focused',
+          !!text && 'neu-autocomplete__input-wrap--has-value',
+        )}
+      >
         <input
           {...input}
           type="text"
@@ -156,39 +197,78 @@ export function Autocomplete({
             }
           }}
         />
-        <label htmlFor={field} className="neu-autocomplete__floating-label">
-          {label}
-        </label>
-        <button
-          type="button"
-          className="neu-autocomplete__dropdown"
-          tabIndex={-1}
-          aria-label={dropdownLabel}
-          disabled={disabled || readOnly}
-          aria-expanded={open}
-          aria-controls={open ? panel : undefined}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => {
-            document.getElementById(field)?.focus();
-            move(-1);
-            unfilter(true);
-            show(!open);
-          }}
-        >
-          <svg
-            className="neu-autocomplete__chevron"
-            aria-hidden="true"
-            focusable="false"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        {!staticLabel && (
+          <label htmlFor={field} className="neu-autocomplete__floating-label">
+            {label}
+          </label>
+        )}
+        {loading && (
+          <span className="neu-autocomplete__loading-icon" aria-hidden="true">
+            <span className="neu-autocomplete__spinner" />
+          </span>
+        )}
+        {clearable && !loading && text && !disabled && !readOnly && (
+          <button
+            type="button"
+            className="neu-autocomplete__clear"
+            aria-label={clearLabel}
+            tabIndex={-1}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              set('');
+              move(-1);
+              show(false);
+              document.getElementById(field)?.focus();
+            }}
           >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
+            ×
+          </button>
+        )}
+        {dropdown && (
+          <button
+            type="button"
+            className="neu-autocomplete__dropdown"
+            tabIndex={-1}
+            aria-label={dropdownLabel}
+            disabled={disabled || readOnly}
+            aria-expanded={open}
+            aria-controls={open ? panel : undefined}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              document.getElementById(field)?.focus();
+              move(-1);
+              unfilter(true);
+              show(!open);
+            }}
+          >
+            <svg
+              className="neu-autocomplete__chevron"
+              aria-hidden="true"
+              focusable="false"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+        )}
+      </div>
+      <div
+        className="neu-autocomplete__sr-status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {open
+          ? loading
+            ? loadingLabel
+            : matches.length
+              ? dropdownLabel + ' ' + matches.length
+              : emptyLabel
+          : ''}
       </div>
       {open && (
         <div
@@ -200,38 +280,84 @@ export function Autocomplete({
           }}
           onMouseDown={(e) => e.preventDefault()}
         >
+          {header != null && (
+            <div className="neu-autocomplete__header">{header}</div>
+          )}
           <ul
             className="neu-autocomplete__list"
+            {...windowed.viewport}
+            aria-busy={loading || undefined}
             role="listbox"
             aria-label={dropdownLabel}
             id={panel}
           >
-            {matches.map((x, i) => (
+            {windowed.top > 0 && (
               <li
-                role="option"
-                key={i}
-                id={panel + '-' + i}
-                aria-selected={cursor === i}
-                className={cx(
-                  'neu-autocomplete__option',
-                  cursor === i && 'neu-autocomplete__option--active',
-                )}
-                onMouseMove={() => move(i)}
-                onClick={() => choose(x)}
-              >
-                {x}
-              </li>
-            ))}
-            {!matches.length && (
+                role="presentation"
+                className="neu-autocomplete__spacer"
+                aria-hidden="true"
+                style={{ height: windowed.top }}
+              />
+            )}
+            {windowed.rows.map((i) => {
+              const x = matches[i]!;
+              return (
+                <Fragment key={i}>
+                  {groupBy &&
+                    (i === 0 || groupBy(x) !== groupBy(matches[i - 1]!)) && (
+                      <li
+                        className="neu-autocomplete__group"
+                        role="presentation"
+                      >
+                        {groupBy(x)}
+                      </li>
+                    )}
+                  <li
+                    role="option"
+                    style={windowed.style(i)}
+                    aria-setsize={matches.length}
+                    aria-posinset={i + 1}
+                    id={panel + '-' + i}
+                    aria-selected={cursor === i}
+                    className={cx(
+                      'neu-autocomplete__option',
+                      cursor === i && 'neu-autocomplete__option--active',
+                    )}
+                    onMouseMove={() => move(i)}
+                    onClick={() => choose(x)}
+                  >
+                    {x}
+                  </li>
+                </Fragment>
+              );
+            })}
+            {windowed.bottom > 0 && (
               <li
-                role="option"
-                aria-disabled="true"
-                className="neu-autocomplete__empty"
-              >
-                {emptyLabel}
+                role="presentation"
+                className="neu-autocomplete__spacer"
+                aria-hidden="true"
+                style={{ height: windowed.bottom }}
+              />
+            )}
+            {loading ? (
+              <li className="neu-autocomplete__loader" role="presentation">
+                {loadingLabel}
               </li>
+            ) : (
+              !matches.length && (
+                <li
+                  role="option"
+                  aria-disabled="true"
+                  className="neu-autocomplete__empty"
+                >
+                  {emptyLabel}
+                </li>
+              )
             )}
           </ul>
+          {footer != null && (
+            <div className="neu-autocomplete__footer">{footer}</div>
+          )}
         </div>
       )}
       {(error || hint) && (

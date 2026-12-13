@@ -24,3 +24,4 @@
 
 .neu-tour__close{float:inline-end;display:grid;place-items:center;min-width:32px;min-height:32px;background:transparent;color:inherit;border:0;cursor:pointer}
 dialog.neu-tour::backdrop{background:var(--neu-overlay-bg-soft)}
+dialog.neu-tour--target::backdrop{background:transparent}

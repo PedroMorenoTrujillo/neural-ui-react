@@ -5,6 +5,7 @@ import type { Branch } from './tree-select.js';
 export type TreeProps = {
   label: string;
   nodes: readonly Branch[];
+  emptyLabel?: string;
   onSelect?: (node: Branch) => void;
   selected?: string;
   checked?: readonly string[];
@@ -15,6 +16,7 @@ export type TreeProps = {
 export function Tree({
   label,
   nodes,
+  emptyLabel = 'No results',
   onSelect,
   selected,
   checked,
@@ -65,6 +67,12 @@ export function Tree({
     else choose(node.value);
     onSelect?.(node);
   }
+  if (!rows.length)
+    return (
+      <div className="neu-tree__empty" role="status">
+        {emptyLabel}
+      </div>
+    );
   return (
     <ul
       className="neu-tree neu-tree__list neu-tree__list--root"

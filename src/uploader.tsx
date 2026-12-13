@@ -18,6 +18,11 @@ export type UploaderProps = {
   chooseLabel?: string;
   description?: string;
   headline?: string;
+  hint?: string;
+  failedFiles?: readonly File[];
+  onRetry?: (file: File) => void;
+  retryLabel?: string;
+  summary?: (files: readonly File[]) => string;
   rejectedLabel?: string;
   progress?: number;
 };
@@ -57,6 +62,11 @@ export function Uploader({
   removeLabel = 'Remove',
   chooseLabel = multiple ? 'Choose files' : 'Choose file',
   headline,
+  hint,
+  summary,
+  failedFiles = [],
+  onRetry,
+  retryLabel = 'Retry',
   description = 'Drop a file here or choose it.',
   rejectedLabel = 'File not accepted',
   progress,
@@ -95,7 +105,9 @@ export function Uploader({
         tabIndex={-1}
         id={id + '-input'}
         className="neu-uploader__native-input"
-        aria-describedby={id + '-description'}
+        aria-describedby={
+          id + '-description' + (hint ? ' ' + id + '-hint' : '')
+        }
         aria-invalid={!!rejected.length}
         ref={field}
         type="file"
@@ -123,7 +135,9 @@ export function Uploader({
           className="neu-uploader__dropzone"
           role="button"
           aria-label={label}
-          aria-describedby={id + '-description'}
+          aria-describedby={
+            id + '-description' + (hint ? ' ' + id + '-hint' : '')
+          }
           aria-disabled={disabled || undefined}
           tabIndex={disabled ? -1 : 0}
           onKeyDown={(e) => {
@@ -162,14 +176,22 @@ export function Uploader({
         <div className="neu-uploader__actions">
           <Button
             size="sm"
+            className="neu-uploader__picker-trigger"
             ref={button}
             disabled={disabled}
-            aria-describedby={id + '-description'}
+            aria-describedby={
+              id + '-description' + (hint ? ' ' + id + '-hint' : '')
+            }
             onClick={choose}
           >
             {chooseLabel}
           </Button>
         </div>
+        {hint && (
+          <p className="neu-uploader__hint" id={id + '-hint'}>
+            {hint}
+          </p>
+        )}
         {rejected.length > 0 && (
           <div role="alert" className="neu-uploader__error">
             {rejectedLabel}: {rejected.join(', ')}
@@ -181,29 +203,62 @@ export function Uploader({
           </div>
         )}
         {!!files.length && (
-          <ul className="neu-uploader__list" aria-label={label}>
-            {files.map((file, i) => (
-              <li className="neu-uploader__item" key={i}>
-                <div className="neu-uploader__item-main">
-                  <span className="neu-uploader__item-name">{file.name}</span>
-                  <span className="neu-uploader__item-meta">{file.size} B</span>
-                </div>
-                <button
-                  type="button"
-                  className="neu-uploader__remove"
-                  disabled={disabled}
-                  aria-label={removeLabel + ' ' + file.name}
-                  onClick={() => {
-                    reject([]);
-                    change(files.filter((_, index) => i !== index));
-                    button.current?.focus();
-                  }}
+          <>
+            <div className="neu-uploader__summary" role="status">
+              <span>{summary?.(files) ?? label + ' · ' + files.length}</span>
+            </div>
+            <ul className="neu-uploader__list" aria-label={label}>
+              {files.map((file, i) => (
+                <li
+                  className={
+                    'neu-uploader__item' +
+                    (failedFiles.includes(file)
+                      ? ' neu-uploader__item--error'
+                      : '')
+                  }
+                  key={i}
                 >
-                  {removeLabel}
-                </button>
-              </li>
-            ))}
-          </ul>
+                  <div className="neu-uploader__item-main">
+                    <span className="neu-uploader__item-name">{file.name}</span>
+                    <span className="neu-uploader__item-meta">
+                      {file.size} B
+                    </span>
+                  </div>
+                  {onRetry && failedFiles.includes(file) && (
+                    <button
+                      type="button"
+                      className="neu-uploader__retry"
+                      disabled={disabled}
+                      aria-label={retryLabel + ' ' + file.name}
+                      onClick={(e) => {
+                        e.currentTarget.parentElement
+                          ?.querySelector<HTMLButtonElement>(
+                            '.neu-uploader__remove',
+                          )
+                          ?.focus();
+                        onRetry(file);
+                      }}
+                    >
+                      {retryLabel}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="neu-uploader__remove"
+                    disabled={disabled}
+                    aria-label={removeLabel + ' ' + file.name}
+                    onClick={() => {
+                      reject([]);
+                      change(files.filter((_, index) => i !== index));
+                      button.current?.focus();
+                    }}
+                  >
+                    {removeLabel}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </div>
     </div>

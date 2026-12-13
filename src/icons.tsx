@@ -5,6 +5,8 @@ export const IconProvider = createContext<IconResolver | undefined>(undefined);
 const paths: Record<string, string> = {
   external:
     'M14 3h7v7m0-7L10 14m0-9H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.1',
+  warning: 'M12 3 2 21h20L12 3Zm0 6v5m0 3v.1',
   menu: 'M4 6h16M4 12h16M4 18h16',
   bell: 'M5 10a7 7 0 0 1 14 0c0 4 2 6 2 8H3c0-2 2-4 2-8M10 21h4',
   camera: 'M2 6h5l2-3h6l2 3h5v15H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',

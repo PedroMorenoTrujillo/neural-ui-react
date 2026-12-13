@@ -23,7 +23,7 @@
 .neu-file-manager__entry {
   justify-content: space-between;
 }
-.neu-file-manager__entry > div:first-child {
+.neu-file-manager__identity {
   display: grid;
   gap: var(--neu-space-1);
   justify-items: start;
@@ -39,7 +39,7 @@
   white-space: normal;
 }
 .neu-file-manager__trail .neu-button,
-.neu-file-manager__entry > div:first-child .neu-button {
+.neu-file-manager__identity .neu-button {
   padding: var(--neu-space-1) 0;
   line-height: 1.4;
   text-align: start;
@@ -75,3 +75,4 @@
     min-height: 2.75rem;
   }
 }
+.neu-file-manager__editor {padding:var(--neu-space-3);border:1px solid var(--neu-border);border-radius:var(--neu-radius-md)}

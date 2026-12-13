@@ -1,6 +1,6 @@
 'use client';
 import { Icon } from './icons.js';
-import { useId, useState, useEffect } from 'react';
+import { useRef, useId, useState, useEffect } from 'react';
 import { ModalFrame } from './modal-frame.js';
 import type { ReactNode } from 'react';
 export type DialogProps = {
@@ -16,6 +16,8 @@ export type DialogProps = {
   closeLabel?: string;
   responsive?: boolean;
   maximizable?: boolean;
+  resizable?: boolean;
+  resizeLabel?: string;
   maximizeLabel?: string;
   restoreLabel?: string;
   layout?: 'auto' | 'viewport';
@@ -34,6 +36,8 @@ export function Dialog({
   closeLabel = 'Close',
   responsive = true,
   maximizable = false,
+  resizable = false,
+  resizeLabel = 'Resize dialog',
   maximizeLabel = 'Maximize',
   restoreLabel = 'Restore',
   layout = 'auto',
@@ -41,9 +45,26 @@ export function Dialog({
 }: DialogProps) {
   const id = useId();
   const [expanded, expand] = useState(false);
+  const [dimensions, measure] = useState<{ width: number; height: number }>();
+  const drag = useRef<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    rtl: boolean;
+  } | null>(null);
+  function resize(width: number, height: number) {
+    measure({
+      width: Math.min(innerWidth, Math.max(260, width)),
+      height: Math.min(innerHeight, Math.max(180, height)),
+    });
+  }
   const maximized = maximizable && expanded;
   useEffect(() => {
-    if (!open) expand(false);
+    if (!open) {
+      expand(false);
+      measure(undefined);
+    }
   }, [open]);
   return (
     <ModalFrame
@@ -73,6 +94,14 @@ export function Dialog({
         <div className="neu-dialog__viewport">
           <div
             data-placement={placement}
+            style={
+              resizable && !maximized && dimensions
+                ? ({
+                    ...dimensions,
+                    '--neu-dialog-body-flex': '1 1 auto',
+                  } as React.CSSProperties)
+                : undefined
+            }
             className={[
               'neu-dialog__panel',
               'neu-dialog__panel--' + size,
@@ -133,6 +162,77 @@ export function Dialog({
               <footer className="neu-dialog__footer neu-react-dialog__footer">
                 {footer}
               </footer>
+            )}
+            {resizable && !maximized && (
+              <button
+                type="button"
+                className="neu-dialog__resize-handle"
+                aria-label={resizeLabel}
+                onPointerDown={(e) => {
+                  if (e.button !== 0 || !e.isPrimary) return;
+                  const element = e.currentTarget;
+                  const rect = element.parentElement!.getBoundingClientRect();
+                  drag.current = {
+                    x: e.clientX,
+                    y: e.clientY,
+                    width: rect.width,
+                    height: rect.height,
+                    rtl: getComputedStyle(element).direction === 'rtl',
+                  };
+                  element.setPointerCapture(e.pointerId);
+                }}
+                onPointerMove={(e) => {
+                  const origin = drag.current;
+                  if (
+                    !origin ||
+                    !e.currentTarget.hasPointerCapture(e.pointerId)
+                  )
+                    return;
+                  resize(
+                    origin.width +
+                      (origin.rtl ? -1 : 1) * 2 * (e.clientX - origin.x),
+                    origin.height + 2 * (e.clientY - origin.y),
+                  );
+                }}
+                onLostPointerCapture={() => {
+                  drag.current = null;
+                }}
+                onKeyDown={(e) => {
+                  if (
+                    ![
+                      'ArrowUp',
+                      'ArrowDown',
+                      'ArrowLeft',
+                      'ArrowRight',
+                    ].includes(e.key)
+                  )
+                    return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const rect =
+                    e.currentTarget.parentElement!.getBoundingClientRect();
+                  const step = e.shiftKey ? 40 : 10;
+                  const dir =
+                    getComputedStyle(e.currentTarget).direction === 'rtl'
+                      ? -1
+                      : 1;
+                  resize(
+                    rect.width +
+                      dir *
+                        (e.key === 'ArrowRight'
+                          ? step
+                          : e.key === 'ArrowLeft'
+                            ? -step
+                            : 0),
+                    rect.height +
+                      (e.key === 'ArrowDown'
+                        ? step
+                        : e.key === 'ArrowUp'
+                          ? -step
+                          : 0),
+                  );
+                }}
+              />
             )}
           </div>
         </div>

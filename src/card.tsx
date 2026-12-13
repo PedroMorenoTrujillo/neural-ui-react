@@ -5,12 +5,14 @@ export function Card({
   footer,
   bordered,
   flat,
+  hoverable,
   padding = 'md',
 }: {
   header?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
   flat?: boolean;
+  hoverable?: boolean;
   bordered?: boolean;
   padding?: 'none' | 'sm' | 'md' | 'lg';
 }) {
@@ -18,24 +20,29 @@ export function Card({
     <article
       className={
         'neu-card' +
+        (hoverable ? ' neu-card--hoverable' : '') +
         (bordered ? ' neu-card--bordered' : '') +
         (flat ? ' neu-card--flat' : '')
       }
     >
       <div className="neu-card__inner">
-        {header && (
-          <header className="neu-card__header">
+        <div className="neu-card__header">
+          {typeof header === 'string' || typeof header === 'number' ? (
             <span>{header}</span>
-          </header>
-        )}
+          ) : (
+            header
+          )}
+        </div>
         <div className={'neu-card__body neu-card__body--' + padding}>
           {children}
         </div>
-        {footer && (
-          <footer className="neu-card__footer">
+        <div className="neu-card__footer">
+          {typeof footer === 'string' || typeof footer === 'number' ? (
             <span>{footer}</span>
-          </footer>
-        )}
+          ) : (
+            footer
+          )}
+        </div>
       </div>
     </article>
   );

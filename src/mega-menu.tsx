@@ -13,6 +13,8 @@ export type MegaMenuGroup = { title: string; links: readonly MegaMenuLeaf[] };
 export type MegaMenuItem =
   MegaMenuLeaf | (Base & { groups: readonly MegaMenuGroup[] });
 export type MegaMenuProps = {
+  start?: ReactNode;
+  end?: ReactNode;
   label: string;
   toggleLabel?: string;
   items?: readonly MegaMenuItem[];
@@ -26,6 +28,8 @@ export type MegaMenuProps = {
 };
 export function MegaMenu({
   label,
+  start,
+  end,
   toggleLabel = label,
   items,
   groups = [],
@@ -207,6 +211,7 @@ export function MegaMenu({
           ]?.focus();
         }}
       >
+        {start != null && <div className="neu-mega-menu__start">{start}</div>}
         {mobile && (
           <button
             type="button"
@@ -297,6 +302,7 @@ export function MegaMenu({
             </li>
           ))}
         </ul>
+        {end != null && <div className="neu-mega-menu__end">{end}</div>}
       </nav>
     </div>
   );

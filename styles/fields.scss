@@ -81,11 +81,6 @@
   }
 }
 
-[data-neu-tour='active'] {
-  outline: 3px solid var(--neu-primary);
-  outline-offset: 3px;
-}
-
 .neu-tree.neu-tree__list--root [role='treeitem'] {
   padding-block: 0;
 }

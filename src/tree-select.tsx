@@ -1,4 +1,5 @@
 'use client';
+import { useOptionWindow } from './option-window.js';
 import { useState, useRef, useId, useEffect } from 'react';
 import { Icon } from './icons.js';
 import { useValue } from './use-value.js';
@@ -14,6 +15,9 @@ export type Branch = {
 };
 export type TreeSelectProps = Omit<SelectProps, 'options'> & {
   nodes: readonly Branch[];
+  virtualScroll?: boolean;
+  header?: React.ReactNode;
+  footer?: React.ReactNode;
   clearable?: boolean;
   clearLabel?: string;
   searchable?: boolean;
@@ -49,6 +53,10 @@ export function TreeSelect({
   id,
   className,
   error,
+  hint,
+  virtualScroll = false,
+  header,
+  footer,
   ...state
 }: TreeSelectProps) {
   const uid = useId(),
@@ -80,6 +88,11 @@ export function TreeSelect({
   const enabled = rows.filter((x) => !x.node.disabled),
     focus = enabled.find((x) => x.node.value === active) ?? enabled[0],
     position = focus ? enabled.indexOf(focus) : -1;
+  const windowed = useOptionWindow<HTMLDivElement>(
+    open && virtualScroll,
+    rows.length,
+    focus ? rows.indexOf(focus) : -1,
+  );
   const activeId =
     open && focus ? panel + '-' + rows.indexOf(focus) : undefined;
   useEffect(() => {
@@ -177,9 +190,13 @@ export function TreeSelect({
         }
       }}
     >
-      <span className="neu-tree-select__label" id={uid + '-label'}>
+      <label
+        htmlFor={id ?? uid}
+        className="neu-tree-select__label"
+        id={uid + '-label'}
+      >
         {label}
-      </span>
+      </label>
       <div className="neu-tree-select__trigger-wrap">
         <button
           type="button"
@@ -196,7 +213,9 @@ export function TreeSelect({
           aria-readonly={readOnly}
           aria-required={required}
           aria-invalid={!!error}
-          aria-describedby={error ? uid + '-error' : undefined}
+          aria-describedby={
+            error ? uid + '-error' : hint ? uid + '-hint' : undefined
+          }
           onClick={() => (open ? close() : start())}
         >
           <span className="neu-tree-select__value">
@@ -235,6 +254,9 @@ export function TreeSelect({
       )}
       {open && (
         <div className="neu-tree-select__panel">
+          {header != null && (
+            <div className="neu-tree-select__header">{header}</div>
+          )}
           {searchable && (
             <input
               type="search"
@@ -250,55 +272,74 @@ export function TreeSelect({
               }}
             />
           )}
-          <div className="neu-tree-select__viewport">
+          <div className="neu-tree-select__viewport" {...windowed.viewport}>
             <div
               className="neu-tree-select__tree"
+              style={virtualScroll ? { gap: 0 } : undefined}
               role="tree"
               aria-label={label}
               id={panel}
             >
-              {rows.map(({ node, depth }, i) => (
+              {windowed.top > 0 && (
                 <div
-                  key={node.value}
-                  id={panel + '-' + i}
-                  role="treeitem"
-                  aria-level={query ? 1 : depth}
-                  aria-selected={node.value === value}
-                  aria-disabled={node.disabled}
-                  aria-expanded={
-                    !query && node.children?.length
-                      ? expanded.includes(node.value)
-                      : undefined
-                  }
-                  className={cx(
-                    'neu-tree-select__node',
-                    node.value === value && 'neu-tree-select__node--selected',
-                  )}
-                  style={{
-                    paddingInlineStart: 12 + (query ? 0 : depth - 1) * 18,
-                    outline:
-                      focus?.node === node
-                        ? '2px solid var(--neu-primary)'
-                        : undefined,
-                  }}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => choose(node)}
-                >
-                  {!query && !!node.children?.length && (
-                    <span
-                      className="neu-tree-select__twisty"
-                      aria-hidden="true"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (!node.disabled) toggle(node.value);
-                      }}
-                    >
-                      {expanded.includes(node.value) ? '−' : '+'}
-                    </span>
-                  )}
-                  {node.label}
-                </div>
-              ))}
+                  className="neu-tree-select__virtual-spacer"
+                  aria-hidden="true"
+                  style={{ height: windowed.top }}
+                />
+              )}
+              {windowed.rows.map((i) => {
+                const { node, depth } = rows[i]!;
+                return (
+                  <div
+                    key={node.value}
+                    id={panel + '-' + i}
+                    role="treeitem"
+                    aria-level={query ? 1 : depth}
+                    aria-selected={node.value === value}
+                    aria-disabled={node.disabled}
+                    aria-expanded={
+                      !query && node.children?.length
+                        ? expanded.includes(node.value)
+                        : undefined
+                    }
+                    className={cx(
+                      'neu-tree-select__node',
+                      node.value === value && 'neu-tree-select__node--selected',
+                    )}
+                    style={{
+                      ...windowed.style(i),
+                      paddingInlineStart: 12 + (query ? 0 : depth - 1) * 18,
+                      outline:
+                        focus?.node === node
+                          ? '2px solid var(--neu-primary)'
+                          : undefined,
+                    }}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => choose(node)}
+                  >
+                    {!query && !!node.children?.length && (
+                      <span
+                        className="neu-tree-select__twisty"
+                        aria-hidden="true"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!node.disabled) toggle(node.value);
+                        }}
+                      >
+                        {expanded.includes(node.value) ? '−' : '+'}
+                      </span>
+                    )}
+                    {node.label}
+                  </div>
+                );
+              })}
+              {windowed.bottom > 0 && (
+                <div
+                  className="neu-tree-select__virtual-spacer"
+                  aria-hidden="true"
+                  style={{ height: windowed.bottom }}
+                />
+              )}
             </div>
           </div>
           {!rows.length && (
@@ -306,7 +347,15 @@ export function TreeSelect({
               {emptyLabel}
             </p>
           )}
+          {footer != null && (
+            <div className="neu-tree-select__footer">{footer}</div>
+          )}
         </div>
+      )}
+      {hint && !error && (
+        <span id={uid + '-hint'} className="neu-tree-select__hint">
+          {hint}
+        </span>
       )}
       {error && (
         <span role="alert" id={uid + '-error'}>

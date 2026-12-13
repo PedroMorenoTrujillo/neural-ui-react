@@ -11,6 +11,7 @@ type ModalFrameProps = Pick<
   labelledBy?: string;
   describedBy?: string;
   label?: string;
+  dismissOnBackdrop?: boolean;
 };
 export function ModalFrame({
   open,
@@ -22,6 +23,7 @@ export function ModalFrame({
   labelledBy,
   describedBy,
   label,
+  dismissOnBackdrop,
 }: ModalFrameProps) {
   const node = useRef<HTMLDialogElement>(null);
 
@@ -46,6 +48,17 @@ export function ModalFrame({
     <dialog
       data-placement={placement}
       ref={node}
+      onClick={(event) => {
+        if (!dismissOnBackdrop || event.target !== event.currentTarget) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (
+          event.clientX < rect.left ||
+          event.clientX >= rect.right ||
+          event.clientY < rect.top ||
+          event.clientY >= rect.bottom
+        )
+          onOpenChange(false);
+      }}
       className={className}
       onKeyDown={(event) => {
         if (event.key !== 'Tab' || event.defaultPrevented) return;

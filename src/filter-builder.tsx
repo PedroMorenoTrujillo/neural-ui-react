@@ -70,6 +70,17 @@ export function FilterBuilder({
     op: '=',
     value: '',
   });
+  function invalid(rule: FilterRule | FilterGroup): boolean {
+    if ('join' in rule) return rule.rules.some(invalid);
+    if (!rule.value.trim() || rule.op === 'contains' || rule.op === '=')
+      return false;
+    const values = rule.value.split(',');
+    return (
+      values.length !== (rule.op === 'between' ? 2 : 1) ||
+      values.some((v) => !v.trim() || !Number.isFinite(Number(v))) ||
+      (values.length === 2 && Number(values[0]) > Number(values[1]))
+    );
+  }
   function render(
     group: FilterGroup,
     change: (next: FilterGroup) => void,
@@ -222,6 +233,14 @@ export function FilterBuilder({
           else set(next.rules.filter((r): r is FilterRule => 'field' in r));
         },
         0,
+      )}
+      {(expression?.rules ?? rules).some(invalid) && (
+        <p className="neu-filter-builder__status" role="status">
+          {t(
+            'Introduce un número o un intervalo válido.',
+            'Enter a valid number or range.',
+          )}
+        </p>
       )}
     </div>
   );

@@ -6,12 +6,14 @@ import { TabPanel } from './tab-panel.js';
 export function Tabs({
   label,
   items,
+  flush = false,
   panel: Panel = TabPanel,
   activation = 'manual',
   ...state
 }: State<string> & {
   label: string;
   panel?: typeof TabPanel;
+  flush?: boolean;
   activation?: 'manual' | 'automatic';
   items: readonly {
     id: string;
@@ -28,7 +30,7 @@ export function Tabs({
     ? selected
     : items.find((x) => !x.disabled)?.id;
   return (
-    <div className="neu-tabs">
+    <div className={flush ? 'neu-tabs neu-tabs--flush' : 'neu-tabs'}>
       <div role="tablist" className="neu-tabs__nav" aria-label={label}>
         {items.map(({ id, label, badge, disabled }, i) => (
           <button

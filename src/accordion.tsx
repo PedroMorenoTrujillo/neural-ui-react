@@ -81,7 +81,13 @@ export function Accordion({
               inert={!open}
               className="neu-accordion__panel"
             >
-              <div className="neu-accordion__body">{content}</div>
+              <div className="neu-accordion__body">
+                {typeof content === 'string' ? (
+                  <div className="neu-accordion__html">{content}</div>
+                ) : (
+                  content
+                )}
+              </div>
             </div>
           </div>
         );

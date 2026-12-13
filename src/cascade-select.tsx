@@ -12,6 +12,9 @@ export type CascadeSelectProps = State<readonly [string, string]> & {
   disabled?: boolean;
   readOnly?: boolean;
   backLabel?: string;
+  clearable?: boolean;
+  clearLabel?: string;
+  emptyLabel?: string;
 };
 export function CascadeSelect({
   groups,
@@ -21,6 +24,9 @@ export function CascadeSelect({
   disabled,
   readOnly,
   backLabel = 'Back',
+  clearable = false,
+  clearLabel = 'Clear',
+  emptyLabel = 'No results',
   ...state
 }: CascadeSelectProps) {
   const [[key, value], set] = useValue<readonly [string, string]>(state, [
@@ -71,6 +77,7 @@ export function CascadeSelect({
   }, [expanded, id, focus, parent]);
   return (
     <div
+      className="neu-cascade-select"
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) close();
       }}
@@ -81,7 +88,13 @@ export function CascadeSelect({
       <div className="neu-cascade-select__control">
         <button
           type="button"
-          className="neu-cascade-select__trigger"
+          className={
+            'neu-cascade-select__trigger' +
+            (expanded ? ' neu-cascade-select__trigger--open' : '') +
+            (picked && clearable
+              ? ' neu-cascade-select__trigger--has-clear'
+              : '')
+          }
           id={id}
           role="combobox"
           ref={ref}
@@ -178,6 +191,20 @@ export function CascadeSelect({
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </button>
+        {picked && clearable && !disabled && !readOnly && (
+          <button
+            type="button"
+            className="neu-cascade-select__clear"
+            aria-label={clearLabel}
+            onClick={() => {
+              set(['', '']);
+              close();
+              ref.current?.focus();
+            }}
+          >
+            ×
+          </button>
+        )}
         {expanded && (
           <div className="neu-cascade-select__panel">
             {group && (
@@ -193,6 +220,40 @@ export function CascadeSelect({
                 {group.label}
               </button>
             )}
+            <nav className="neu-cascade-select__breadcrumbs" aria-label={label}>
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-current={!group ? 'page' : undefined}
+                className={
+                  'neu-cascade-select__breadcrumb' +
+                  (!group ? ' neu-cascade-select__breadcrumb--active' : '')
+                }
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={back}
+              >
+                {labels[0]}
+              </button>
+              {group && (
+                <>
+                  <span
+                    className="neu-cascade-select__separator"
+                    aria-hidden="true"
+                  >
+                    /
+                  </span>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    className="neu-cascade-select__breadcrumb neu-cascade-select__breadcrumb--active"
+                    aria-current="page"
+                    onClick={() => ref.current?.focus()}
+                  >
+                    {group.label}
+                  </button>
+                </>
+              )}
+            </nav>
             <div className="neu-cascade-select__level-heading">
               {group ? labels[1] : labels[0]}
             </div>
@@ -202,6 +263,15 @@ export function CascadeSelect({
               aria-label={group ? labels[1] : labels[0]}
               className="neu-cascade-select__options"
             >
+              {!list.length && (
+                <div
+                  className="neu-cascade-select__empty"
+                  role="option"
+                  aria-disabled="true"
+                >
+                  {emptyLabel}
+                </div>
+              )}
               {list.map((x, i) => (
                 <div
                   id={id + '-' + i}
