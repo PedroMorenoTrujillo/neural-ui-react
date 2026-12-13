@@ -92,7 +92,7 @@ export function Checkbox({
             />
           </svg>
         </span>
-        <span className="neu-checkbox__label">{label}</span>
+        {label && <span className="neu-checkbox__label">{label}</span>}
       </label>
       {(error || hint) && (
         <span

@@ -5,6 +5,8 @@ import { useValue } from './use-value.js';
 import { cx } from './shared.js';
 import type { SelectProps } from './select.js';
 export type Branch = {
+  badge?: string | number;
+  description?: string;
   label: string;
   value: string;
   disabled?: boolean;

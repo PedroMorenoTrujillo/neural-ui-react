@@ -89,7 +89,7 @@ export function Tree({
             aria-level={level}
             aria-setsize={size}
             aria-posinset={pos}
-            className="neu-tree__node"
+            className="neu-tree__node neu-tree__node--flat"
             tabIndex={current === node ? 0 : -1}
             ref={(el) => {
               if (el) refs.current.set(node.value, el);
@@ -176,13 +176,44 @@ export function Tree({
               </span>
               {checked && (
                 <span className="neu-tree__checkbox" aria-hidden="true">
-                  <span className="neu-tree__mark">
-                    {marked && <Icon name="check" size={14} />}
+                  <span
+                    className={
+                      'neu-checkbox__box' +
+                      (marked ? ' neu-checkbox__box--checked' : '')
+                    }
+                  >
+                    <svg
+                      className="neu-checkbox__check"
+                      viewBox="0 0 12 10"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path
+                        className={
+                          'neu-checkbox__check-mark' +
+                          (marked ? ' neu-checkbox__check-mark--visible' : '')
+                        }
+                        strokeWidth={1.8}
+                        d="M1 5L4.5 8.5L11 1"
+                      />
+                    </svg>
                   </span>
                 </span>
               )}
               <span className="neu-tree__content">
-                <span className="neu-tree__label">{node.label}</span>
+                <span className="neu-tree__main">
+                  <span className="neu-tree__label">{node.label}</span>
+                  {node.badge != null && (
+                    <span className="neu-tree__badge">{node.badge}</span>
+                  )}
+                </span>
+                {node.description && (
+                  <span className="neu-tree__description">
+                    {node.description}
+                  </span>
+                )}
               </span>
             </span>
           </li>

@@ -3,8 +3,16 @@ export function Spinner({
   label,
   size = 24,
   tone = 'brand',
+  ariaLabel = 'Loading',
+  strokeWidth = 4,
+  color,
+  animationDuration = '1s',
 }: {
-  label: string;
+  label?: string;
+  ariaLabel?: string;
+  strokeWidth?: number;
+  color?: string;
+  animationDuration?: string;
   size?: number;
   tone?: Tone;
 }) {
@@ -15,28 +23,32 @@ export function Spinner({
         className={'neu-spinner neu-spinner--' + tone}
         width={size}
         height={size}
-        style={{ animationDuration: '1s' }}
-        viewBox="0 0 50 50"
+        style={{ animationDuration }}
+        viewBox="25 25 50 50"
       >
         <circle
           className="neu-spinner__track"
-          cx={25}
-          cy={25}
+          cx={50}
+          cy={50}
           r={20}
           fill="none"
-          strokeWidth={4}
+          strokeWidth={strokeWidth}
         />
         <circle
           className="neu-spinner__arc"
-          cx="25"
-          cy="25"
+          cx="50"
+          cy="50"
           r="20"
           fill="none"
-          stroke="currentColor"
-          strokeWidth="4"
+          style={{ stroke: color }}
+          strokeWidth={strokeWidth}
         />
       </svg>
-      <span className="neu-spinner__label">{label}</span>
+      {label ? (
+        <span className="neu-spinner__label">{label}</span>
+      ) : (
+        <span className="neu-spinner__sr-only">{ariaLabel}</span>
+      )}
     </span>
   );
 }

@@ -29,7 +29,9 @@ test('a nested menu starts closed and skips disabled actions in the tab order', 
 });
 test('empty image collections have no phantom controls and a bounded initial page', () => {
   assert.equal(renderToString(h(Gallery, { images: [] })), '');
-  assert.equal(renderToString(h(Carousel, { slides: [], label: 'Demo' })), '');
+  const empty = renderToString(h(Carousel, { slides: [], label: 'Demo', emptyLabel:'Sin diapositivas' }));
+  assert.match(empty, /role="status">Sin diapositivas/);
+  assert.doesNotMatch(empty, /<button|tabindex=/i);
   const props = { slides: ['Alpha', 'Bravo'], label: 'Demo', value: 100 };
   const html = renderToString(h(Carousel, props));
   assert.match(html, /Bravo/);

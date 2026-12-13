@@ -374,3 +374,6 @@ neu-kanban {
 .cdk-drag-placeholder.neu-kanban__card-shell {
   opacity: 0.35;
 }
+
+.neu-kanban__move-actions { flex-wrap:wrap; }
+.neu-kanban__move-actions button.neu-kanban__destination { width:auto; min-width:32px; height:auto; min-height:32px; padding-inline:var(--neu-space-2); overflow-wrap:anywhere; }

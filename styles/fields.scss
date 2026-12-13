@@ -89,22 +89,6 @@
 .neu-tree.neu-tree__list--root [role='treeitem'] {
   padding-block: 0;
 }
-.neu-tree__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-  border-radius: var(--neu-radius-sm, 6px);
-  border: 1px solid var(--neu-border-strong, var(--neu-border));
-}
-.neu-tree [aria-checked='true'] .neu-tree__mark {
-  background: var(--neu-primary);
-  color: var(--neu-on-primary, white);
-}
-.neu-tree [aria-disabled='true'] .neu-tree__mark {
-  opacity: 0.5;
-}
 .neu-tree__toggle:dir(rtl):not(.neu-tree__toggle--open) svg {
   transform: rotate(180deg);
 }

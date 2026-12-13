@@ -21,7 +21,7 @@ export function SplitButton({
         {primary.label}
       </Button>
       <span aria-hidden="true" className="neu-split-button__divider" />
-      <MenuButton iconOnly label={label} items={items} />
+      <MenuButton split iconOnly label={label} items={items} />
     </div>
   );
 }

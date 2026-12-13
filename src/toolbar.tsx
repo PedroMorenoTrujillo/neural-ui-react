@@ -1,5 +1,5 @@
 'use client';
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import type { Tone, Size } from './shared.js';
 export type ToolbarProps = {
   label: string;
@@ -78,7 +78,15 @@ export function Toolbar({
         </div>
       )}
       {children != null && (
-        <div className="neu-toolbar__actions">{children}</div>
+        <div className="neu-toolbar__actions">
+          {Children.map(
+            children,
+            (child) =>
+              child != null && (
+                <div className="neu-toolbar__action-slot">{child}</div>
+              ),
+          )}
+        </div>
       )}
       {end != null && (
         <div className="neu-toolbar__section neu-toolbar__section--end">

@@ -151,7 +151,11 @@ export function PickList({
           />
         )}
         <div className="neu-pick-list__list">
-          {!shown.length && <span role="status">{emptyLabel}</span>}
+          {!shown.length && (
+            <span className="neu-pick-list__empty" role="status">
+              {emptyLabel}
+            </span>
+          )}
           {shown.map((s, i) => {
             const fixed = disabled || locked.includes(s),
               selected = marked.includes(s);

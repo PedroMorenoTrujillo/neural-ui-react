@@ -1,4 +1,5 @@
 'use client';
+import { Checkbox } from './checkbox.js';
 import { Fragment, useId, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 export type TableColumn<Row> = {
@@ -43,6 +44,7 @@ export type TableProps<Row> = {
   density?: 'normal' | 'compact' | 'relaxed';
   borders?: 'rows' | 'cells' | 'none';
   striped?: boolean;
+  stickyHeader?: boolean;
   responsive?: 'contained-scroll' | 'stacked';
   showCaption?: boolean;
   pageSize?: number;
@@ -69,6 +71,7 @@ export function Table<Row>({
   borders = 'rows',
   responsive = 'contained-scroll',
   striped = false,
+  stickyHeader,
   showCaption = true,
   pageSize = 10,
   selection,
@@ -162,6 +165,7 @@ export function Table<Row>({
       <div
         className={
           'neu-table2__viewport' +
+          (stickyHeader ? ' neu-table2__viewport--sticky-header' : '') +
           (striped ? ' neu-table2__viewport--striped' : '')
         }
         data-responsive={responsive}
@@ -180,12 +184,10 @@ export function Table<Row>({
           <thead>
             <tr>
               {selection && (
-                <th scope="col">
-                  <input
-                    type="checkbox"
-                    ref={(el) => {
-                      if (el) el.indeterminate = mixed;
-                    }}
+                <th scope="col" className="neu-table2__selection-column">
+                  <Checkbox
+                    label=""
+                    indeterminate={mixed}
                     aria-label={selection.selectPageLabel}
                     disabled={loading || !selectable.length}
                     checked={all}
@@ -194,7 +196,7 @@ export function Table<Row>({
                 </th>
               )}
               {expansion && (
-                <th scope="col">
+                <th scope="col" className="neu-table2__expansion-column">
                   <span className="neu-table2__visually-hidden">
                     {labels?.details ?? 'Details'}
                   </span>
@@ -210,29 +212,57 @@ export function Table<Row>({
                       : undefined
                   }
                 >
-                  {column.compare ? (
-                    <button type="button" onClick={() => changeSort(column.id)}>
-                      {column.header}{' '}
-                      <span aria-hidden="true">
-                        {current?.column === column.id
-                          ? current.direction === 'ascending'
-                            ? '↑'
-                            : '↓'
-                          : '↕'}
+                  <div className="neu-table2__header-content">
+                    {column.compare ? (
+                      <button
+                        className="neu-table2__sort-button"
+                        type="button"
+                        onClick={() => changeSort(column.id)}
+                      >
+                        <span className="neu-table2__header-label">
+                          {column.header}
+                        </span>
+                        <svg
+                          className="neu-table2__sort-icon"
+                          data-direction={
+                            current?.column === column.id
+                              ? current.direction
+                              : 'none'
+                          }
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d={
+                              current?.column !== column.id
+                                ? 'M8 19V5m-4 4 4-4 4 4m4-4v14m-4-4 4 4 4-4'
+                                : current.direction === 'ascending'
+                                  ? 'M12 19V5m-5 5 5-5 5 5'
+                                  : 'M12 5v14m-5-5 5 5 5-5'
+                            }
+                          />
+                        </svg>
+                      </button>
+                    ) : (
+                      <span className="neu-table2__header-label">
+                        {column.header}
                       </span>
-                    </button>
-                  ) : (
-                    column.header
-                  )}
+                    )}
+                  </div>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading || !ordered.length ? (
-              <tr>
+              <tr className="neu-table2__state-row">
                 <td colSpan={span}>
-                  <span role="status">
+                  <span className="neu-table2__state" role="status">
                     {loading
                       ? (labels?.loading ?? 'Loading…')
                       : (labels?.empty ?? 'No results')}
@@ -247,9 +277,9 @@ export function Table<Row>({
                   <Fragment key={key}>
                     <tr>
                       {selection && (
-                        <td>
-                          <input
-                            type="checkbox"
+                        <td className="neu-table2__selection-column">
+                          <Checkbox
+                            label=""
                             aria-label={selection.label(row)}
                             disabled={selection.isDisabled?.(row)}
                             checked={selected.has(key)}
@@ -258,7 +288,7 @@ export function Table<Row>({
                         </td>
                       )}
                       {expansion && (
-                        <td>
+                        <td className="neu-table2__expansion-column">
                           <button
                             className="neu-action"
                             type="button"
@@ -285,7 +315,7 @@ export function Table<Row>({
                       ))}
                     </tr>
                     {expansion && expanded.has(key) && (
-                      <tr id={details}>
+                      <tr className="neu-table2__detail-row" id={details}>
                         <td colSpan={span}>{expansion.render(row)}</td>
                       </tr>
                     )}
@@ -298,7 +328,7 @@ export function Table<Row>({
       </div>
       {!loading && totalPages > 1 && (
         <nav
-          className="neu-react-table__footer"
+          className="neu-table2__pagination"
           aria-label={labels?.pagination ?? 'Pagination'}
         >
           <button

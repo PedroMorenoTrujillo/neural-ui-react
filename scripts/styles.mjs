@@ -59,6 +59,6 @@ for (const file of readdirSync('styles').filter((x) =>
     ],
     ['.neu-radio--checked', '.neu-radio:has(input:checked)'],
   ])
-    css = css.replaceAll(target, scope);
+    css = css.replaceAll(target, ':is(' + target + ', ' + scope + ')');
   writeFileSync('dist/' + out + '.css', css);
 }

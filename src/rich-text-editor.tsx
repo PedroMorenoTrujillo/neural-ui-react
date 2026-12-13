@@ -34,6 +34,10 @@ const glyph = {
 export type RichTextEditorProps = {
   label: string;
   initialText?: string;
+  hint?: string;
+  error?: string;
+  preview?: React.ReactNode;
+  previewLabel?: string;
   boldLabel?: string;
   italicLabel?: string;
   labels?: Partial<typeof labels>;
@@ -48,6 +52,10 @@ export type RichTextEditorProps = {
 export function RichTextEditor({
   label,
   initialText,
+  hint,
+  error,
+  preview,
+  previewLabel = 'Preview',
   boldLabel,
   italicLabel,
   labels: custom,
@@ -312,6 +320,8 @@ export function RichTextEditor({
             suppressContentEditableWarning
             role="textbox"
             aria-multiline="true"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error || hint ? id + '-help' : undefined}
             aria-labelledby={id}
             aria-readonly={readOnly}
             aria-disabled={disabled}
@@ -330,6 +340,23 @@ export function RichTextEditor({
           </div>
         </div>
       </div>
+      {(error || hint) && (
+        <p
+          id={id + '-help'}
+          className={
+            error ? 'neu-rich-text-editor__error' : 'neu-rich-text-editor__hint'
+          }
+          role={error ? 'alert' : undefined}
+        >
+          {error || hint}
+        </p>
+      )}
+      {preview != null && (
+        <details className="neu-rich-text-editor__preview">
+          <summary>{previewLabel}</summary>
+          <div className="neu-rich-text-editor__preview-content">{preview}</div>
+        </details>
+      )}
     </div>
   );
 }

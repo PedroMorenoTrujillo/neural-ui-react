@@ -8,10 +8,12 @@ export function CommandPalette({
   items,
   shortcut = false,
   closeLabel,
+  locale = 'en',
 }: {
   label: string;
   shortcut?: boolean;
-  items: readonly MenuItem[];
+  items: readonly (MenuItem & { group?: string; description?: string })[];
+  locale?: 'es' | 'en';
   closeLabel?: string;
 }) {
   const [open, set] = useState(false),
@@ -37,9 +39,20 @@ export function CommandPalette({
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
   }, [shortcut]);
-  const matches = items.filter((i) =>
-    i.label.toLowerCase().includes(query.toLowerCase()),
-  );
+  const es = locale === 'es';
+  const grouped = new Map<string, (typeof items)[number][]>();
+  for (const item of items) {
+    if (
+      ![item.label, item.description, item.group].some((v) =>
+        v?.toLocaleLowerCase(locale).includes(query.toLocaleLowerCase(locale)),
+      )
+    )
+      continue;
+    const name = item.group ?? '';
+    if (!grouped.has(name)) grouped.set(name, []);
+    grouped.get(name)!.push(item);
+  }
+  const matches = Array.from(grouped.values()).flat();
   const enabled = matches.filter((x) => !x.disabled),
     current = enabled[active] ?? enabled[0];
   function select(i?: MenuItem) {
@@ -129,46 +142,86 @@ export function CommandPalette({
             <span className="neu-cmd__sr-only">{closeLabel ?? 'Close'}</span>
           </button>
         </div>
-        <div className="neu-cmd__results">
-          <ul
-            id={id}
-            role="listbox"
-            aria-label={label}
-            className="neu-cmd__list"
-          >
-            {matches.map((i, k) => (
-              <li key={i.id} role="presentation" className="neu-cmd__item">
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={current === i}
-                  id={id + '-' + k}
-                  tabIndex={-1}
-                  className={[
-                    'neu-cmd__action',
-                    current === i && 'neu-cmd__action--active',
-                    i.disabled && 'neu-cmd__action--disabled',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  disabled={i.disabled}
-                  onClick={() => select(i)}
-                >
-                  {i.icon && (
-                    <span className="neu-cmd__item-icon" aria-hidden="true">
-                      {i.icon}
-                    </span>
-                  )}
-                  <span className="neu-cmd__item-text">
-                    <span className="neu-cmd__item-label">{i.label}</span>
-                  </span>
-                  {i.shortcut && (
-                    <kbd className="neu-cmd__item-shortcut">{i.shortcut}</kbd>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
+        {!matches.length && (
+          <p className="neu-cmd__empty" role="status">
+            {es ? 'Sin resultados para' : 'No results for'} “{query}”
+          </p>
+        )}
+        <div
+          className="neu-cmd__results"
+          id={id}
+          role="listbox"
+          aria-label={label}
+        >
+          {Array.from(grouped, ([name, entries], g) => (
+            <section
+              className="neu-cmd__group"
+              key={name}
+              role={name ? 'group' : 'presentation'}
+              aria-labelledby={name ? id + '-group-' + g : undefined}
+            >
+              {name && (
+                <h3 className="neu-cmd__group-label" id={id + '-group-' + g}>
+                  {name}
+                </h3>
+              )}
+              <ul className="neu-cmd__list" role="presentation">
+                {entries.map((i) => (
+                  <li key={i.id} role="presentation" className="neu-cmd__item">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={current === i}
+                      id={id + '-' + matches.indexOf(i)}
+                      onMouseEnter={() => {
+                        if (!i.disabled) move(enabled.indexOf(i));
+                      }}
+                      tabIndex={-1}
+                      className={[
+                        'neu-cmd__action',
+                        current === i && 'neu-cmd__action--active',
+                        i.disabled && 'neu-cmd__action--disabled',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      disabled={i.disabled}
+                      onClick={() => select(i)}
+                    >
+                      {i.icon && (
+                        <span className="neu-cmd__item-icon" aria-hidden="true">
+                          {i.icon}
+                        </span>
+                      )}
+                      <span className="neu-cmd__item-text">
+                        <span className="neu-cmd__item-label">{i.label}</span>
+                        {i.description && (
+                          <span className="neu-cmd__item-description">
+                            {i.description}
+                          </span>
+                        )}
+                      </span>
+                      {i.shortcut && (
+                        <kbd className="neu-cmd__item-shortcut">
+                          {i.shortcut}
+                        </kbd>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+        <div className="neu-cmd__footer" aria-hidden="true">
+          <span>
+            <kbd>↑↓</kbd> {es ? 'navegar' : 'navigate'}
+          </span>
+          <span>
+            <kbd>↵</kbd> {es ? 'ejecutar' : 'activate'}
+          </span>
+          <span>
+            <kbd>ESC</kbd> {es ? 'cerrar' : 'close'}
+          </span>
         </div>
       </ModalFrame>
     </>

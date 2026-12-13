@@ -3,7 +3,12 @@ import { useId, useRef, type ReactNode } from 'react';
 import { useValue } from './use-value.js';
 import { cx } from './shared.js';
 import { Icon } from './icons.js';
-export type NavLink = {
+type NavBadge = {
+  badge?: string | number;
+  badgeTone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info';
+};
+export type NavLink = NavBadge & {
+  external?: boolean;
   href: string;
   label: string;
   icon?: ReactNode;
@@ -13,11 +18,11 @@ export type NavProps = {
   label: string;
   items: readonly NavLink[];
   current?: string;
-  groups?: readonly {
+  groups?: readonly (NavBadge & {
     label: string;
     links: readonly NavLink[];
     icon?: ReactNode;
-  }[];
+  })[];
   collapsed?: boolean;
   defaultCollapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
@@ -55,6 +60,18 @@ export function Nav({
   );
   const id = useId(),
     nav = useRef<HTMLElement>(null);
+  function badge(item: NavBadge) {
+    return item.badge != null ? (
+      <span
+        className={
+          'neu-nav__item-badge neu-nav__item-badge--' +
+          (item.badgeTone ?? 'neutral')
+        }
+      >
+        {item.badge}
+      </span>
+    ) : null;
+  }
   function link(item: NavLink, child = false) {
     const active = current === item.href;
     return (
@@ -63,11 +80,17 @@ export function Nav({
         href={item.disabled ? undefined : item.href}
         aria-current={active ? 'page' : undefined}
         aria-disabled={item.disabled || undefined}
-        aria-label={item.label}
+        aria-label={
+          item.badge == null ? item.label : item.label + ', ' + item.badge
+        }
         title={collapsed ? item.label : undefined}
         className={
           child && collapsed
-            ? 'neu-nav__flyout-item'
+            ? cx(
+                'neu-nav__flyout-item',
+                active && 'neu-nav__flyout-item--active',
+                item.disabled && 'neu-nav__flyout-item--disabled',
+              )
             : cx(
                 'neu-nav__item',
                 active && 'neu-nav__item--active',
@@ -86,6 +109,12 @@ export function Nav({
         >
           {item.label}
         </span>
+        {badge(item)}
+        {item.external && (
+          <span className="neu-nav__external-icon">
+            <Icon name="external" size={11} />
+          </span>
+        )}
       </a>
     );
   }
@@ -154,7 +183,9 @@ export function Nav({
             >
               <summary
                 className="neu-nav__item neu-nav__item--parent"
-                aria-label={g.label}
+                aria-label={
+                  g.badge == null ? g.label : g.label + ', ' + g.badge
+                }
                 title={collapsed ? g.label : undefined}
               >
                 {(g.icon || collapsed) && (
@@ -163,6 +194,7 @@ export function Nav({
                   </span>
                 )}
                 <span className="neu-nav__item-label">{g.label}</span>
+                {badge(g)}
                 <span className="neu-nav__group-chevron">
                   <Icon name="next" size={14} />
                 </span>

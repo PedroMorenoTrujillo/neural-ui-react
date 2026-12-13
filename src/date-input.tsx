@@ -40,7 +40,11 @@ export function NativeDateInput({
         </span>
       </label>
       {(error || hint) && (
-        <small id={uid + '-help'} role={error ? 'alert' : undefined}>
+        <small
+          className={error ? 'neu-date-input__error' : 'neu-date-input__hint'}
+          id={uid + '-help'}
+          role={error ? 'alert' : undefined}
+        >
           {error || hint}
         </small>
       )}
@@ -263,6 +267,7 @@ export function DateInput({
           (!!value || draft !== undefined) && 'neu-date-input--has-value',
           open && 'neu-date-input--open',
           disabled && 'neu-date-input--disabled',
+          readOnly && 'neu-date-input--readonly',
           !!message && 'neu-date-input--error',
         )}
       >
@@ -377,6 +382,8 @@ export function DateInput({
               position: 'absolute',
               insetInlineStart: 0,
               width: 'min(100%,21rem)',
+              maxHeight: 'min(90dvh, 40rem)',
+              overflowY: 'auto',
               ...(above ? { bottom: '100%' } : { top: '100%' }),
             }}
           >
@@ -475,25 +482,125 @@ export function DateInput({
               </div>
             </div>
             {includeTime && (
-              <label className="neu-date-time-choice">
-                {eu ? 'Hora' : 'Time'}
-                <input
-                  type="time"
-                  value={time || '00:00'}
-                  onChange={(e) => {
-                    if (e.target.value) commit(value || cursor, e.target.value);
-                  }}
-                />
-              </label>
+              <ClockDrum
+                time={time || '00:00'}
+                eu={eu}
+                onChange={(next) => commit(value || cursor, next)}
+              />
             )}
           </div>
         )}
         {(message || hint) && (
-          <small id={uid + 'help'} role={message ? 'alert' : undefined}>
+          <small
+            className={
+              message ? 'neu-date-input__error' : 'neu-date-input__hint'
+            }
+            id={uid + 'help'}
+            role={message ? 'alert' : undefined}
+          >
             {message || hint}
           </small>
         )}
       </div>
+    </div>
+  );
+}
+
+function ClockDrum({
+  time,
+  eu,
+  onChange,
+}: {
+  time: string;
+  eu: boolean;
+  onChange: (value: string) => void;
+}) {
+  const total = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+  function displayTime(delta: number) {
+    const next = (total + delta + 1440) % 1440;
+    return [Math.floor(next / 60), next % 60]
+      .map((n) => String(n).padStart(2, '0'))
+      .join(':');
+  }
+  function drum(hour: boolean) {
+    const step = hour ? 60 : 1;
+    const unit = hour ? (eu ? 'Hora' : 'Hour') : eu ? 'Minuto' : 'Minute';
+    function arrow(up: boolean) {
+      const label = eu
+        ? unit + (up ? ' anterior' : ' siguiente')
+        : (up ? 'Previous ' : 'Next ') + unit.toLowerCase();
+      return (
+        <button
+          type="button"
+          className="neu-date-input__drum-arrow"
+          aria-label={label}
+          onClick={() => onChange(displayTime(up ? -step : step))}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points={up ? '6 15 12 9 18 15' : '6 9 12 15 18 9'} />
+          </svg>
+        </button>
+      );
+    }
+    return (
+      <div
+        className="neu-date-input__drum"
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+          e.preventDefault();
+          onChange(displayTime(e.key === 'ArrowUp' ? -step : step));
+        }}
+      >
+        {arrow(true)}
+        <div className="neu-date-input__drum-track">
+          {[-1, 0, 1].map((offset) => {
+            const next = displayTime(offset * step),
+              text = hour ? next.slice(0, 2) : next.slice(3, 5);
+            return offset === 0 ? (
+              <span
+                key={offset}
+                className="neu-date-input__drum-item neu-date-input__drum-item--selected"
+              >
+                {text}
+              </span>
+            ) : (
+              <button
+                key={offset}
+                type="button"
+                tabIndex={-1}
+                aria-label={unit + ' ' + text}
+                className="neu-date-input__drum-item neu-date-input__drum-item--adjacent"
+                onClick={() => onChange(next)}
+              >
+                {text}
+              </button>
+            );
+          })}
+        </div>
+        {arrow(false)}
+      </div>
+    );
+  }
+  return (
+    <div
+      className="neu-date-input__time"
+      role="group"
+      aria-label={eu ? 'Elegir hora' : 'Choose time'}
+    >
+      {drum(true)}
+      <span className="neu-date-input__time-colon">:</span>
+      {drum(false)}
+      <span role="status" className="neu-date-input__time-status">
+        {time}
+      </span>
     </div>
   );
 }

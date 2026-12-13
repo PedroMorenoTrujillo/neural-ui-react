@@ -7,7 +7,7 @@ import {
   useRef,
   useEffect,
 } from 'react';
-import { Icon } from './icons.js';
+import { Badge } from './badge.js';
 type Base = {
   id: string;
   label: string;
@@ -15,6 +15,7 @@ type Base = {
   icon?: ReactNode;
   trailing?: ReactNode;
   shortcut?: string;
+  badge?: string | number;
   separatorBefore?: boolean;
 };
 export type MenuItem = Base & { onSelect: () => void };
@@ -27,6 +28,8 @@ export type MenuProps = {
   label: string;
   items: readonly MenuEntry[];
   horizontal?: boolean;
+  tiered?: boolean;
+  split?: boolean;
   onGroupChange?: (id?: string) => void;
   onClose?: () => void;
 };
@@ -39,6 +42,8 @@ function Level({
   items,
   label,
   horizontal = false,
+  tiered = false,
+  split = false,
   onGroupChange,
   onClose,
   back,
@@ -80,11 +85,13 @@ function Level({
       id={id}
       role={horizontal ? 'menubar' : 'menu'}
       className={
-        context
-          ? 'neu-context-menu'
-          : horizontal
-            ? 'neu-menubar__list'
-            : 'neu-menu__list'
+        split
+          ? 'neu-split-button__dropdown'
+          : context
+            ? 'neu-context-menu'
+            : horizontal
+              ? 'neu-menubar__list'
+              : 'neu-menu__list'
       }
       aria-label={label}
       ref={root}
@@ -152,11 +159,16 @@ function Level({
           childId = prefix + '-' + index;
         const common = {
           role: 'menuitem',
-          className: context
-            ? 'neu-context-menu__item'
-            : horizontal
-              ? 'neu-menubar__item'
-              : 'neu-menu__item',
+          className: split
+            ? 'neu-split-button__dropdown-item' +
+              (item.disabled
+                ? ' neu-split-button__dropdown-item--disabled'
+                : '')
+            : context
+              ? 'neu-context-menu__item'
+              : horizontal
+                ? 'neu-menubar__item'
+                : 'neu-menu__item',
           onFocus: () => {
             setActive(item.id);
             if (!open) setGroup(undefined);
@@ -175,7 +187,12 @@ function Level({
                 {item.icon}
               </span>
             )}
-            <span className="neu-menu__label">{item.label}</span>
+            {split ? (
+              item.label
+            ) : (
+              <span className="neu-menu__label">{item.label}</span>
+            )}
+            {item.badge != null && <Badge size="sm">{item.badge}</Badge>}
             {item.shortcut && (
               <kbd className="neu-menu__shortcut">{item.shortcut}</kbd>
             )}
@@ -193,11 +210,13 @@ function Level({
                 role="separator"
                 aria-orientation={horizontal ? 'vertical' : 'horizontal'}
                 className={
-                  context
-                    ? 'neu-context-menu__separator'
-                    : horizontal
-                      ? 'neu-menubar__separator'
-                      : 'neu-menu__separator'
+                  split
+                    ? 'neu-split-button__dropdown-sep'
+                    : context
+                      ? 'neu-context-menu__separator'
+                      : horizontal
+                        ? 'neu-menubar__separator'
+                        : 'neu-menu__separator'
                 }
               />
             )}
@@ -226,21 +245,46 @@ function Level({
                 >
                   {content}
                   {'items' in item && !horizontal && (
-                    <span className="neu-menu__arrow">
-                      <Icon name="down" />
-                    </span>
+                    <svg
+                      className={
+                        tiered
+                          ? 'neu-tiered-menu__chevron'
+                          : 'neu-menu__chevron'
+                      }
+                      aria-hidden="true"
+                      width="1em"
+                      height="1em"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="9 6 15 12 9 18" />
+                    </svg>
                   )}
                 </button>
               )}
               {'items' in item && open && (
-                <Level
-                  id={childId}
-                  items={item.items}
-                  label={item.label}
-                  fromEnd={end.current}
-                  back={collapse}
-                  onClose={finish}
-                />
+                <div
+                  role="none"
+                  className={
+                    horizontal || tiered || context
+                      ? 'neu-tiered-menu__panel'
+                      : 'neu-menu__child'
+                  }
+                >
+                  <Level
+                    tiered={horizontal || tiered || context}
+                    id={childId}
+                    items={item.items}
+                    label={item.label}
+                    fromEnd={end.current}
+                    back={collapse}
+                    onClose={finish}
+                  />
+                </div>
               )}
             </div>
           </Fragment>

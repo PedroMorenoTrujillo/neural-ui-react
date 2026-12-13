@@ -24,6 +24,7 @@ export function TieredMenu({
   return (
     <nav aria-label={label} className="neu-tiered-menu">
       <Menu
+        tiered
         label={label}
         items={entries(items)}
         onGroupChange={onGroupChange}

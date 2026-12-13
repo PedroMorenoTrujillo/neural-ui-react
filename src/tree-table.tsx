@@ -18,6 +18,9 @@ export function TreeTable({
   density = 'normal',
   borders = 'rows',
   striped,
+  stickyHeader,
+  responsive = 'contained-scroll',
+  indentSize = 18,
 }: {
   expandedKeys?: string[];
   defaultExpandedKeys?: string[];
@@ -25,6 +28,9 @@ export function TreeTable({
   density?: 'normal' | 'compact' | 'relaxed';
   borders?: 'none' | 'rows' | 'cells';
   striped?: boolean;
+  stickyHeader?: boolean;
+  responsive?: 'contained-scroll' | 'stacked';
+  indentSize?: number;
   rows: readonly TreeRow[];
   caption: string;
   headers: [string, string];
@@ -75,59 +81,67 @@ export function TreeTable({
             n.children?.length ? -1 : (active ?? rows[0]?.id) === n.id ? 0 : -1
           }
         >
-          <th scope="row" style={{ paddingInlineStart: 12 + depth * 18 }}>
-            {n.children?.length ? (
-              <button
-                type="button"
-                tabIndex={(active ?? rows[0]?.id) === n.id ? 0 : -1}
-                className="neu-tree-table2__expander"
-                aria-expanded={open}
-                onClick={() =>
-                  set(
-                    open
-                      ? expanded.filter((x) => x !== n.id)
-                      : [...expanded, n.id],
-                  )
-                }
-              >
-                <Icon name={open ? 'down' : 'next'} />
-                {n.label}
-              </button>
-            ) : (
-              n.label
-            )}
+          <th scope="row" data-column-header={headers[0]}>
+            <div
+              className="neu-tree-table2__tree-cell"
+              style={{ paddingInlineStart: depth * indentSize }}
+            >
+              {n.children?.length ? (
+                <button
+                  type="button"
+                  tabIndex={(active ?? rows[0]?.id) === n.id ? 0 : -1}
+                  className="neu-tree-table2__expander"
+                  aria-label={n.label}
+                  aria-expanded={open}
+                  onClick={() =>
+                    set(
+                      open
+                        ? expanded.filter((x) => x !== n.id)
+                        : [...expanded, n.id],
+                    )
+                  }
+                >
+                  <Icon name={open ? 'down' : 'next'} />
+                </button>
+              ) : null}
+              <span className="neu-tree-table2__node-content">{n.label}</span>
+            </div>
           </th>
-          <td>{n.value}</td>
+          <td data-column-header={headers[1]}>{n.value}</td>
         </tr>,
         ...(open ? visit(n.children ?? [], depth + 1) : []),
       ];
     });
   }
   return (
-    <div
-      className={
-        'neu-tree-table2__viewport' +
-        (striped ? ' neu-tree-table2__viewport--striped' : '')
-      }
-      data-density={density}
-      data-borders={borders}
-    >
-      <table
-        role="treegrid"
-        aria-label={caption}
-        className="neu-tree-table2__table"
+    <div className="neu-tree-table2">
+      <div
+        data-responsive={responsive}
+        className={
+          'neu-tree-table2__viewport' +
+          (stickyHeader ? ' neu-tree-table2__viewport--sticky-header' : '') +
+          (striped ? ' neu-tree-table2__viewport--striped' : '')
+        }
+        data-density={density}
+        data-borders={borders}
       >
-        <thead>
-          <tr>
-            {headers.map((h) => (
-              <th key={h} scope="col">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>{visit(rows, 0)}</tbody>
-      </table>
+        <table
+          role="treegrid"
+          aria-label={caption}
+          className="neu-tree-table2__table"
+        >
+          <thead>
+            <tr>
+              {headers.map((h) => (
+                <th key={h} scope="col">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>{visit(rows, 0)}</tbody>
+        </table>
+      </div>
     </div>
   );
 }

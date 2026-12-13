@@ -118,6 +118,7 @@ export function Calendar({
       </div>
     );
   }
+  const emptyLabel = es ? 'Sin eventos' : 'No events';
   const dayEvents = events.filter((e) => e.date === iso(active));
   return (
     <div
@@ -159,9 +160,9 @@ export function Calendar({
         <div className="neu-calendar__viewport">
           <div className="neu-calendar__weekdays">
             {Array.from({ length: 7 }, (_, i) => (
-              <span className="neu-calendar__weekday" key={i}>
+              <div className="neu-calendar__weekday" key={i}>
                 {format(shift(start, i - offset), { weekday: 'short' })}
-              </span>
+              </div>
             ))}
           </div>
           <div
@@ -175,21 +176,29 @@ export function Calendar({
                 outside = monthly && d.getUTCMonth() !== first.getUTCMonth(),
                 items = events.filter((x) => x.date === key);
               const limit = Math.max(0, maxVisibleEvents);
+              const label =
+                dateTitle(d) +
+                ', ' +
+                items.length +
+                ' ' +
+                (es ? 'evento' : 'event') +
+                (items.length === 1 ? '' : 's');
               return (
-                <div
+                <article
                   key={key}
+                  aria-label={label}
                   className={
-                    'neu-calendar__day' +
-                    (week ? ' neu-calendar__week-day' : '') +
+                    (week ? 'neu-calendar__week-day' : 'neu-calendar__day') +
                     (outside ? ' neu-calendar__day--outside' : '') +
                     (key === selected ? ' neu-calendar__day--selected' : '') +
                     (key === today ? ' neu-calendar__day--today' : '')
                   }
                 >
-                  <div className="neu-calendar__day-top">
+                  {week ? (
                     <button
                       type="button"
-                      className="neu-calendar__day-select"
+                      className="neu-calendar__week-head neu-calendar__day-select"
+                      aria-label={label}
                       aria-current={key === today ? 'date' : undefined}
                       aria-pressed={key === selected}
                       onClick={() => visit(key, true)}
@@ -197,58 +206,93 @@ export function Calendar({
                       <span className="neu-calendar__day-number">
                         {d.getUTCDate()}
                       </span>
-                      <span className="neu-calendar__sr-only">
-                        {format(d, { month: 'long', year: 'numeric' })}
+                      <span className="neu-calendar__week-date">
+                        {format(d, { month: 'short', day: 'numeric' })}
                       </span>
-                      {items.length > 0 && (
-                        <span className="neu-calendar__day-count">
-                          {items.length}
-                          <span className="neu-calendar__sr-only">
-                            {es ? ' evento' : ' event'}
-                            {items.length === 1 ? '' : 's'}
-                          </span>
-                        </span>
-                      )}
                     </button>
-                  </div>
-                  <div className="neu-calendar__event-list">
-                    {items.slice(0, limit).map((e) => eventItem(e, true))}
+                  ) : (
+                    <div className="neu-calendar__day-top">
+                      <button
+                        type="button"
+                        className="neu-calendar__day-select"
+                        aria-current={key === today ? 'date' : undefined}
+                        aria-pressed={key === selected}
+                        onClick={() => visit(key, true)}
+                      >
+                        <span className="neu-calendar__day-number">
+                          {d.getUTCDate()}
+                        </span>
+                        <span className="neu-calendar__sr-only">
+                          {format(d, { month: 'long', year: 'numeric' })}
+                        </span>
+                        {items.length > 0 && (
+                          <span className="neu-calendar__day-count">
+                            {items.length}
+                            <span className="neu-calendar__sr-only">
+                              {es ? ' evento' : ' event'}
+                              {items.length === 1 ? '' : 's'}
+                            </span>
+                          </span>
+                        )}
+                      </button>
+                    </div>
+                  )}
+                  <div
+                    className={
+                      week
+                        ? 'neu-calendar__week-events'
+                        : 'neu-calendar__event-list'
+                    }
+                  >
+                    {week && !items.length && (
+                      <p className="neu-calendar__empty">{emptyLabel}</p>
+                    )}
+                    {items.slice(0, limit).map((e) => eventItem(e, !week))}
                     {items.length > limit && (
                       <button
                         type="button"
-                        className="neu-calendar__more"
+                        className="neu-calendar__more neu-calendar__more--summary"
                         onClick={() => visit(key, true)}
                       >
                         +{items.length - limit}
                       </button>
                     )}
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
         </div>
       )}
-      <section className="neu-calendar__agenda" aria-label={dateTitle(active)}>
-        <header className="neu-calendar__agenda-header">
+      <section
+        tabIndex={-1}
+        aria-live="polite"
+        className="neu-calendar__agenda"
+        aria-label={dateTitle(active)}
+      >
+        <div className="neu-calendar__agenda-header">
           <h4 className="neu-calendar__agenda-title">{dateTitle(active)}</h4>
           <span className="neu-calendar__agenda-count">
             {dayEvents.length} {es ? 'evento' : 'event'}
             {dayEvents.length === 1 ? '' : 's'}
           </span>
-        </header>
-        <div className="neu-calendar__agenda-list">
-          {dayEvents.map((e) => (
-            <div key={e.id} className="neu-calendar__agenda-event">
-              {eventItem(e)}
-              {e.description && (
-                <p className="neu-calendar__event-description">
-                  {e.description}
-                </p>
-              )}
-            </div>
-          ))}
         </div>
+        {!dayEvents.length ? (
+          <p className="neu-calendar__agenda-empty">{emptyLabel}</p>
+        ) : (
+          <div className="neu-calendar__agenda-list">
+            {dayEvents.map((e) => (
+              <div key={e.id} className="neu-calendar__agenda-event">
+                {eventItem(e)}
+                {e.description && (
+                  <p className="neu-calendar__event-description">
+                    {e.description}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

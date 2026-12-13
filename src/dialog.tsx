@@ -1,6 +1,6 @@
 'use client';
 import { Icon } from './icons.js';
-import { useId } from 'react';
+import { useId, useState, useEffect } from 'react';
 import { ModalFrame } from './modal-frame.js';
 import type { ReactNode } from 'react';
 export type DialogProps = {
@@ -14,6 +14,11 @@ export type DialogProps = {
   children: ReactNode;
   footer?: ReactNode;
   closeLabel?: string;
+  responsive?: boolean;
+  maximizable?: boolean;
+  maximizeLabel?: string;
+  restoreLabel?: string;
+  layout?: 'auto' | 'viewport';
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
 };
 export function Dialog({
@@ -27,9 +32,19 @@ export function Dialog({
   children,
   footer,
   closeLabel = 'Close',
+  responsive = true,
+  maximizable = false,
+  maximizeLabel = 'Maximize',
+  restoreLabel = 'Restore',
+  layout = 'auto',
   size = 'md',
 }: DialogProps) {
   const id = useId();
+  const [expanded, expand] = useState(false);
+  const maximized = maximizable && expanded;
+  useEffect(() => {
+    if (!open) expand(false);
+  }, [open]);
   return (
     <ModalFrame
       open={open}
@@ -38,6 +53,8 @@ export function Dialog({
       placement={placement}
       className={[
         'neu-dialog',
+        responsive && 'neu-dialog--responsive',
+        'neu-dialog--layout-' + layout,
         'neu-react-dialog',
         'neu-react-dialog--' + size,
         className,
@@ -47,31 +64,79 @@ export function Dialog({
       labelledBy={id + '-title'}
       describedBy={description ? id + '-description' : undefined}
     >
-      <header className="neu-dialog__header">
-        <h2 className="neu-dialog__title" id={id + '-title'}>
-          {title}
-        </h2>
-        <button
-          autoFocus
-          className="neu-dialog__action"
-          type="button"
-          aria-label={closeLabel}
-          onClick={() => onOpenChange(false)}
-        >
-          <Icon name="close" size={18} />
-        </button>
-      </header>
-      <div className="neu-dialog__body">
-        <div className="neu-dialog__content">
-          {description && <p id={id + '-description'}>{description}</p>}
-          {children}
+      <div
+        className="neu-dialog__backdrop"
+        aria-hidden="true"
+        onClick={() => onOpenChange(false)}
+      />
+      <div className="neu-dialog__visual-viewport">
+        <div className="neu-dialog__viewport">
+          <div
+            data-placement={placement}
+            className={[
+              'neu-dialog__panel',
+              'neu-dialog__panel--' + size,
+              'neu-dialog__panel--layout-' + layout,
+              responsive && 'neu-dialog__panel--responsive',
+              maximized && 'neu-dialog__panel--maximized',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            <div className="neu-dialog__header">
+              <h2 className="neu-dialog__title" id={id + '-title'}>
+                {title}
+              </h2>
+              <div className="neu-dialog__actions">
+                {maximizable && (
+                  <button
+                    type="button"
+                    className="neu-dialog__action neu-dialog__maximize"
+                    aria-label={maximized ? restoreLabel : maximizeLabel}
+                    aria-pressed={maximized}
+                    onClick={() => expand(!maximized)}
+                  >
+                    <span
+                      className="neu-dialog__maximize-icon"
+                      aria-hidden="true"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                          d={
+                            maximized
+                              ? 'm14 10 7-7m0 0v6m0-6h-6M10 14l-7 7m0 0v-6m0 6h6'
+                              : 'M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3'
+                          }
+                        />
+                      </svg>
+                    </span>
+                  </button>
+                )}
+                <button
+                  autoFocus
+                  className="neu-dialog__action neu-dialog__close"
+                  type="button"
+                  aria-label={closeLabel}
+                  onClick={() => onOpenChange(false)}
+                >
+                  <Icon name="close" size={18} />
+                </button>
+              </div>
+            </div>
+            <div className="neu-dialog__body">
+              <div className="neu-dialog__content">
+                {description && <p id={id + '-description'}>{description}</p>}
+                {children}
+              </div>
+            </div>
+            {footer && (
+              <footer className="neu-dialog__footer neu-react-dialog__footer">
+                {footer}
+              </footer>
+            )}
+          </div>
         </div>
       </div>
-      {footer && (
-        <footer className="neu-dialog__footer neu-react-dialog__footer">
-          {footer}
-        </footer>
-      )}
     </ModalFrame>
   );
 }

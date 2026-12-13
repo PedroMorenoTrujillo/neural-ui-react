@@ -1,5 +1,5 @@
 'use client';
-import { useState, useRef, useEffect, type CSSProperties } from 'react';
+import { useState, useId, useRef, useEffect, type CSSProperties } from 'react';
 import { useValue } from './use-value.js';
 import type { State } from './shared.js';
 import { Icon } from './icons.js';
@@ -15,6 +15,7 @@ export type TaskCard = {
 export type KanbanProps = State<readonly TaskCard[]> & {
   columns: readonly string[];
   moveLabel?: string;
+  emptyLabel?: string;
   columnWidth?: number;
   showSelect?: boolean;
   limits?: Readonly<Record<string, number>>;
@@ -23,12 +24,14 @@ export type KanbanProps = State<readonly TaskCard[]> & {
 export function Kanban({
   columns,
   moveLabel = 'Move',
+  emptyLabel = 'No cards',
   columnWidth = 240,
   showSelect = false,
   limits = {},
   colors = {},
   ...state
 }: KanbanProps) {
+  const uid = useId();
   const [cards, set] = useValue<readonly TaskCard[]>(state, []);
   const [moving, begin] = useState<string>(),
     restore = useRef<string | null>(null),
@@ -92,6 +95,9 @@ export function Kanban({
               </div>
             </header>
             <div className="neu-kanban__list">
+              {!list.length && (
+                <p className="neu-kanban__empty">{emptyLabel}</p>
+              )}
               {list.map((c) => (
                 <div
                   key={c.id}
@@ -101,7 +107,10 @@ export function Kanban({
                   }
                   className="neu-kanban__card-shell"
                 >
-                  <div className="neu-kanban__card">
+                  <article
+                    className="neu-kanban__card"
+                    data-neu-kanban-card-id={c.id}
+                  >
                     <div className="neu-kanban__card-header">
                       {c.priority && (
                         <span
@@ -142,7 +151,7 @@ export function Kanban({
                         </div>
                       </div>
                     )}
-                  </div>
+                  </article>
                   <div
                     className="neu-kanban__move-controls"
                     onKeyDown={(e) => {
@@ -165,27 +174,40 @@ export function Kanban({
                       }}
                       aria-label={moveLabel + ' ' + c.title}
                       aria-expanded={moving === c.id}
+                      aria-controls={
+                        moving === c.id
+                          ? uid + '-' + encodeURIComponent(c.id)
+                          : undefined
+                      }
                       onClick={() => begin(moving === c.id ? undefined : c.id)}
                     >
                       <Icon name="move" />
                       {moveLabel}
                     </button>
-                    {moving === c.id &&
-                      columns
-                        .filter((s) => s !== col)
-                        .map((s) => (
-                          <button
-                            type="button"
-                            key={s}
-                            className="neu-action"
-                            onClick={() => {
-                              stop(c.id);
-                              move(c.id, s);
-                            }}
-                          >
-                            {s}
-                          </button>
-                        ))}
+                    {moving === c.id && (
+                      <div
+                        className="neu-kanban__move-actions"
+                        role="group"
+                        id={uid + '-' + encodeURIComponent(c.id)}
+                        aria-label={moveLabel + ' ' + c.title}
+                      >
+                        {columns
+                          .filter((s) => s !== col)
+                          .map((s) => (
+                            <button
+                              type="button"
+                              key={s}
+                              className="neu-kanban__destination"
+                              onClick={() => {
+                                stop(c.id);
+                                move(c.id, s);
+                              }}
+                            >
+                              {s}
+                            </button>
+                          ))}
+                      </div>
+                    )}
                     {showSelect && (
                       <select
                         aria-label={c.title}

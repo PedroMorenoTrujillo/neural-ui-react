@@ -1,5 +1,5 @@
 'use client';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from './icons.js';
 import { useValue } from './use-value.js';
 import { clamp, type State } from './shared.js';
@@ -12,6 +12,10 @@ export function Carousel({
   circular = false,
   showIndicators = true,
   showNavigators = true,
+  autoplayInterval = 0,
+  emptyLabel = 'No slides',
+  pauseLabel = 'Pause',
+  playLabel = 'Play',
   ...state
 }: State<number> & {
   slides: readonly ReactNode[];
@@ -22,18 +26,50 @@ export function Carousel({
   circular?: boolean;
   showIndicators?: boolean;
   showNavigators?: boolean;
+  autoplayInterval?: number;
+  emptyLabel?: string;
+  pauseLabel?: string;
+  playLabel?: string;
 }) {
   const [value, set] = useValue(state, 0);
   const count = slides.length;
-  if (!count) return null;
-  const index = clamp(Math.trunc(value), 0, count - 1);
+  const [paused, pause] = useState(false),
+    [hover, point] = useState(false),
+    [reduce, preferReduced] = useState(false);
+  const index = clamp(Math.trunc(value), 0, Math.max(0, count - 1));
+  const autoplay = autoplayInterval > 0 && count > 1;
+  useEffect(() => {
+    if (!autoplay || !window.matchMedia) return;
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => preferReduced(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, [autoplay]);
+  const running = autoplay && !paused && !hover && !reduce;
+  useEffect(() => {
+    if (!running) return;
+    const handle = setTimeout(() => set((index + 1) % count), autoplayInterval);
+    return () => clearTimeout(handle);
+  }, [index, autoplayInterval, count, running, set]);
+  if (!count)
+    return (
+      <div className="neu-carousel-host">
+        <section className="neu-carousel__root" aria-label={label}>
+          <div className="neu-carousel__empty" role="status">
+            {emptyLabel}
+          </div>
+        </section>
+      </div>
+    );
   function move(i: number) {
     const target = circular ? (i + count) % count : clamp(i, 0, count - 1);
     if (target !== index) set(target);
   }
   function nav(back: boolean) {
     return (
-      showNavigators && (
+      showNavigators &&
+      count > 1 && (
         <button
           type="button"
           className="neu-carousel__nav"
@@ -63,6 +99,15 @@ export function Carousel({
         tabIndex={0}
         aria-label={label}
         className="neu-carousel__root"
+        onMouseEnter={() => point(true)}
+        onMouseLeave={() => point(false)}
+        onFocus={(e) => {
+          if (
+            autoplay &&
+            !(e.target as HTMLElement).closest('.neu-carousel__autoplay')
+          )
+            pause(true);
+        }}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return;
           const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
@@ -87,7 +132,7 @@ export function Carousel({
           {nav(true)}
           <div
             className="neu-carousel__viewport"
-            aria-live="polite"
+            aria-live={running ? 'off' : 'polite'}
             aria-atomic="true"
           >
             <div className="neu-carousel__track">
@@ -98,24 +143,42 @@ export function Carousel({
           </div>
           {nav(false)}
         </div>
-        {showIndicators && (
+        {count > 1 && (showIndicators || autoplay) && (
           <div className="neu-carousel__controls">
-            <div className="neu-carousel__indicators">
-              {slides.map((_, i) => (
-                <button
-                  type="button"
-                  key={i}
-                  className={
-                    index === i ? 'neu-carousel__indicator--active' : ''
-                  }
-                  aria-current={index === i ? 'true' : undefined}
-                  aria-label={label + ' ' + (i + 1) + ' / ' + count}
-                  onClick={() => move(i)}
-                >
-                  <span />
-                </button>
-              ))}
-            </div>
+            {showIndicators && (
+              <div
+                className="neu-carousel__indicators"
+                role="group"
+                aria-label={label}
+              >
+                {slides.map((_, i) => (
+                  <button
+                    type="button"
+                    key={i}
+                    className={
+                      index === i ? 'neu-carousel__indicator--active' : ''
+                    }
+                    aria-pressed={index === i}
+                    aria-current={index === i ? 'true' : undefined}
+                    aria-label={label + ' ' + (i + 1) + ' / ' + count}
+                    onClick={() => move(i)}
+                  >
+                    <span aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            )}
+            {autoplay && !reduce && (
+              <button
+                type="button"
+                className="neu-carousel__autoplay"
+                aria-label={paused ? playLabel : pauseLabel}
+                aria-pressed={paused}
+                onClick={() => pause(!paused)}
+              >
+                {paused ? '▶' : 'Ⅱ'}
+              </button>
+            )}
           </div>
         )}
       </section>

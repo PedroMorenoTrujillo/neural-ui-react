@@ -1,3 +1,4 @@
+@use './checkbox';
 @use './tabular-responsive' as responsive;
 .neu-table2 {
   & {
@@ -273,47 +274,7 @@
     '.neu-table2__viewport--virtual'
   );
 }
-.neu-react-tree-table {
-  font-family: var(--neu-font-sans);
-  color: var(--neu-text);
-  background: var(--neu-surface);
-  border-radius: var(--neu-radius);
-  border: 1px solid var(--neu-border);
-  min-inline-size: 0;
-}
-.neu-react-tree-table__scroll {
-  overflow-x: auto;
-  border-radius: inherit;
-}
-.neu-react-tree-table table {
-  border-collapse: collapse;
-  inline-size: 100%;
-  text-align: start;
-  font-size: var(--neu-text-sm);
-}
-.neu-react-tree-table caption,
-.neu-react-tree-table th,
-.neu-react-tree-table td {
-  padding: var(--neu-space-3) var(--neu-space-4);
-  text-align: start;
-}
-.neu-react-tree-table caption {
-  font-weight: 600;
-  background: var(--neu-surface);
-  border-block-end: 1px solid var(--neu-border);
-}
-.neu-react-tree-table th {
-  background: var(--neu-surface-2);
-  white-space: nowrap;
-}
-.neu-react-tree-table td {
-  border-block-start: 1px solid var(--neu-border);
-}
-.neu-react-tree-table tbody tr:hover {
-  background: var(--neu-surface-2);
-}
-
-.neu-react-table button {
+.neu-react-table :is(.neu-table2__pagination button, .neu-action) {
   background: transparent;
   border: 0;
   border-radius: var(--neu-radius-sm);
@@ -332,12 +293,4 @@
 .neu-react-table :focus-visible {
   outline: 2px solid var(--neu-border-focus);
   outline-offset: 2px;
-}
-.neu-react-table__footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--neu-space-2);
-  border-block-start: 1px solid var(--neu-border);
-  padding: var(--neu-space-2);
 }

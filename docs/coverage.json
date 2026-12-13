@@ -562,10 +562,36 @@
         "name": "closeLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "responsive",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "maximizable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "maximizeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "restoreLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "layout",
+        "required": false,
+        "type": "\"auto\" | \"viewport\""
       }
     ],
     "variants": [
-      "size"
+      "size",
+      "layout"
     ]
   },
   {
@@ -932,6 +958,26 @@
         "name": "showNavigators",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "autoplayInterval",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "pauseLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "playLabel",
+        "required": false,
+        "type": "string"
       }
     ],
     "variants": []
@@ -1314,7 +1360,12 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly MenuItem[]"
+        "type": "readonly ({ id: string; label: string; disabled?: boolean; icon?: ReactNode; trailing?: ReactNode; shortcut?: string; badge?: string | number; separatorBefore?: boolean; } & { onSelect: () => void; } & { group?: string; description?: string; })[]"
+      },
+      {
+        "name": "locale",
+        "required": false,
+        "type": "\"es\" | \"en\""
       },
       {
         "name": "closeLabel",
@@ -1322,7 +1373,9 @@
         "type": "string"
       }
     ],
-    "variants": []
+    "variants": [
+      "locale"
+    ]
   },
   {
     "slug": "compare",
@@ -1641,6 +1694,31 @@
         "type": "string"
       },
       {
+        "name": "responsive",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "maximizable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "maximizeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "restoreLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "layout",
+        "required": false,
+        "type": "\"auto\" | \"viewport\""
+      },
+      {
         "name": "onConfirm",
         "required": true,
         "type": "() => void"
@@ -1664,6 +1742,7 @@
     "variants": [
       "size",
       "placement",
+      "layout",
       "acceptVariant"
     ]
   },
@@ -1744,6 +1823,16 @@
       },
       {
         "name": "horizontal",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "tiered",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "split",
         "required": false,
         "type": "boolean"
       },
@@ -2374,6 +2463,31 @@
         "type": "string"
       },
       {
+        "name": "responsive",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "maximizable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "maximizeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "restoreLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "layout",
+        "required": false,
+        "type": "\"auto\" | \"viewport\""
+      },
+      {
         "name": "size",
         "required": false,
         "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\""
@@ -2381,6 +2495,7 @@
     ],
     "variants": [
       "placement",
+      "layout",
       "size"
     ]
   },
@@ -3507,6 +3622,11 @@
         "type": "readonly string[]"
       },
       {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "disabled",
         "required": false,
         "type": "boolean"
@@ -3658,6 +3778,11 @@
       },
       {
         "name": "moveLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "emptyLabel",
         "required": false,
         "type": "string"
       },
@@ -4046,6 +4171,16 @@
         "type": "readonly MenuEntry[]"
       },
       {
+        "name": "tiered",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "split",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "onGroupChange",
         "required": false,
         "type": "((id?: string) => void)"
@@ -4090,6 +4225,16 @@
       },
       {
         "name": "horizontal",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "tiered",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "split",
         "required": false,
         "type": "boolean"
       },
@@ -4154,6 +4299,16 @@
       },
       {
         "name": "horizontal",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "tiered",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "split",
         "required": false,
         "type": "boolean"
       },
@@ -4254,7 +4409,7 @@
       {
         "name": "groups",
         "required": false,
-        "type": "readonly { label: string; links: readonly NavLink[]; icon?: ReactNode; }[]"
+        "type": "readonly (NavBadge & { label: string; links: readonly NavLink[]; icon?: ReactNode; })[]"
       },
       {
         "name": "collapsed",
@@ -5417,6 +5572,26 @@
         "type": "string"
       },
       {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "preview",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "previewLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "boldLabel",
         "required": false,
         "type": "string"
@@ -5985,6 +6160,31 @@
         "type": "string"
       },
       {
+        "name": "responsive",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "maximizable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "maximizeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "restoreLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "layout",
+        "required": false,
+        "type": "\"auto\" | \"viewport\""
+      },
+      {
         "name": "side",
         "required": false,
         "type": "\"start\" | \"end\""
@@ -5992,6 +6192,7 @@
     ],
     "variants": [
       "size",
+      "layout",
       "side"
     ]
   },
@@ -6289,7 +6490,27 @@
     "api": [
       {
         "name": "label",
-        "required": true,
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "ariaLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "strokeWidth",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "color",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "animationDuration",
+        "required": false,
         "type": "string"
       },
       {
@@ -6669,6 +6890,11 @@
       },
       {
         "name": "striped",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "stickyHeader",
         "required": false,
         "type": "boolean"
       },
@@ -7710,6 +7936,21 @@
         "type": "boolean"
       },
       {
+        "name": "stickyHeader",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "responsive",
+        "required": false,
+        "type": "\"contained-scroll\" | \"stacked\""
+      },
+      {
+        "name": "indentSize",
+        "required": false,
+        "type": "number"
+      },
+      {
         "name": "rows",
         "required": true,
         "type": "readonly TreeRow[]"
@@ -7727,7 +7968,8 @@
     ],
     "variants": [
       "density",
-      "borders"
+      "borders",
+      "responsive"
     ]
   },
   {

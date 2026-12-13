@@ -6,6 +6,7 @@ export type InputTagsProps = State<readonly string[]> & {
   label: string;
   removeLabel?: string;
   suggestions?: readonly string[];
+  hint?: string;
   disabled?: boolean;
   readOnly?: boolean;
   maxTags?: number;
@@ -15,6 +16,7 @@ export function InputTags({
   label,
   removeLabel = 'Remove',
   suggestions = [],
+  hint,
   disabled = false,
   readOnly = false,
   maxTags = Infinity,
@@ -116,7 +118,7 @@ export function InputTags({
           disabled={disabled}
           readOnly={readOnly}
           autoComplete="off"
-          aria-describedby={id + '-summary'}
+          aria-describedby={id + '-summary' + (hint ? ' ' + id + '-hint' : '')}
           aria-controls={matches.length ? id + '-choices' : undefined}
           onChange={(e) => {
             hide(false);
@@ -168,6 +170,11 @@ export function InputTags({
           }}
         />
       </div>
+      {hint && (
+        <p className="neu-input-tags__hint" id={id + '-hint'}>
+          {hint}
+        </p>
+      )}
       <span
         className="neu-input-tags__live"
         role="status"

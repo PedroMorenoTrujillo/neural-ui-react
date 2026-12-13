@@ -8,6 +8,7 @@ export function MenuButton({
   onClose,
   onOpenChange,
   iconOnly = false,
+  split = false,
   showChevron = true,
 }: MenuProps & {
   onOpenChange?: (open: boolean) => void;
@@ -41,7 +42,7 @@ export function MenuButton({
   }
   return (
     <div
-      className="neu-menu-button"
+      className={split ? 'neu-split-button__trigger' : 'neu-menu-button'}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) set(false);
       }}
@@ -74,8 +75,14 @@ export function MenuButton({
         {(iconOnly || showChevron) && <Icon name="down" />}
       </button>
       {open && (
-        <div ref={panel} id={id} className="neu-menu-button__panel">
-          <Menu items={items} label={label} onClose={close} />
+        <div
+          ref={panel}
+          id={id}
+          className={
+            split ? 'neu-split-button__panel' : 'neu-menu-button__panel'
+          }
+        >
+          <Menu split={split} items={items} label={label} onClose={close} />
         </div>
       )}
     </div>

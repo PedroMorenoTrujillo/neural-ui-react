@@ -145,3 +145,6 @@ html[data-theme='dark'] {
     outline-offset: -2px;
   }
 }
+.neu-split-button__trigger {display:contents}
+.neu-split-button__panel {position:absolute;inset-block-start:100%;inset-inline-end:0;z-index:var(--neu-z-dropdown, 100)}
+.neu-split-button__dropdown-item:focus-visible {outline:2px solid var(--neu-border-focus);outline-offset:-2px}
