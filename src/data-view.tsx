@@ -1,6 +1,8 @@
 'use client';
 import { useState, type ReactNode, type Key } from 'react';
 import { useValue } from './use-value.js';
+import { Select, type SelectProps } from './select.js';
+import { Input } from './input.js';
 import { Button } from './button.js';
 import { cx } from './shared.js';
 export type DataMode = 'list' | 'grid' | 'table';
@@ -9,7 +11,10 @@ export function DataView<T>({
   getKey,
   renderItem,
   label,
+  viewSwitcher = true,
   toolbar,
+  search,
+  sort,
   footer,
   labels = ['List', 'Grid'],
   mode,
@@ -24,7 +29,14 @@ export function DataView<T>({
   getKey: (item: T) => Key;
   renderItem: (item: T, mode: DataMode) => ReactNode;
   label: string;
+  viewSwitcher?: boolean;
   toolbar?: ReactNode;
+  search?: {
+    label: string;
+    value: string;
+    onValueChange: (value: string) => void;
+  };
+  sort?: SelectProps;
   footer?: ReactNode;
   labels?: [string, string, string?];
   mode?: DataMode;
@@ -55,53 +67,81 @@ export function DataView<T>({
       aria-busy={loading}
     >
       <div className="neu-data-view__toolbar">
+        {search && (
+          <div className="neu-data-view__search">
+            <span className="neu-data-view__sr">{search.label}</span>
+            <Input
+              type="search"
+              label=""
+              aria-label={search.label}
+              placeholder={search.label}
+              controlSize="sm"
+              staticLabel
+              value={search.value}
+              onChange={(e) => search.onValueChange(e.target.value)}
+            />
+          </div>
+        )}
+        {sort && (
+          <Select
+            staticLabel
+            size="sm"
+            clearable
+            {...sort}
+            className={cx('neu-data-view__sort', sort.className)}
+          />
+        )}
         {toolbar}
-        <div
-          role="group"
-          aria-label={label}
-          className="neu-data-view__modes"
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) roving(undefined);
-          }}
-        >
-          {labels.map((title, i) => (
-            <Button
-              key={i}
-              size="sm"
-              tone="neutral"
-              variant="ghost"
-              aria-pressed={modes[i] === selected}
-              className={cx(
-                'neu-data-view__mode',
-                modes[i] === selected && 'neu-data-view__mode--active',
-              )}
-              tabIndex={i === index ? 0 : -1}
-              onFocus={() => roving(i)}
-              onClick={() => set(modes[i]!)}
-              onKeyDown={(e) => {
-                if (!['Home', 'End', 'ArrowLeft', 'ArrowRight'].includes(e.key))
-                  return;
-                e.preventDefault();
-                const rtl =
-                  getComputedStyle(e.currentTarget).direction === 'rtl';
-                const pos =
-                  e.key === 'Home'
-                    ? 0
-                    : e.key === 'End'
-                      ? labels.length - 1
-                      : (i +
-                          labels.length +
-                          ((e.key === 'ArrowRight') !== rtl ? 1 : -1)) %
-                        labels.length;
-                e.currentTarget.parentElement
-                  ?.querySelectorAll('button')
-                  [pos]?.focus();
-              }}
-            >
-              {title}
-            </Button>
-          ))}
-        </div>
+        {viewSwitcher && (
+          <div
+            role="group"
+            aria-label={label}
+            className="neu-data-view__modes"
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) roving(undefined);
+            }}
+          >
+            {labels.map((title, i) => (
+              <Button
+                key={i}
+                size="sm"
+                tone="neutral"
+                variant="ghost"
+                aria-pressed={modes[i] === selected}
+                className={cx(
+                  'neu-data-view__mode',
+                  modes[i] === selected && 'neu-data-view__mode--active',
+                )}
+                tabIndex={i === index ? 0 : -1}
+                onFocus={() => roving(i)}
+                onClick={() => set(modes[i]!)}
+                onKeyDown={(e) => {
+                  if (
+                    !['Home', 'End', 'ArrowLeft', 'ArrowRight'].includes(e.key)
+                  )
+                    return;
+                  e.preventDefault();
+                  const rtl =
+                    getComputedStyle(e.currentTarget).direction === 'rtl';
+                  const pos =
+                    e.key === 'Home'
+                      ? 0
+                      : e.key === 'End'
+                        ? labels.length - 1
+                        : (i +
+                            labels.length +
+                            ((e.key === 'ArrowRight') !== rtl ? 1 : -1)) %
+                          labels.length;
+                  e.currentTarget.parentElement
+                    ?.querySelectorAll('button')
+                    [pos]?.focus();
+                }}
+              >
+                {title}
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
       {loading || !items.length ? (
         <div

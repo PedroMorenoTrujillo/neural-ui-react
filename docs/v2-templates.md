@@ -4,6 +4,27 @@ Origen en neural-ui-workspace, v2.5.0 (f8ff29d), dentro de projects/ui-core/. Lo
 
 En React se mantienen los controles nativos y se expresan los estados mediante props. Los diálogos nativos gestionan el foco y el cierre. Los selectores de host y las rutas Sass se adaptan al paquete sin cargar Angular.
 
+## Revisión de las 117 fichas
+
+De los 85 componentes independientes, 72 tienen en las fuentes de React todas las clases internas base identificadas en la plantilla v2. En DashboardGrid y Splitter se omite el contenedor oculto `__projection-source` utilizado por Angular para redistribuir contenido. React renderiza los hijos en la celda o el panel correspondiente. No se duplica su contenido, sus identificadores ni su estado.
+
+La revisión de clases busca nombres literales tipo `neu-componente__elemento` en el código del paquete. Excluye modificadores de estado, selectores usados solo desde TypeScript y estilos. Una coincidencia puede estar en un componente compartido. Esta comprobación no valida presencia en el DOM de cada variante, orden de nodos, medidas ni navegación con teclado.
+
+En las 11 fichas sin clases internas comparables se revisó el marcado directamente.
+
+| Componentes | Estructura revisada |
+|---|---|
+| AvatarGroup, ButtonGroup, Skeleton | Contenedor, contenido proyectado o elemento sin hijos y clases del host. |
+| BarcodeScanner, QrCode | Vídeo, símbolo, selección de imágenes con Uploader, SVG y aviso de error. |
+| DataImporter, FileManager | Select, Input y Table para la asignación y corrección de datos. Editor integrado, Uploader y DataView para las carpetas. |
+| JsonEditor, SavedViews | Rutas, acciones, grupos de botones y edición de nombres. |
+| PdfViewer | Cabecera, búsqueda, superficie de página y controles. React añade texto para accesibilidad. |
+| SignaturePad | Superficie SVG con trazos, acciones y alternativa por teclado. El PNG se genera al exportar o notificar cambios. |
+
+Las otras 32 fichas se reparten entre 18 familias, 5 composiciones y 9 utilidades. Se mantienen los estados de revisión en [coverage.json](coverage.json). En Sidebar y BottomSheet, el fondo y el panel se representan dentro de un diálogo nativo para gestionar modalidad y retorno de foco. La diferencia de envoltorio es intencionada.
+
+## Fuentes
+
 | Ficha React | Plantilla v2 o familia | Estilos v2 o familia | Estilos React |
 |---|---|---|---|
 | [accordion](../src/accordion.tsx) | accordion/neu-accordion.component.ts | accordion/neu-accordion.component.scss | [accordion.scss](../styles/accordion.scss) |

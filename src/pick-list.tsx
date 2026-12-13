@@ -1,4 +1,5 @@
 'use client';
+import { Button } from './button.js';
 import { useRef, useState, useEffect } from 'react';
 import { useValue } from './use-value.js';
 import { cx, type State } from './shared.js';
@@ -213,7 +214,11 @@ export function PickList({
                 {[-1, 1].map((delta) => {
                   const other = shown[i + delta];
                   return (
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      tone="neutral"
+                      className="neu-pick-list__item-move"
                       type="button"
                       key={delta}
                       disabled={
@@ -225,7 +230,7 @@ export function PickList({
                       }}
                     >
                       <span aria-hidden="true">{delta < 0 ? '↑' : '↓'}</span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>

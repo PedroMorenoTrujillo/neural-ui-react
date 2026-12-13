@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Uploader } from './uploader.js';
 import { Button } from './button.js';
 import { Icon } from './icons.js';
 export type BarcodeScannerProps = {
@@ -25,7 +26,6 @@ export function BarcodeScanner({
   onScan,
 }: BarcodeScannerProps) {
   const video = useRef<HTMLVideoElement>(null),
-    file = useRef<HTMLInputElement>(null),
     trigger = useRef<HTMLButtonElement>(null);
   const [active, setActive] = useState(false),
     [message, status] = useState(''),
@@ -148,12 +148,12 @@ export function BarcodeScanner({
         }
       }}
     >
-      <div className="neu-barcode-scanner__frame">
-        {!active && (
-          <div className="neu-barcode-scanner__symbol">
-            <Icon name="scan" size={48} />
-          </div>
-        )}
+      <div
+        className={
+          'frame neu-barcode-scanner__frame' + (active ? ' streaming' : '')
+        }
+      >
+        {' '}
         <video
           muted
           playsInline
@@ -161,16 +161,20 @@ export function BarcodeScanner({
           hidden={!active}
           aria-label={label}
         />
+        {!active && (
+          <div className="symbol neu-barcode-scanner__symbol">
+            <Icon name="scan" size={46} />
+          </div>
+        )}
         <div role="status">
           <strong>{label}</strong>
           <span>{message || description}</span>
         </div>
-        {failure && <div role="alert">{failure}</div>}
-        <div className="neu-barcode-scanner__sources">
+        <div className="sources neu-barcode-scanner__sources">
           <Button
             size="sm"
             ref={trigger}
-            variant="outline"
+            variant={allowImage ? 'outline' : 'solid'}
             aria-pressed={active}
             icon="camera"
             onClick={() => (active ? stop() : void open())}
@@ -178,30 +182,20 @@ export function BarcodeScanner({
             {active ? stopLabel : openLabel}
           </Button>
           {allowImage && (
-            <>
-              <input
-                hidden
-                type="file"
-                accept="image/*"
-                ref={file}
-                aria-label={imageLabel}
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  e.target.value = '';
-                  if (f) void scan(f);
-                }}
-              />
-              <Button
-                size="sm"
-                className="neu-barcode-scanner__image"
-                onClick={() => file.current?.click()}
-              >
-                <span aria-hidden="true">↑</span>
-                {imageLabel}
-              </Button>
-            </>
+            <Uploader
+              label=""
+              dropzone={false}
+              files={[]}
+              chooseLabel={imageLabel}
+              accept=".png,.jpeg,.jpg,.webp"
+              rejectedLabel={error}
+              onFiles={(files) => {
+                if (files[0]) void scan(files[0]);
+              }}
+            />
           )}
         </div>
+        {failure && <span role="alert">{failure}</span>}
       </div>
     </div>
   );

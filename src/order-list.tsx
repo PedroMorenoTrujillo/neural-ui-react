@@ -1,4 +1,5 @@
 'use client';
+import { Button } from './button.js';
 import { useRef, type DragEvent } from 'react';
 import { useValue } from './use-value.js';
 import { cx, type State } from './shared.js';
@@ -138,7 +139,11 @@ export function OrderList({
               {[-1, 1].map((delta) => {
                 const neighbor = visible[i + delta];
                 return (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    tone="neutral"
+                    className="neu-order-list__item-move"
                     type="button"
                     key={delta}
                     aria-label={(delta < 0 ? up : down) + ' ' + s}
@@ -159,7 +164,7 @@ export function OrderList({
                     }}
                   >
                     <span aria-hidden="true">{delta < 0 ? '↑' : '↓'}</span>
-                  </button>
+                  </Button>
                 );
               })}
             </li>

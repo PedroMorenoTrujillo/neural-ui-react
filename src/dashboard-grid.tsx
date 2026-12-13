@@ -18,6 +18,7 @@ export function DashboardGrid({
     all = nodes.map((_, i) => i);
   const [saved, set] = useValue<readonly number[]>(state, all),
     [draft, edit] = useState<readonly number[]>(),
+    [dragging, drag] = useState<number | null>(null),
     grabbed = useRef<number | null>(null);
   const order = [...new Set([...(draft ?? saved), ...all])].filter((i) =>
     all.includes(i),
@@ -32,11 +33,13 @@ export function DashboardGrid({
   function end(save: boolean) {
     if (save && draft) set(draft);
     grabbed.current = null;
+    drag(null);
     edit(undefined);
   }
   return (
     <div
       className="neu-dg__grid"
+      role={moveLabels ? 'list' : undefined}
       style={{
         display: 'grid',
         width: '100%',
@@ -50,6 +53,8 @@ export function DashboardGrid({
             <div
               key={id}
               className="neu-dg__tile"
+              role="listitem"
+              style={{ position: 'relative' }}
               onDragOver={(e) => {
                 if (grabbed.current !== null) e.preventDefault();
               }}
@@ -64,6 +69,24 @@ export function DashboardGrid({
                 set(next);
               }}
             >
+              {dragging === id && (
+                <div
+                  aria-hidden="true"
+                  className="neu-dg__placeholder"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    pointerEvents: 'none',
+                  }}
+                />
+              )}
+              <div
+                className="neu-dg__preview"
+                aria-hidden="true"
+                style={{ position: 'fixed', left: -10000, top: 0 }}
+              >
+                {titles?.[id] ?? moveLabels[id] ?? id}
+              </div>
               <button
                 type="button"
                 className="neu-dg__tile-handle"
@@ -76,6 +99,12 @@ export function DashboardGrid({
                 }
                 draggable
                 onDragStart={(e) => {
+                  const preview =
+                    e.currentTarget.parentElement?.querySelector<HTMLElement>(
+                      '.neu-dg__preview',
+                    );
+                  if (preview) e.dataTransfer.setDragImage(preview, 12, 12);
+                  drag(id);
                   e.dataTransfer.effectAllowed = 'move';
                   e.dataTransfer.setData('text/plain', String(id));
                   grabbed.current = id;

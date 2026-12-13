@@ -39,7 +39,7 @@ export type ListboxProps = Omit<
 const values = (value: NativeSelectProps['value']) =>
   value == null ? [] : [value].flat().map(String);
 export function Listbox({
-  size = 5,
+  size,
   label,
   options,
   id,
@@ -151,6 +151,9 @@ export function Listbox({
     else next.add(option.value);
     commit(next);
   }
+  useEffect(() => {
+    if (autoFocus) box.current?.focus();
+  }, [autoFocus]);
   const invalid = !!required && !selected.size && !disabled;
   const description =
     [described, hint && uid + '-hint'].filter(Boolean).join(' ') || undefined;
@@ -228,7 +231,7 @@ export function Listbox({
           if (windowed.viewport.ref) windowed.viewport.ref.current = node;
         }}
         id={field}
-        autoFocus={autoFocus}
+
         role="listbox"
         className="neu-listbox__options"
         tabIndex={disabled ? -1 : (tabIndex ?? 0)}
@@ -243,7 +246,12 @@ export function Listbox({
         aria-disabled={disabled}
         aria-busy={loading}
         style={{
-          maxHeight: Math.max(2, size) * 40 + 14,
+          maxHeight:
+            size === undefined
+              ? '18rem'
+              : 'calc(' +
+                Math.max(2, size) +
+                ' * (1lh + 1.25rem) + 0.75rem + 2px)',
           ...windowed.viewport.style,
         }}
         onClick={onClick}
@@ -288,7 +296,12 @@ export function Listbox({
               e.preventDefault();
               if (e.key === 'Enter' && onActivate && selected.size)
                 onActivate([...selected]);
-              else choose(active, true);
+              else {
+                choose(active, true);
+                const o = visible[active];
+                if (e.key === 'Enter' && o && !o.disabled)
+                  onActivate?.([o.value]);
+              }
               return;
             default:
               if (e.key.length !== 1) return;

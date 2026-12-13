@@ -1,10 +1,67 @@
-.neu-signature-pad{width:min(100%,40rem);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--neu-space-4);min-inline-size:0;position:relative}
-.neu-signature-pad canvas{display:block;width:100%;aspect-ratio:3;background:white;outline:1px solid var(--neu-border);touch-action:none;cursor:crosshair}
-.neu-signature-pad canvas[aria-disabled=true]{cursor:default;touch-action:auto}
-.neu-signature-pad__type,.neu-signature-pad__actions{display:flex;align-items:end;flex-wrap:wrap;justify-content:center;gap:var(--neu-space-3);container-type:inline-size}
-.neu-signature-pad__type--keyboard:not(:focus-within){position:absolute;block-size:1px;inline-size:1px;overflow:hidden;clip-path:inset(50%)}
-.neu-signature-pad__type label{display:grid;gap:.25rem;min-width:0}
-.neu-signature-pad__actions button{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
-@container(max-width:28rem){.neu-signature-pad__actions button{flex:1 1 6rem;padding-inline:var(--neu-space-2);min-block-size:2.75rem}}
-
-@container (max-width:28rem){.neu-signature-pad__actions button:last-child:nth-child(3){flex-basis:100%}}
+.neu-signature-pad {
+  position: relative;
+  &,
+  [role='group'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--neu-space-4);
+    min-width: 0;
+  }
+  strong {
+    overflow-wrap: anywhere;
+  }
+  [role='group'] > svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3;
+    background: white;
+    border-radius: var(--neu-radius-md);
+    outline: 1px solid var(--neu-border);
+  }
+  .writable {
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+  }
+  [role='group'] > svg:focus-visible {
+    outline: 2px solid var(--neu-primary);
+    outline-offset: 2px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--neu-space-3);
+    container-type: inline-size;
+  }
+  .actions button {
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+  @container (max-width: 28rem) {
+    .actions button {
+      flex: 1 1 6rem;
+      padding-inline: var(--neu-space-2);
+      min-block-size: 2.75rem;
+    }
+  }
+}
+.neu-signature-pad__type--keyboard:not(:focus-within) {
+  position: absolute;
+  block-size: 1px;
+  inline-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.neu-signature-pad__type label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+@container (max-width:28rem) {
+  .neu-signature-pad__actions button:last-child:nth-child(3) {
+    flex-basis: 100%;
+  }
+}

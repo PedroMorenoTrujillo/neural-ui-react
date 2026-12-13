@@ -17,6 +17,11 @@ export type ColorPickerProps = Omit<
   hint?: string;
   error?: string;
   swatches?: readonly string[];
+  showAlpha?: boolean;
+  opacity?: number;
+  defaultOpacity?: number;
+  onOpacityChange?: (value: number) => void;
+  eyeDropper?: boolean;
   locale?: 'es' | 'en';
 };
 const valid = (s: string) => /^#[0-9a-f]{6}$/i.test(s);
@@ -63,6 +68,11 @@ export function ColorPicker({
   ref,
   swatches = [],
   locale = 'en',
+  showAlpha,
+  opacity,
+  defaultOpacity = 1,
+  onOpacityChange,
+  eyeDropper,
   'aria-describedby': described,
   ...props
 }: ColorPickerProps) {
@@ -82,6 +92,43 @@ export function ColorPicker({
   const rgb = [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16));
   const { hue, saturation, brightness } = hsv(rgb, lastHue);
   const locked = !!(props.disabled || props.readOnly);
+  const [localOpacity, setOpacity] = useState(defaultOpacity),
+    [sampling, busy] = useState(false),
+    [available, support] = useState(false),
+    [sampleError, fail] = useState(false);
+  const alpha = bound(opacity ?? localOpacity, 1);
+  type Picker = new () => {
+    open: (opts: { signal: AbortSignal }) => Promise<{ sRGBHex: string }>;
+  };
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => {
+    support('EyeDropper' in window);
+    return () => request.current?.abort();
+  }, []);
+  useEffect(() => {
+    if (!open || locked) request.current?.abort();
+  }, [open, locked]);
+  async function sample() {
+    const API = (window as Window & { EyeDropper?: Picker }).EyeDropper;
+    if (!API || locked || sampling) return;
+    const controller = new AbortController();
+    request.current = controller;
+    busy(true);
+    fail(false);
+    try {
+      const result = await new API().open({ signal: controller.signal });
+      if (!controller.signal.aborted) commit(result.sRGBHex);
+    } catch (err) {
+      if (
+        !controller.signal.aborted &&
+        !(err instanceof DOMException && err.name === 'AbortError')
+      )
+        fail(true);
+    } finally {
+      request.current = null;
+      busy(false);
+    }
+  }
   const help =
     [described, (error || hint) && uid + '-help'].filter(Boolean).join(' ') ||
     undefined;
@@ -93,13 +140,14 @@ export function ColorPicker({
       queueMicrotask(() => {
         if (input.current) {
           change(input.current.value);
+          setOpacity(defaultOpacity);
           edit(null);
         }
       });
     }
     form.addEventListener('reset', reset);
     return () => form.removeEventListener('reset', reset);
-  }, []);
+  }, [defaultOpacity]);
   function commit(next: string) {
     const node = input.current;
     if (!node || locked || !valid(next)) return;
@@ -156,7 +204,16 @@ export function ColorPicker({
       >
         <span
           className="neu-cp__swatch"
-          style={{ '--neu-cp-color': value } as CSSProperties}
+          style={
+            {
+              '--neu-cp-color': showAlpha
+                ? value +
+                  Math.round(alpha * 255)
+                    .toString(16)
+                    .padStart(2, '0')
+                : value,
+            } as CSSProperties
+          }
         />
         {!hideLabel && label}{' '}
         <span className="neu-cp__value-label neu-cp__hex-label">{value}</span>
@@ -250,6 +307,57 @@ export function ColorPicker({
             />
             <span className="neu-cp__slider-value">{Math.round(hue)}°</span>
           </label>
+          {showAlpha && (
+            <label className="neu-cp__slider-row">
+              <span className="neu-cp__slider-label">A</span>
+              <span
+                className="neu-cp__alpha-track"
+                style={{ '--neu-cp-opaque': value } as CSSProperties}
+              >
+                <input
+                  type="range"
+                  className="neu-cp__alpha-slider"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={alpha}
+                  disabled={locked}
+                  aria-label={es ? 'Opacidad' : 'Opacity'}
+                  aria-valuetext={Math.round(alpha * 100) + '%'}
+                  onChange={(e) => {
+                    const n = e.target.valueAsNumber;
+                    setOpacity(n);
+                    onOpacityChange?.(n);
+                  }}
+                />
+              </span>
+              <span className="neu-cp__slider-value">
+                {Math.round(alpha * 100)}%
+              </span>
+            </label>
+          )}
+          {eyeDropper && available && (
+            <button
+              type="button"
+              className="neu-cp__sample-button"
+              disabled={locked || sampling}
+              aria-busy={sampling}
+              onClick={sample}
+            >
+              {sampling
+                ? es
+                  ? 'Tomando muestra…'
+                  : 'Sampling screen color…'
+                : es
+                  ? 'Tomar color de pantalla'
+                  : 'Sample screen color'}
+            </button>
+          )}
+          {sampleError && (
+            <span role="alert">
+              {es ? 'No se pudo tomar la muestra' : 'Could not sample color'}
+            </span>
+          )}
           {!!swatches.length && (
             <div
               className="neu-cp__swatches"

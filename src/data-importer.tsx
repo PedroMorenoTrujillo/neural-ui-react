@@ -1,4 +1,7 @@
 'use client';
+import { Select } from './select.js';
+import { Input } from './input.js';
+import { Table } from './table.js';
 import { useRef, useState } from 'react';
 import { Uploader } from './uploader.js';
 import { Button } from './button.js';
@@ -239,29 +242,24 @@ export function DataImporter(props: DataImporterProps) {
         <>
           <div className="mapping">
             {columns.map((c, i) => (
-              <label key={c.key} className="neu-stack">
-                {c.label}
-                <select
-                  className="neu-control"
-                  disabled={disabled}
-                  required={c.required}
-                  value={mapping[i]}
-                  onChange={(e) =>
-                    map(
-                      mapping.map((v, n) =>
-                        n === i ? Number(e.target.value) : v,
-                      ),
-                    )
-                  }
-                >
-                  <option value={-1}>{es ? 'Sin asignar' : 'Unmapped'}</option>
-                  {data[0]!.map((name, j) => (
-                    <option key={j} value={j}>
-                      {name || '#' + (j + 1)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Select
+                key={c.key}
+                staticLabel
+                label={c.label}
+                disabled={disabled}
+                required={c.required}
+                value={String(mapping[i] ?? -1)}
+                onValueChange={(v) =>
+                  map(mapping.map((old, n) => (n === i ? Number(v) : old)))
+                }
+                options={[
+                  { value: '-1', label: es ? 'Sin asignar' : 'Unmapped' },
+                  ...data[0]!.map((name, j) => ({
+                    value: String(j),
+                    label: name || '#' + (j + 1),
+                  })),
+                ]}
+              />
             ))}
           </div>
           {duplicate || missing || !indexes.length ? (
@@ -302,17 +300,17 @@ export function DataImporter(props: DataImporterProps) {
                         review.current?.focus();
                       }}
                     >
-                      <label className="neu-stack">
-                        {es ? 'Corregir' : 'Correct'} {problem.column.label}
-                        <input
-                          name="correction"
-                          className="neu-control"
-                          defaultValue={
-                            data[problem.index]![problem.source] ?? ''
-                          }
-                          disabled={disabled}
-                        />
-                      </label>
+                      <Input
+                        staticLabel
+                        label={
+                          (es ? 'Corregir ' : 'Correct ') + problem.column.label
+                        }
+                        name="correction"
+                        defaultValue={
+                          data[problem.index]![problem.source] ?? ''
+                        }
+                        disabled={disabled}
+                      />
                       <Button type="submit" disabled={disabled}>
                         {es ? 'Aplicar corrección' : 'Apply correction'}
                       </Button>
@@ -327,29 +325,18 @@ export function DataImporter(props: DataImporterProps) {
                 tabIndex={-1}
                 style={{ overflowX: 'auto' }}
               >
-                <table>
-                  <caption>
-                    {es ? 'Vista previa' : 'Preview'} · {rows.length}
-                  </caption>
-                  <thead>
-                    <tr>
-                      {columns.map((c) => (
-                        <th key={c.key} scope="col">
-                          {c.label}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.slice(0, 5).map((row, i) => (
-                      <tr key={i}>
-                        {columns.map((c) => (
-                          <td key={c.key}>{row[c.key]}</td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <Table
+                  caption={
+                    (es ? 'Vista previa' : 'Preview') + ' · ' + rows.length
+                  }
+                  rows={rows.slice(0, 5)}
+                  getRowId={(row) => rows.indexOf(row)}
+                  columns={columns.map((c) => ({
+                    id: c.key,
+                    header: c.label,
+                    cell: (row: Record<string, string>) => row[c.key],
+                  }))}
+                />
               </div>
               <Button
                 disabled={disabled || !!problem}

@@ -1,78 +1,72 @@
 .neu-file-manager {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
-  width: 100%;
-  gap: var(--neu-space-5);
-  overflow-wrap: anywhere;
-  container-type: inline-size;
-}
-.neu-file-manager__trail,
-.neu-file-manager__actions,
-.neu-file-manager__entry {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--neu-space-3);
-}
-.neu-file-manager__trail {
-  gap: var(--neu-space-1);
-  border-block-end: 1px solid var(--neu-border);
-  padding-block-end: var(--neu-space-3);
-}
-.neu-file-manager__entry {
-  justify-content: space-between;
-}
-.neu-file-manager__identity {
-  display: grid;
-  gap: var(--neu-space-1);
-  justify-items: start;
-  min-width: 0;
-  flex: 1 1 10rem;
-}
-.neu-file-manager small {
-  color: var(--neu-text-muted);
-}
-.neu-file-manager .neu-button {
-  min-width: 0;
-  max-width: 100%;
-  white-space: normal;
-}
-.neu-file-manager__trail .neu-button,
-.neu-file-manager__identity .neu-button {
-  padding: var(--neu-space-1) 0;
-  line-height: 1.4;
-  text-align: start;
-  min-height: 0;
-  height: auto;
-  overflow-wrap: anywhere;
-}
-.neu-file-manager > input[type='search'] {
-  width: min(100%, 15rem);
-  min-height: 36px;
-  height: 36px;
-  font-size: 0.875rem;
-}
-.neu-file-manager > input[type='search']::placeholder {
-  color: var(--neu-text-muted);
-}
-.neu-file-manager > .neu-data-view__items {
-  margin-block-start: calc(-1 * var(--neu-space-1));
-}
-@container (max-width:27rem) {
-  .neu-file-manager > input[type='search'] {
-    width: 100%;
-  }
-  .neu-file-manager__actions {
+  &,
+  .editor {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
-    align-items: stretch;
-    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: var(--neu-space-5);
+    overflow-wrap: anywhere;
   }
-  .neu-file-manager__actions .neu-button {
-    padding-inline: var(--neu-space-1);
-    line-height: 1.25;
-    min-height: 2.75rem;
+  & {
+    container-type: inline-size;
+  }
+  nav,
+  .entry,
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--neu-space-3);
+  }
+  nav {
+    gap: var(--neu-space-1);
+    padding-block-end: var(--neu-space-3);
+    border-block-end: 1px solid var(--neu-border);
+  }
+  .identity {
+    display: grid;
+    justify-items: start;
+    gap: var(--neu-space-1);
+    flex: 1 1 10rem;
+  }
+  .identity button,
+  nav button {
+    padding: var(--neu-space-1) 0;
+    line-height: 1.4;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .entry {
+    justify-content: space-between;
+  }
+  .editor {
+    padding: var(--neu-space-3);
+    border: 1px solid var(--neu-border);
+    border-radius: var(--neu-radius-md);
+  }
+  button,
+  .entry > div,
+  .neu-data-view {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+  small {
+    color: var(--neu-text-muted);
+  }
+  @container (max-width: 27rem) {
+    .entry .actions {
+      flex-basis: 100%;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+      align-items: stretch;
+    }
+    .actions button {
+      padding-inline: var(--neu-space-1);
+      line-height: 1.25;
+      min-height: 2.75rem;
+    }
   }
 }
-.neu-file-manager__editor {padding:var(--neu-space-3);border:1px solid var(--neu-border);border-radius:var(--neu-radius-md)}

@@ -1,9 +1,22 @@
 'use client';
-import { useId, useState, useRef, useEffect } from 'react';
+import { useOptionWindow } from './option-window.js';
+import {
+  Fragment,
+  useLayoutEffect,
+  useId,
+  useState,
+  useRef,
+  useEffect,
+} from 'react';
 import { cx, type State } from './shared.js';
 import { useValue } from './use-value.js';
 import type { ComponentProps } from 'react';
-export type Option = { label: string; value: string; disabled?: boolean };
+export type Option = {
+  label: string;
+  group?: string;
+  value: string;
+  disabled?: boolean;
+};
 export type NativeSelectProps = Omit<ComponentProps<'select'>, 'children'> & {
   label: string;
   options: readonly Option[];
@@ -56,7 +69,7 @@ export function NativeSelect({
   );
 }
 
-export type SelectProps = State<string> & {
+type Fields = {
   label: string;
   options: readonly Option[];
   staticLabel?: boolean;
@@ -69,253 +82,668 @@ export type SelectProps = State<string> & {
   hint?: string;
   error?: string;
   className?: string;
+  size?: 'sm' | 'md' | 'lg';
+  variant?: 'outline' | 'solid';
+  fluid?: boolean;
+  header?: React.ReactNode;
+  footer?: React.ReactNode;
+  clearable?: boolean;
+  clearLabel?: string;
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  emptyLabel?: string;
+  loading?: boolean;
+  loadingLabel?: string;
+  virtualScroll?: boolean;
 };
-export function Select({
+export type SelectProps = Fields & State<string> & { multiple?: false };
+export type MultiSelectProps = Fields &
+  State<readonly string[]> & {
+    multiple: true;
+    toggleAll?: boolean;
+    toggleAllLabel?: string;
+    removeLabel?: (option: Option) => string;
+  };
+function Mark({
+  checked,
+  mixed = false,
+}: {
+  checked: boolean;
+  mixed?: boolean;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(
+        'neu-select__option-checkbox',
+        checked && 'neu-select__option-checkbox--checked',
+        mixed && 'neu-select__option-checkbox--mixed',
+      )}
+    >
+      <svg
+        className="neu-select__option-checkbox-check"
+        viewBox="0 0 12 10"
+        fill="none"
+      >
+        <path
+          className={cx(
+            'neu-select__option-checkbox-mark',
+            checked && 'neu-select__option-checkbox-mark--visible',
+          )}
+          d="M1 5L4.5 8.5L11 1"
+        />
+        <path
+          className={cx(
+            'neu-select__option-checkbox-mark',
+            mixed && 'neu-select__option-checkbox-mark--visible',
+          )}
+          d="M2 5H10"
+        />
+      </svg>
+    </span>
+  );
+}
+function Chips({
+  items,
   label,
-  options,
-  staticLabel,
-  placeholder,
-  name,
-  id,
-  disabled,
-  required,
-  readOnly,
-  hint,
-  error,
-  className,
-  ...state
-}: SelectProps) {
+  locked,
+  onRemove,
+  onOpen,
+  removeLabel,
+  expanded,
+  panel,
+}: {
+  items: Option[];
+  label: string;
+  locked: boolean;
+  onRemove: (item: Option) => void;
+  onOpen: () => void;
+  removeLabel?: MultiSelectProps['removeLabel'];
+  expanded: boolean;
+  panel: string;
+}) {
+  const wrap = useRef<HTMLSpanElement>(null),
+    measures = useRef<HTMLSpanElement>(null);
+  const [count, setCount] = useState(items.length);
+  useLayoutEffect(() => {
+    const el = wrap.current,
+      box = measures.current;
+    if (!el || !box) return;
+    function measure() {
+      if (!el || !box) return;
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+      const children = Array.from(box.children),
+        overflow = children.pop()?.getBoundingClientRect().width ?? 0;
+      let space = el.clientWidth;
+      for (const [i, child] of children.entries()) {
+        space -= child.getBoundingClientRect().width;
+        if (space < (i === children.length - 1 ? 0 : overflow + gap)) {
+          setCount(i);
+          return;
+        }
+        space -= gap;
+      }
+      setCount(children.length);
+    }
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    for (const child of box.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [items]);
+  return (
+    <>
+      <span
+        ref={wrap}
+        className="neu-select__chips"
+        role="list"
+        aria-label={label}
+      >
+        {items.slice(0, count).map((o) => (
+          <span className="neu-select__chip" key={o.value} role="listitem">
+            <span className="neu-select__chip-label">{o.label}</span>
+            {!locked && !o.disabled && (
+              <button
+                type="button"
+                className="neu-select__chip-remove"
+                aria-label={removeLabel?.(o) ?? 'Remove ' + o.label}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRemove(o);
+                }}
+              >
+                ×
+              </button>
+            )}
+          </span>
+        ))}
+        {items.length > count && (
+          <span role="listitem" className="neu-select__chip-overflow-item">
+            <button
+              type="button"
+              className="neu-select__chip-overflow"
+              aria-label={items
+                .slice(count)
+                .map((o) => o.label)
+                .join(', ')}
+              aria-haspopup="listbox"
+              aria-expanded={expanded}
+              aria-controls={expanded ? panel : undefined}
+              disabled={locked}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpen();
+              }}
+            >
+              +{items.length - count}
+            </button>
+          </span>
+        )}
+      </span>
+      <span
+        ref={measures}
+        className="neu-select__chip-measurements"
+        aria-hidden="true"
+      >
+        {items.map((o) => (
+          <span className="neu-select__chip-measure-item" key={o.value}>
+            <span className="neu-select__chip-measure-label">{o.label}</span>
+            {!locked && !o.disabled && (
+              <span className="neu-select__chip-measure-remove">×</span>
+            )}
+          </span>
+        ))}
+        <span className="neu-select__chip-measure-overflow">
+          +{items.length}
+        </span>
+      </span>
+    </>
+  );
+}
+export function Select(props: SelectProps | MultiSelectProps) {
+  const {
+    label,
+    options,
+    staticLabel,
+    placeholder,
+    name,
+    id,
+    disabled,
+    required,
+    readOnly,
+    hint,
+    error,
+    className,
+    searchable,
+    searchPlaceholder = 'Search',
+    emptyLabel = 'No options',
+    loading,
+    loadingLabel = 'Loading…',
+    clearable,
+    clearLabel = 'Clear',
+    header,
+    footer,
+    fluid,
+    size,
+    variant,
+    virtualScroll,
+    multiple,
+  } = props;
   const uid = useId(),
     field = id ?? uid,
     panel = uid + '-panel',
-    control = useRef<HTMLDivElement>(null);
-  const [value, set] = useValue(state, ''),
-    [shown, show] = useState(false),
+    control = useRef<HTMLDivElement>(null),
+    search = useRef<HTMLInputElement>(null);
+  const [values, set] = useValue<readonly string[]>(
+    props.multiple
+      ? props
+      : {
+          value:
+            props.value === undefined
+              ? undefined
+              : props.value
+                ? [props.value]
+                : [],
+          defaultValue: props.defaultValue ? [props.defaultValue] : [],
+          onValueChange: (arr) => props.onValueChange?.(arr[0] ?? ''),
+        },
+    [],
+  );
+  const [shown, show] = useState(false),
     [active, move] = useState(-1),
-    [above, flip] = useState(false);
-  const selected = options.findIndex((o) => o.value === value),
-    invalid = !!error || !!(required && !value),
-    open = shown && !disabled && !readOnly;
-  const enabled = options.flatMap((o, i) => (o.disabled ? [] : [i]));
-  const index = enabled.includes(active) ? active : (enabled[0] ?? -1);
+    [above, flip] = useState(false),
+    [query, filter] = useState('');
+  const selected = new Set(values),
+    items = options.filter((o) => selected.has(o.value)),
+    locked = !!(disabled || readOnly),
+    invalid = !!error || !!(required && !values.length),
+    open = shown && !locked;
+  const term = searchable ? query.trim().toLocaleLowerCase() : '';
+  const entries = loading
+    ? []
+    : term
+      ? options.filter((o) => o.label.toLocaleLowerCase().includes(term))
+      : options;
+  const enabled = entries.flatMap((o, i) => (o.disabled ? [] : [i])),
+    index = enabled.includes(active) ? active : (enabled[0] ?? -1);
+  const scoped = enabled.map((i) => entries[i]!.value),
+    all = scoped.length > 0 && scoped.every((v) => selected.has(v)),
+    mixed = !all && scoped.some((v) => selected.has(v));
+  const virtual = !!virtualScroll && !entries.some((o) => o.group),
+    win = useOptionWindow<HTMLDivElement>(
+      open && virtual,
+      open ? entries.length : 0,
+      index,
+    );
   const buffer = useRef({ text: '', time: 0 });
+  function close(focus = false) {
+    show(false);
+    filter('');
+    if (focus) control.current?.focus();
+  }
   function start(last = false) {
-    if (disabled || readOnly) return;
+    if (locked) return;
     const bounds = control.current?.getBoundingClientRect();
     flip(
       !!bounds &&
         window.innerHeight - bounds.bottom < 240 &&
         bounds.top > window.innerHeight - bounds.bottom,
     );
-    move(
-      enabled.includes(selected)
-        ? selected
-        : ((last ? enabled.at(-1) : enabled[0]) ?? -1),
+    const current = entries.findIndex(
+      (o) => selected.has(o.value) && !o.disabled,
     );
+    move(current >= 0 ? current : ((last ? enabled.at(-1) : enabled[0]) ?? -1));
     show(true);
   }
-  function choose(i: number) {
-    const item = options[i];
-    if (!item || item.disabled || readOnly || disabled) return;
-    set(item.value);
-    show(false);
+  function choose(o?: Option) {
+    if (!o || o.disabled || locked) return;
+    if (multiple) {
+      set(
+        selected.has(o.value)
+          ? values.filter((v) => v !== o.value)
+          : [...values, o.value],
+      );
+      return;
+    }
+    set([o.value]);
+    close(true);
   }
   useEffect(() => {
-    if (open)
+    if (open && searchable) search.current?.focus({ preventScroll: true });
+  }, [open, searchable]);
+  useEffect(() => {
+    if (open && !virtual)
       document
         .getElementById(panel + '-' + index)
         ?.scrollIntoView({ block: 'nearest' });
-  }, [open, index, panel]);
+  }, [open, index, panel, virtual, term]);
   useEffect(() => {
-    if (disabled || readOnly) show(false);
-  }, [disabled, readOnly]);
+    if (locked || !searchable) filter('');
+    if (locked) show(false);
+  }, [locked, searchable]);
+  function keys(e: React.KeyboardEvent) {
+    if (
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.nativeEvent.isComposing ||
+      locked
+    )
+      return;
+    const searching = e.target === search.current;
+    if (e.key === 'Escape' && open) {
+      e.stopPropagation();
+      e.preventDefault();
+      close(true);
+      return;
+    }
+    if (!searching && e.target !== control.current) return;
+    if (searching && !['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
+    const n = enabled.length;
+    switch (e.key) {
+      case 'Backspace':
+        if (!multiple || open) return;
+        choose(items.filter((o) => !o.disabled).at(-1));
+        break;
+      case 'Enter':
+      case ' ':
+        if (open) choose(entries[index]);
+        else start();
+        break;
+      case 'ArrowDown':
+      case 'ArrowUp':
+        if (!open) start(e.key === 'ArrowUp');
+        else if (n)
+          move(
+            enabled[
+              (enabled.indexOf(index) + (e.key === 'ArrowDown' ? 1 : -1) + n) %
+                n
+            ]!,
+          );
+        break;
+      case 'Home':
+      case 'End':
+        if (!open) start();
+        move((e.key === 'Home' ? enabled[0] : enabled.at(-1)) ?? -1);
+        break;
+      default: {
+        if (e.key.length !== 1 || !n) return;
+        if (searchable) {
+          if (!open) start();
+          filter(e.key);
+          move(-1);
+          break;
+        }
+        const text =
+          (e.timeStamp - buffer.current.time < 550 ? buffer.current.text : '') +
+          e.key.toLocaleLowerCase();
+        buffer.current = { text, time: e.timeStamp };
+        const match = enabled.find((i) =>
+          entries[i]!.label.toLocaleLowerCase().startsWith(text),
+        );
+        if (match !== undefined) {
+          if (!open) start();
+          move(match);
+        }
+      }
+    }
+    e.preventDefault();
+  }
+  const descendant = open && index >= 0 ? panel + '-' + index : undefined;
   return (
-    <div
-      className={cx(
-        'neu-select',
-        open && 'neu-select--open',
-        open && above && 'neu-select--open-above',
-        disabled && 'neu-select--disabled',
-        readOnly && 'neu-select--readonly',
-        invalid && 'neu-select--error neu-select--invalid',
-        selected >= 0 && 'neu-select--filled',
-        staticLabel && 'neu-select--no-float',
-        !!placeholder && 'neu-select--has-placeholder',
-        className,
+    <>
+      {staticLabel && (
+        <label
+          id={uid + '-label'}
+          className="neu-select__static-label"
+          onClick={() => control.current?.focus()}
+        >
+          {label}
+        </label>
       )}
-    >
-      {staticLabel && <span className="neu-select__static-label">{label}</span>}
       <div
-        id={field}
-        ref={control}
-        role="combobox"
-        aria-label={label}
-        aria-haspopup="listbox"
-        aria-required={required}
-        aria-invalid={invalid}
-        aria-disabled={disabled}
-        aria-readonly={readOnly}
-        aria-expanded={open}
-        aria-controls={open ? panel : undefined}
-        aria-describedby={
-          error ? uid + '-error' : hint ? uid + '-hint' : undefined
-        }
-        aria-activedescendant={
-          open && index >= 0 ? panel + '-' + index : undefined
-        }
-        className="neu-select__trigger"
-        tabIndex={disabled ? -1 : 0}
-        onBlur={() => show(false)}
-        onClick={() => (open ? show(false) : start())}
-        onKeyDown={(e) => {
-          if (
-            e.altKey ||
-            e.ctrlKey ||
-            e.metaKey ||
-            e.nativeEvent.isComposing ||
-            readOnly ||
-            disabled
-          )
-            return;
-          const n = enabled.length;
-          switch (e.key) {
-            case 'Tab':
-              show(false);
-              return;
-            case 'Escape':
-              if (!open) return;
-              e.stopPropagation();
-              show(false);
-              break;
-            case 'Enter':
-            case ' ':
-              if (open) choose(index);
-              else start();
-              break;
-            case 'ArrowDown':
-            case 'ArrowUp':
-              if (!open) start(e.key === 'ArrowUp');
-              else if (n)
-                move(
-                  enabled[
-                    (enabled.indexOf(index) +
-                      (e.key === 'ArrowDown' ? 1 : -1) +
-                      n) %
-                      n
-                  ]!,
-                );
-              break;
-            case 'Home':
-            case 'End':
-              if (!open) start();
-              move((e.key === 'Home' ? enabled[0] : enabled.at(-1)) ?? -1);
-              break;
-            default: {
-              if (e.key.length !== 1 || !n) return;
-              const text =
-                (e.timeStamp - buffer.current.time < 550
-                  ? buffer.current.text
-                  : '') + e.key.toLocaleLowerCase();
-              buffer.current = { text, time: e.timeStamp };
-              const match = enabled.find((i) =>
-                options[i]!.label.toLocaleLowerCase().startsWith(text),
-              );
-              if (match !== undefined) {
-                if (!open) start();
-                move(match);
-              }
-            }
-          }
-          e.preventDefault();
+        className={cx(
+          'neu-select',
+          open && 'neu-select--open',
+          open && above && 'neu-select--open-above',
+          disabled && 'neu-select--disabled',
+          readOnly && 'neu-select--readonly',
+          invalid && 'neu-select--error neu-select--invalid',
+          values.length > 0 && 'neu-select--has-value',
+          staticLabel && 'neu-select--no-float',
+          !!placeholder && !values.length && 'neu-select--has-placeholder',
+          fluid && 'neu-select--fluid',
+          variant === 'solid' && 'neu-select--solid',
+          size && size !== 'md' && 'neu-select--' + size,
+          className,
+        )}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) close();
         }}
+        onKeyDown={keys}
       >
-        {!staticLabel && <span className="neu-select__label">{label}</span>}
-        <span className="neu-select__value">
-          {options[selected]?.label ?? (
-            <span className="neu-select__placeholder">{placeholder}</span>
-          )}
-        </span>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          className="neu-select__chevron"
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
-      </div>
-      {name && (
-        <input type="hidden" name={name} disabled={disabled} value={value} />
-      )}
-      {open && (
         <div
-          className={cx(
-            'neu-select__panel',
-            above && 'neu-select__panel--above',
-          )}
-          style={{
-            position: 'absolute',
-            insetInlineStart: 0,
-            ...(above ? { bottom: '100%' } : { top: '100%' }),
-          }}
-          onMouseDown={(e) => e.preventDefault()}
+          id={field}
+          ref={control}
+          role="combobox"
+          aria-label={label}
+          aria-labelledby={staticLabel ? uid + '-label' : undefined}
+          aria-haspopup="listbox"
+          aria-required={required}
+          aria-invalid={invalid}
+          aria-disabled={disabled}
+          aria-readonly={readOnly}
+          aria-expanded={open}
+          aria-controls={open ? panel : undefined}
+          aria-describedby={
+            error ? field + '-error' : hint ? field + '-hint' : undefined
+          }
+          aria-activedescendant={descendant}
+          className="neu-select__trigger"
+          tabIndex={disabled ? -1 : 0}
+          onClick={() => (open ? close(true) : start())}
         >
-          <div
-            role="listbox"
-            aria-label={label}
-            id={panel}
-            className="neu-select__list"
-          >
-            {options.map((o, i) => (
-              <div
-                key={o.value}
-                id={panel + '-' + i}
-                role="option"
-                aria-disabled={o.disabled}
-                aria-selected={selected === i}
-                className={cx(
-                  'neu-select__option',
-                  index === i && 'neu-select__option--active',
-                  selected === i && 'neu-select__option--selected',
-                  o.disabled && 'neu-select__option--disabled',
-                )}
-                onMouseMove={() => {
-                  if (!o.disabled) move(i);
+          {!staticLabel && <span className="neu-select__label">{label}</span>}
+          <span className="neu-select__value">
+            {multiple && items.length > 0 ? (
+              <Chips
+                label={label}
+                items={items}
+                locked={locked}
+                removeLabel={props.removeLabel}
+                onRemove={(o) => {
+                  choose(o);
+                  control.current?.focus();
                 }}
-                onClick={() => choose(i)}
-              >
-                {o.label}
-                {selected === i && (
-                  <svg
-                    aria-hidden="true"
-                    className="neu-select__check"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M5 12l4 4L19 6" />
-                  </svg>
-                )}
-              </div>
-            ))}
-          </div>
+                onOpen={() => {
+                  control.current?.focus();
+                  start();
+                }}
+                expanded={open}
+                panel={panel}
+              />
+            ) : (
+              (items[0]?.label ??
+              (placeholder && (
+                <span className="neu-select__placeholder">{placeholder}</span>
+              )))
+            )}
+          </span>
+          {clearable && !locked && values.length > 0 && (
+            <button
+              type="button"
+              className="neu-select__clear"
+              aria-label={clearLabel}
+              onClick={(e) => {
+                e.stopPropagation();
+                set([]);
+                close(true);
+              }}
+            >
+              ×
+            </button>
+          )}
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="neu-select__chevron"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
         </div>
-      )}
-      {hint && !error && (
-        <p className="neu-select__hint" id={uid + '-hint'}>
-          {hint}
-        </p>
-      )}
-      {error && (
-        <small className="neu-select__error" role="alert" id={uid + '-error'}>
+        {open && (
+          <div
+            className={cx(
+              'neu-select__panel',
+              above && 'neu-select__panel--above',
+              virtual && 'neu-select__panel--virtual',
+            )}
+            style={{
+              position: 'absolute',
+              insetInlineStart: 0,
+              ...(above ? { bottom: '100%' } : { top: '100%' }),
+            }}
+            onMouseDown={(e) => {
+              if (
+                !(e.target as Element).closest(
+                  'button,input,textarea,select,a,[tabindex]',
+                )
+              )
+                e.preventDefault();
+            }}
+          >
+            {header && <div className="neu-select__header">{header}</div>}
+            {searchable && (
+              <div className="neu-select__search">
+                <input
+                  ref={search}
+                  className="neu-select__search-input"
+                  placeholder={searchPlaceholder}
+                  role="combobox"
+                  aria-expanded="true"
+                  aria-controls={panel}
+                  aria-activedescendant={descendant}
+                  aria-label={searchPlaceholder}
+                  value={query}
+                  onChange={(e) => {
+                    filter(e.target.value);
+                    move(-1);
+                  }}
+                />
+              </div>
+            )}
+            {multiple && props.toggleAll && (
+              <label
+                className={cx(
+                  'neu-select__toggle-all',
+                  'neu-select__option',
+                  all && 'neu-select__option--selected',
+                  !scoped.length && 'neu-select__toggle-all--disabled',
+                )}
+              >
+                <input
+                  className="neu-select__toggle-all-input"
+                  type="checkbox"
+                  ref={(el) => {
+                    if (el) el.indeterminate = mixed;
+                  }}
+                  checked={all}
+                  disabled={!scoped.length}
+                  onChange={() => {
+                    const next = new Set(values);
+                    for (const v of scoped)
+                      if (all) next.delete(v);
+                      else next.add(v);
+                    set([...next]);
+                  }}
+                />
+                <Mark checked={all} mixed={mixed} />
+                {props.toggleAllLabel ?? 'Select all'}
+              </label>
+            )}
+            <div
+              {...win.viewport}
+              role="listbox"
+              aria-multiselectable={multiple || undefined}
+              aria-label={label}
+              id={panel}
+              aria-busy={loading}
+              className={cx(
+                'neu-select__list',
+                virtual && 'neu-select__viewport',
+              )}
+            >
+              {win.top > 0 && (
+                <div
+                  className="neu-select__spacer"
+                  style={{ height: win.top }}
+                />
+              )}
+              {win.rows.map((i) => {
+                const o = entries[i]!,
+                  checked = selected.has(o.value);
+                return (
+                  <Fragment key={o.value}>
+                    {o.group && o.group !== entries[i - 1]?.group && (
+                      <div role="presentation" className="neu-select__group">
+                        {o.group}
+                      </div>
+                    )}
+                    <div
+                      style={win.style(i)}
+                      id={panel + '-' + i}
+                      role="option"
+                      aria-disabled={o.disabled}
+                      aria-selected={checked}
+                      className={cx(
+                        'neu-select__option',
+                        index === i && 'neu-select__option--active',
+                        checked && 'neu-select__option--selected',
+                        o.disabled && 'neu-select__option--disabled',
+                      )}
+                      onMouseMove={() => {
+                        if (!o.disabled) move(i);
+                      }}
+                      onClick={() => choose(o)}
+                    >
+                      {multiple && <Mark checked={checked} />}
+                      {o.label}
+                      {!multiple && checked && (
+                        <svg
+                          aria-hidden="true"
+                          className="neu-select__check"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path d="M5 12l4 4L19 6" />
+                        </svg>
+                      )}
+                    </div>
+                  </Fragment>
+                );
+              })}
+              {win.bottom > 0 && (
+                <div
+                  className="neu-select__spacer"
+                  style={{ height: win.bottom }}
+                />
+              )}
+              {loading && virtual && (
+                <div className="neu-select__loader" role="presentation">
+                  {loadingLabel}
+                </div>
+              )}
+            </div>
+            {!entries.length && !(loading && virtual) && (
+              <div className="neu-select__empty" role="status">
+                {loading ? loadingLabel : emptyLabel}
+              </div>
+            )}
+            {footer && <div className="neu-select__footer">{footer}</div>}
+          </div>
+        )}
+        <div
+          className="neu-select__sr-status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {open
+            ? loading
+              ? loadingLabel
+              : entries.length + ' · ' + label
+            : items.map((o) => o.label).join(', ')}
+        </div>
+      </div>
+      {name &&
+        (multiple ? values : [values[0] ?? '']).map((value) => (
+          <input
+            key={value}
+            className="neu-select__native"
+            type="hidden"
+            name={name}
+            disabled={disabled}
+            value={value}
+          />
+        ))}
+      {error ? (
+        <p className="neu-select__error" role="alert" id={field + '-error'}>
           {error}
-        </small>
+        </p>
+      ) : (
+        hint && (
+          <p className="neu-select__hint" id={field + '-hint'}>
+            {hint}
+          </p>
+        )
       )}
-    </div>
+    </>
   );
 }

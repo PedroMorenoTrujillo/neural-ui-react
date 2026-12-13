@@ -55,7 +55,7 @@ export function SavedViews<T>({
   }
   return (
     <div className="neu-saved-views">
-      <div className="neu-saved-views__row">
+      <div className="row neu-saved-views__row">
         <Input
           ref={input}
           staticLabel
@@ -76,7 +76,7 @@ export function SavedViews<T>({
       </div>
       {duplicate && <span role="status">{duplicateLabel}</span>}
       {views.map((view, i) => (
-        <div className="neu-saved-views__view" key={view.name}>
+        <div className="view neu-saved-views__view" key={view.name}>
           <Button
             variant="ghost"
             disabled={disabled}

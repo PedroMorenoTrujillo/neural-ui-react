@@ -89,8 +89,8 @@ export function JsonEditor({
     .join('');
   return (
     <div className="neu-json-editor">
-      <div className="neu-json-editor__tree">
-        <div className="neu-json-editor__path">
+      <div className="tree neu-json-editor__tree">
+        <div className="path neu-json-editor__path">
           {path.length ? (
             <>
               <Button
@@ -113,7 +113,7 @@ export function JsonEditor({
           )}
         </div>
         {keys.length > 0 && (
-          <div className="neu-json-editor__keys">
+          <div className="keys neu-json-editor__keys">
             {keys.map((k) => (
               <Button
                 size="sm"
@@ -140,7 +140,7 @@ export function JsonEditor({
         error={problem ?? undefined}
       />
       {!readOnly && (
-        <div className="neu-json-editor__actions">
+        <div className="actions neu-json-editor__actions">
           <Button
             size="sm"
             tone="neutral"

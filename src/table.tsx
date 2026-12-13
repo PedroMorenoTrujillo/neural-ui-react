@@ -1,4 +1,5 @@
 'use client';
+import { useTableWindow } from './table-window.js';
 import { Checkbox } from './checkbox.js';
 import { Fragment, useId, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -6,6 +7,8 @@ export type TableColumn<Row> = {
   id: string;
   header: ReactNode;
   cell: (row: Row) => ReactNode;
+  filterInput?: ReactNode;
+  editor?: (row: Row) => ReactNode;
   compare?: (left: Row, right: Row) => number;
 };
 export type TableSort = {
@@ -29,6 +32,16 @@ export type TableExpansion<Row> = {
   render: (row: Row) => ReactNode;
 };
 export type TableProps<Row> = {
+  toolbar?: ReactNode;
+  searchControl?: ReactNode;
+  filterBuilder?: ReactNode;
+  hiddenColumns?: readonly string[];
+  onShowColumn?: (column: string) => void;
+  rowActions?: { header: ReactNode; render: (row: Row) => ReactNode };
+  groupBy?: (row: Row) => string;
+  groupFooter?: (key: string, rows: readonly Row[]) => ReactNode;
+  virtualRowHeight?: number;
+  secondarySort?: readonly TableSort[];
   selection?: TableSelection<Row>;
   expansion?: TableExpansion<Row>;
   filter?: (row: Row) => boolean;
@@ -53,6 +66,8 @@ export type TableProps<Row> = {
   onSortChange?: (sort: TableSort) => void;
   loading?: boolean;
   labels?: {
+    hidden?: string;
+    show?: (column: string) => string;
     details?: string;
     empty?: string;
     loading?: string;
@@ -64,7 +79,17 @@ export type TableProps<Row> = {
 };
 export function Table<Row>({
   rows,
-  columns,
+  columns: allColumns,
+  toolbar,
+  searchControl,
+  filterBuilder,
+  hiddenColumns,
+  onShowColumn,
+  rowActions,
+  groupBy,
+  groupFooter,
+  virtualRowHeight,
+  secondarySort,
   getRowId,
   caption,
   density = 'normal',
@@ -87,6 +112,16 @@ export function Table<Row>({
   loading = false,
   labels,
 }: TableProps<Row>) {
+  const columns = allColumns.filter((c) => !hiddenColumns?.includes(c.id)),
+    hidden = allColumns.filter((c) => hiddenColumns?.includes(c.id));
+  const windowed =
+    !!virtualRowHeight &&
+    virtualRowHeight > 0 &&
+    Number.isFinite(virtualRowHeight) &&
+    !groupBy &&
+    !expansion &&
+    responsive !== 'stacked' &&
+    totalRows === undefined;
   const [sortLocal, setSortLocal] = useState<TableSort | null>(defaultSort);
   const [localPage, changePage] = useState(defaultPage);
   const [picked, pick] = useState<readonly TableKey[]>(
@@ -101,7 +136,10 @@ export function Table<Row>({
     server = totalRows !== undefined;
   const span = Math.max(
     1,
-    columns.length + Number(!!selection) + Number(!!expansion),
+    columns.length +
+      Number(!!selection) +
+      Number(!!expansion) +
+      Number(!!rowActions),
   );
   function setPage(index: number) {
     if (page === undefined) changePage(index);
@@ -130,11 +168,23 @@ export function Table<Row>({
     const visible = filter ? rows.filter(filter) : rows;
     if (!compare || !current) return visible;
     const sign = current.direction === 'ascending' ? 1 : -1;
-    return [...visible].sort((a, b) => sign * compare(a, b));
-  }, [rows, compare, current, server, filter]);
-  const limit = Number.isFinite(pageSize)
-    ? Math.max(1, Math.trunc(pageSize))
-    : 10;
+    return [...visible].sort((a, b) => {
+      const primary = sign * compare(a, b);
+      if (primary || !secondarySort) return primary;
+      for (const key of secondarySort) {
+        const fn = allColumns.find((c) => c.id === key.column)?.compare;
+        if (!fn) continue;
+        const result = fn(a, b);
+        if (result) return key.direction === 'ascending' ? result : -result;
+      }
+      return 0;
+    });
+  }, [rows, compare, current, server, filter, secondarySort, allColumns]);
+  const limit = windowed
+    ? Math.max(1, ordered.length)
+    : Number.isFinite(pageSize)
+      ? Math.max(1, Math.trunc(pageSize))
+      : 10;
   const count = server ? Math.max(0, totalRows) : ordered.length;
   const totalPages = Math.max(1, Math.ceil(count / limit));
   const active = Math.max(
@@ -142,7 +192,22 @@ export function Table<Row>({
       Math.min(Math.trunc(page ?? localPage), totalPages - 1),
     ),
     first = active * limit;
-  const visible = server ? ordered : ordered.slice(first, first + limit);
+  const pageRows = server ? ordered : ordered.slice(first, first + limit);
+  const groups = new Map<string, Row[]>();
+  if (groupBy)
+    for (const row of pageRows) {
+      const key = groupBy(row);
+      let list = groups.get(key);
+      if (!list) groups.set(key, (list = []));
+      list.push(row);
+    }
+  const visible = groupBy ? [...groups.values()].flat() : pageRows;
+  const win = useTableWindow(
+    visible.length,
+    windowed ? virtualRowHeight : undefined,
+  );
+  const filters = columns.some((c) => c.filterInput != null);
+
   const selectable = visible
     .filter((r) => !selection?.isDisabled?.(r))
     .map(getRowId);
@@ -162,12 +227,39 @@ export function Table<Row>({
   }
   return (
     <div className="neu-react-table neu-table2">
+      {(toolbar != null || searchControl != null) && (
+        <div className="neu-table2__query-toolbar">
+          {searchControl}
+          {toolbar != null && (
+            <div className="neu-table2__toolbar">{toolbar}</div>
+          )}
+        </div>
+      )}
+      {filterBuilder != null && (
+        <div className="neu-table2__builder-host">{filterBuilder}</div>
+      )}
+      {hidden.length > 0 && onShowColumn && (
+        <div
+          className="neu-table2__hidden-columns"
+          role="group"
+          aria-label={labels?.hidden ?? 'Hidden columns'}
+        >
+          {hidden.map((c) => (
+            <button type="button" key={c.id} onClick={() => onShowColumn(c.id)}>
+              {(labels?.show ?? ((name) => 'Show ' + name))(
+                typeof c.header === 'string' ? c.header : c.id,
+              )}
+            </button>
+          ))}
+        </div>
+      )}
       <div
         className={
           'neu-table2__viewport' +
           (stickyHeader ? ' neu-table2__viewport--sticky-header' : '') +
           (striped ? ' neu-table2__viewport--striped' : '')
         }
+        {...win.viewport}
         data-responsive={responsive}
         data-density={density}
         data-borders={borders}
@@ -175,7 +267,13 @@ export function Table<Row>({
         aria-label={caption}
         tabIndex={0}
       >
-        <table className="neu-table2__table" aria-busy={loading || undefined}>
+        <table
+          aria-rowcount={
+            windowed ? visible.length + (filters ? 2 : 1) : undefined
+          }
+          className="neu-table2__table"
+          aria-busy={loading || undefined}
+        >
           <caption
             className={showCaption ? undefined : 'neu-table2__visually-hidden'}
           >
@@ -247,6 +345,20 @@ export function Table<Row>({
                             }
                           />
                         </svg>
+                        {current &&
+                          !!secondarySort?.length &&
+                          (current.column === column.id ||
+                            secondarySort.some(
+                              (v) => v.column === column.id,
+                            )) && (
+                            <span className="neu-table2__sort-priority">
+                              {current.column === column.id
+                                ? 1
+                                : secondarySort.findIndex(
+                                    (v) => v.column === column.id,
+                                  ) + 2}
+                            </span>
+                          )}
                       </button>
                     ) : (
                       <span className="neu-table2__header-label">
@@ -256,9 +368,44 @@ export function Table<Row>({
                   </div>
                 </th>
               ))}
+              {rowActions && (
+                <th className="neu-table2__edit-column" scope="col">
+                  {rowActions.header}
+                </th>
+              )}
             </tr>
+            {filters && (
+              <tr className="neu-table2__filter-row">
+                {selection && (
+                  <th
+                    className="neu-table2__selection-column"
+                    aria-hidden="true"
+                  />
+                )}
+                {expansion && (
+                  <th
+                    className="neu-table2__expansion-column"
+                    aria-hidden="true"
+                  />
+                )}
+                {columns.map((c) => (
+                  <th key={c.id} scope="col">
+                    {c.filterInput != null && (
+                      <div className="neu-table2__row-filter">
+                        {c.filterInput}
+                      </div>
+                    )}
+                  </th>
+                ))}
+                {rowActions && (
+                  <th className="neu-table2__edit-column" aria-hidden="true" />
+                )}
+              </tr>
+            )}
           </thead>
           <tbody>
+            {!loading &&
+              win.spacer('before', 'neu-table2__virtual-spacer', span)}
             {loading || !ordered.length ? (
               <tr className="neu-table2__state-row">
                 <td colSpan={span}>
@@ -270,12 +417,36 @@ export function Table<Row>({
                 </td>
               </tr>
             ) : (
-              visible.map((row, index) => {
+              visible.slice(win.start, win.end).map((row, offset) => {
+                const index = win.start + offset,
+                  group = groupBy?.(row),
+                  firstInGroup =
+                    groupBy &&
+                    (index === 0 || groupBy(visible[index - 1]!) !== group),
+                  lastInGroup =
+                    groupBy &&
+                    (index === visible.length - 1 ||
+                      groupBy(visible[index + 1]!) !== group);
                 const key = getRowId(row),
                   details = uid + '-' + index;
                 return (
                   <Fragment key={key}>
-                    <tr>
+                    {firstInGroup && (
+                      <tr
+                        className="neu-table2__group-row"
+                        data-group-id={group}
+                      >
+                        <th colSpan={span} scope="rowgroup">
+                          {group}
+                        </th>
+                      </tr>
+                    )}
+                    <tr
+                      style={win.style}
+                      aria-rowindex={
+                        windowed ? index + (filters ? 3 : 2) : undefined
+                      }
+                    >
                       {selection && (
                         <td className="neu-table2__selection-column">
                           <Checkbox
@@ -310,19 +481,45 @@ export function Table<Row>({
                             typeof c.header === 'string' ? c.header : undefined
                           }
                         >
-                          {c.cell(row)}
+                          {c.editor ? (
+                            <span
+                              className="neu-table2__editor"
+                              data-neu-selection-stop=""
+                            >
+                              {c.editor(row)}
+                            </span>
+                          ) : (
+                            c.cell(row)
+                          )}
                         </td>
                       ))}
+                      {rowActions && (
+                        <td className="neu-table2__edit-column">
+                          {rowActions.render(row)}
+                        </td>
+                      )}
                     </tr>
                     {expansion && expanded.has(key) && (
                       <tr className="neu-table2__detail-row" id={details}>
                         <td colSpan={span}>{expansion.render(row)}</td>
                       </tr>
                     )}
+                    {lastInGroup && groupFooter && group !== undefined && (
+                      <tr
+                        className="neu-table2__group-footer"
+                        data-group-id={group}
+                      >
+                        <td colSpan={span}>
+                          {groupFooter(group, groups.get(group)!)}
+                        </td>
+                      </tr>
+                    )}
                   </Fragment>
                 );
               })
             )}
+            {!loading &&
+              win.spacer('after', 'neu-table2__virtual-spacer', span)}
           </tbody>
         </table>
       </div>

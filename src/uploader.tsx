@@ -6,6 +6,7 @@ import { cx, clamp } from './shared.js';
 import { useValue } from './use-value.js';
 export type UploaderProps = {
   label: string;
+  dropzone?: boolean;
   accept?: string;
   multiple?: boolean;
   maxBytes?: number;
@@ -51,6 +52,7 @@ export function acceptsFile(
 }
 export function Uploader({
   label,
+  dropzone = true,
   accept,
   multiple = false,
   disabled = false,
@@ -98,15 +100,21 @@ export function Uploader({
   }
   return (
     <div className="neu-uploader-host">
-      <label htmlFor={id + '-input'} id={id} className="neu-uploader__label">
-        {label}
-      </label>
+      {label && (
+        <label htmlFor={id + '-input'} id={id} className="neu-uploader__label">
+          {label}
+        </label>
+      )}
       <input
+        aria-label={label ? undefined : chooseLabel}
+        hidden={!dropzone}
         tabIndex={-1}
         id={id + '-input'}
         className="neu-uploader__native-input"
         aria-describedby={
-          id + '-description' + (hint ? ' ' + id + '-hint' : '')
+          [dropzone && id + '-description', hint && id + '-hint']
+            .filter(Boolean)
+            .join(' ') || undefined
         }
         aria-invalid={!!rejected.length}
         ref={field}
@@ -122,71 +130,96 @@ export function Uploader({
       />
       <div
         role="group"
-        aria-labelledby={id}
+        aria-labelledby={label ? id : undefined}
+        aria-label={label ? undefined : chooseLabel}
         className={cx(
           'neu-uploader',
+          !dropzone && 'neu-uploader--picker-only',
           disabled && 'neu-uploader--disabled',
           !!files.length && 'neu-uploader--has-files',
           drag && 'neu-uploader--drag-over',
           !!rejected.length && 'neu-uploader--error',
         )}
       >
-        <div
-          className="neu-uploader__dropzone"
-          role="button"
-          aria-label={label}
-          aria-describedby={
-            id + '-description' + (hint ? ' ' + id + '-hint' : '')
-          }
-          aria-disabled={disabled || undefined}
-          tabIndex={disabled ? -1 : 0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              if (!e.repeat) choose();
-            }
-          }}
-          onClick={choose}
-          onDragOver={(e) => {
-            e.preventDefault();
-            if (!disabled) over(true);
-          }}
-          onDragLeave={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null))
-              over(false);
-          }}
-          onDrop={(e) => {
-            e.preventDefault();
-            over(false);
-            select(Array.from(e.dataTransfer.files));
-          }}
-        >
-          <div className="neu-uploader__empty-icon" aria-hidden="true">
-            <Icon name="upload" size={24} />
-          </div>
-          <div className="neu-uploader__copy">
-            {headline && headline !== chooseLabel && (
-              <p className="neu-uploader__headline">{headline}</p>
-            )}
-            <p id={id + '-description'} className="neu-uploader__description">
-              {description}
-            </p>
-          </div>
-        </div>
-        <div className="neu-uploader__actions">
+        {dropzone && (
+          <>
+            <div
+              className="neu-uploader__dropzone"
+              role="button"
+              aria-labelledby={[id + '-copy', label && id]
+                .filter(Boolean)
+                .join(' ')}
+              aria-describedby={hint ? id + '-hint' : undefined}
+              aria-disabled={disabled || undefined}
+              tabIndex={disabled ? -1 : 0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  if (!e.repeat) choose();
+                }
+              }}
+              onClick={choose}
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (!disabled) over(true);
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                  over(false);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                over(false);
+                select(Array.from(e.dataTransfer.files));
+              }}
+            >
+              <div className="neu-uploader__empty-icon" aria-hidden="true">
+                <Icon name="upload" size={24} />
+              </div>
+              <div id={id + '-copy'} className="neu-uploader__copy">
+                {headline && headline !== chooseLabel && (
+                  <p className="neu-uploader__headline">{headline}</p>
+                )}
+                <p
+                  id={id + '-description'}
+                  className="neu-uploader__description"
+                >
+                  {description}
+                </p>
+              </div>
+            </div>
+            <div className="neu-uploader__actions">
+              <Button
+                size="sm"
+                className="neu-uploader__picker-trigger"
+                ref={button}
+                disabled={disabled}
+                aria-describedby={
+                  [dropzone && id + '-description', hint && id + '-hint']
+                    .filter(Boolean)
+                    .join(' ') || undefined
+                }
+                onClick={choose}
+              >
+                {chooseLabel}
+              </Button>
+            </div>
+          </>
+        )}
+        {!dropzone && (
           <Button
             size="sm"
+            type="button"
             className="neu-uploader__picker-trigger"
+            icon="upload"
             ref={button}
             disabled={disabled}
-            aria-describedby={
-              id + '-description' + (hint ? ' ' + id + '-hint' : '')
-            }
+            aria-describedby={hint ? id + '-hint' : undefined}
             onClick={choose}
           >
             {chooseLabel}
           </Button>
-        </div>
+        )}
         {hint && (
           <p className="neu-uploader__hint" id={id + '-hint'}>
             {hint}

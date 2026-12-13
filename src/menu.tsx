@@ -13,6 +13,7 @@ type Base = {
   label: string;
   disabled?: boolean;
   icon?: ReactNode;
+  content?: ReactNode;
   trailing?: ReactNode;
   shortcut?: string;
   badge?: string | number;
@@ -175,30 +176,33 @@ function Level({
           },
           tabIndex: !back && item === current ? 0 : -1,
         };
-        const content = (
-          <>
-            {item.icon && (
-              <span
-                className={
-                  context ? 'neu-context-menu__icon' : 'neu-menu__icon'
-                }
-                aria-hidden="true"
-              >
-                {item.icon}
-              </span>
-            )}
-            {split ? (
-              item.label
-            ) : (
-              <span className="neu-menu__label">{item.label}</span>
-            )}
-            {item.badge != null && <Badge size="sm">{item.badge}</Badge>}
-            {item.shortcut && (
-              <kbd className="neu-menu__shortcut">{item.shortcut}</kbd>
-            )}
-            {item.trailing}
-          </>
-        );
+        const content =
+          item.content != null ? (
+            <span className="neu-menu__custom-content">{item.content}</span>
+          ) : (
+            <>
+              {item.icon && (
+                <span
+                  className={
+                    context ? 'neu-context-menu__icon' : 'neu-menu__icon'
+                  }
+                  aria-hidden="true"
+                >
+                  {item.icon}
+                </span>
+              )}
+              {split ? (
+                item.label
+              ) : (
+                <span className="neu-menu__label">{item.label}</span>
+              )}
+              {item.badge != null && <Badge size="sm">{item.badge}</Badge>}
+              {item.shortcut && (
+                <kbd className="neu-menu__shortcut">{item.shortcut}</kbd>
+              )}
+              {item.trailing}
+            </>
+          );
         function finish() {
           if (group) collapse();
           onClose?.();

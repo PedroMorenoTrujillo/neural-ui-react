@@ -1413,6 +1413,31 @@
         "type": "readonly string[]"
       },
       {
+        "name": "showAlpha",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "opacity",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultOpacity",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onOpacityChange",
+        "required": false,
+        "type": "((value: number) => void)"
+      },
+      {
+        "name": "eyeDropper",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "locale",
         "required": false,
         "type": "\"es\" | \"en\""
@@ -1447,7 +1472,7 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly ({ id: string; label: string; disabled?: boolean; icon?: ReactNode; trailing?: ReactNode; shortcut?: string; badge?: string | number; separatorBefore?: boolean; } & { onSelect: () => void; } & { group?: string; description?: string; })[]"
+        "type": "readonly ({ id: string; label: string; disabled?: boolean; icon?: ReactNode; content?: ReactNode; trailing?: ReactNode; shortcut?: string; badge?: string | number; separatorBefore?: boolean; } & { onSelect: () => void; } & { group?: string; description?: string; })[]"
       },
       {
         "name": "locale",
@@ -2139,9 +2164,24 @@
         "type": "string"
       },
       {
+        "name": "viewSwitcher",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "toolbar",
         "required": false,
         "type": "ReactNode"
+      },
+      {
+        "name": "search",
+        "required": false,
+        "type": "{ label: string; value: string; onValueChange: (value: string) => void; }"
+      },
+      {
+        "name": "sort",
+        "required": false,
+        "type": "SelectProps"
       },
       {
         "name": "footer",
@@ -2287,6 +2327,46 @@
         "type": "boolean"
       },
       {
+        "name": "mode",
+        "required": false,
+        "type": "\"month\" | \"date\" | \"year\" | \"range\""
+      },
+      {
+        "name": "showWeekNumbers",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showMonthYearPicker",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showFooter",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "endValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultEndValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onEndValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "presets",
+        "required": false,
+        "type": "readonly { label: string; start: string; end: string; }[]"
+      },
+      {
         "name": "staticLabel",
         "required": false,
         "type": "boolean"
@@ -2329,6 +2409,7 @@
     ],
     "variants": [
       "locale",
+      "mode",
       "disabled"
     ]
   },
@@ -5545,6 +5626,11 @@
         "type": "number"
       },
       {
+        "name": "errorLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "level",
         "required": false,
         "type": "\"L\" | \"M\" | \"Q\" | \"H\""
@@ -6220,21 +6306,6 @@
     ],
     "api": [
       {
-        "name": "value",
-        "required": false,
-        "type": "string"
-      },
-      {
-        "name": "defaultValue",
-        "required": false,
-        "type": "string"
-      },
-      {
-        "name": "onValueChange",
-        "required": false,
-        "type": "((value: string) => void)"
-      },
-      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -6293,10 +6364,114 @@
         "name": "className",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "variant",
+        "required": false,
+        "type": "\"solid\" | \"outline\""
+      },
+      {
+        "name": "fluid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "header",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "clearable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "clearLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "searchable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "searchPlaceholder",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "loading",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "loadingLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "virtualScroll",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "value",
+        "required": false,
+        "type": "string | readonly string[]"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string | readonly string[]"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: readonly string[]) => void) | ((value: string) => void)"
+      },
+      {
+        "name": "multiple",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "toggleAll",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "toggleAllLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "removeLabel",
+        "required": false,
+        "type": "((option: Option) => string)"
       }
     ],
     "variants": [
-      "disabled"
+      "disabled",
+      "size",
+      "variant",
+      "loading",
+      "multiple"
     ]
   },
   {
@@ -6471,6 +6646,16 @@
         "name": "showTyping",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "children",
+        "required": false,
+        "type": "ReactNode"
       },
       {
         "name": "disabled",
@@ -7060,6 +7245,56 @@
     ],
     "api": [
       {
+        "name": "toolbar",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "searchControl",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "filterBuilder",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "hiddenColumns",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "onShowColumn",
+        "required": false,
+        "type": "((column: string) => void)"
+      },
+      {
+        "name": "rowActions",
+        "required": false,
+        "type": "{ header: ReactNode; render: (row: Row) => ReactNode; }"
+      },
+      {
+        "name": "groupBy",
+        "required": false,
+        "type": "((row: Row) => string)"
+      },
+      {
+        "name": "groupFooter",
+        "required": false,
+        "type": "((key: string, rows: readonly Row[]) => ReactNode)"
+      },
+      {
+        "name": "virtualRowHeight",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "secondarySort",
+        "required": false,
+        "type": "readonly TableSort[]"
+      },
+      {
         "name": "selection",
         "required": false,
         "type": "TableSelection<Row>"
@@ -7172,7 +7407,7 @@
       {
         "name": "labels",
         "required": false,
-        "type": "{ details?: string; empty?: string; loading?: string; previous?: string; next?: string; pagination?: string; range?: (start: number, end: number, total: number) => string; }"
+        "type": "{ hidden?: string; show?: (column: string) => string; details?: string; empty?: string; loading?: string; previous?: string; next?: string; pagination?: string; range?: (start: number, end: number, total: number) => string; }"
       }
     ],
     "variants": [
@@ -7725,7 +7960,7 @@
       {
         "name": "actions",
         "required": false,
-        "type": "readonly ({ id: string; label: string; disabled?: boolean; icon?: ReactNode; trailing?: ReactNode; shortcut?: string; badge?: string | number; separatorBefore?: boolean; } & { onSelect: () => void; } & { variant?: ButtonVariant; })[]"
+        "type": "readonly ({ id: string; label: string; disabled?: boolean; icon?: ReactNode; content?: ReactNode; trailing?: ReactNode; shortcut?: string; badge?: string | number; separatorBefore?: boolean; } & { onSelect: () => void; } & { variant?: ButtonVariant; })[]"
       },
       {
         "name": "maxVisibleActions",
@@ -7954,6 +8189,51 @@
         "type": "string"
       },
       {
+        "name": "expandLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "collapseLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "virtualScroll",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onMove",
+        "required": false,
+        "type": "((move: TreeMove) => void)"
+      },
+      {
+        "name": "moveLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "pendingKeys",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "failedKeys",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "onRetry",
+        "required": false,
+        "type": "((node: Branch) => void)"
+      },
+      {
+        "name": "retryLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "nodes",
         "required": true,
         "type": "readonly Branch[]"
@@ -8037,6 +8317,16 @@
     ],
     "api": [
       {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "header",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -8052,9 +8342,19 @@
         "type": "string"
       },
       {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
         "name": "disabled",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "multiple",
+        "required": false,
+        "type": "false"
       },
       {
         "name": "name",
@@ -8107,24 +8407,14 @@
         "type": "string"
       },
       {
-        "name": "nodes",
-        "required": true,
-        "type": "readonly Branch[]"
+        "name": "variant",
+        "required": false,
+        "type": "\"solid\" | \"outline\""
       },
       {
-        "name": "virtualScroll",
+        "name": "fluid",
         "required": false,
         "type": "boolean"
-      },
-      {
-        "name": "header",
-        "required": false,
-        "type": "ReactNode"
-      },
-      {
-        "name": "footer",
-        "required": false,
-        "type": "ReactNode"
       },
       {
         "name": "clearable",
@@ -8152,6 +8442,26 @@
         "type": "string"
       },
       {
+        "name": "loading",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "loadingLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "virtualScroll",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "nodes",
+        "required": true,
+        "type": "readonly Branch[]"
+      },
+      {
         "name": "expandedKeys",
         "required": false,
         "type": "readonly string[]"
@@ -8168,7 +8478,11 @@
       }
     ],
     "variants": [
-      "disabled"
+      "size",
+      "disabled",
+      "multiple",
+      "variant",
+      "loading"
     ]
   },
   {
@@ -8215,6 +8529,86 @@
       "selectionChange"
     ],
     "api": [
+      {
+        "name": "toolbar",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "searchable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "searchLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filterable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "filterLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "sortable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "selectable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "selectionLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "selected",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultSelected",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onSelectedChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "loading",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "loadingLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "virtualRowHeight",
+        "required": false,
+        "type": "number"
+      },
       {
         "name": "expandedKeys",
         "required": false,
@@ -8277,6 +8671,7 @@
       }
     ],
     "variants": [
+      "loading",
       "density",
       "borders",
       "responsive"
@@ -8351,6 +8746,11 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "dropzone",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "accept",

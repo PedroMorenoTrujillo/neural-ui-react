@@ -1,7 +1,14 @@
 'use client';
 import { Icon } from './icons.js';
 import { useValue } from './use-value.js';
-import { useState, type ReactNode } from 'react';
+import { useTableWindow } from './table-window.js';
+import {
+  useRef,
+  useLayoutEffect,
+  useId,
+  useState,
+  type ReactNode,
+} from 'react';
 export type TreeRow = {
   id: string;
   label: string;
@@ -10,6 +17,22 @@ export type TreeRow = {
 };
 export function TreeTable({
   rows,
+  toolbar,
+  searchable,
+  searchLabel = 'Search',
+  filterable,
+  filterLabel = 'Filter',
+  sortable,
+  selectable,
+  selectionLabel = 'Select',
+  selected,
+  defaultSelected,
+  onSelectedChange,
+  loading,
+  loadingLabel = 'Loading',
+  emptyLabel = 'No results',
+  error,
+  virtualRowHeight,
   caption,
   headers,
   expandedKeys,
@@ -22,6 +45,22 @@ export function TreeTable({
   responsive = 'contained-scroll',
   indentSize = 18,
 }: {
+  toolbar?: ReactNode;
+  searchable?: boolean;
+  searchLabel?: string;
+  filterable?: boolean;
+  filterLabel?: string;
+  sortable?: boolean;
+  selectable?: boolean;
+  selectionLabel?: string;
+  selected?: string;
+  defaultSelected?: string;
+  onSelectedChange?: (value: string) => void;
+  loading?: boolean;
+  loadingLabel?: string;
+  emptyLabel?: string;
+  error?: string;
+  virtualRowHeight?: number;
   expandedKeys?: string[];
   defaultExpandedKeys?: string[];
   onExpandedChange?: (keys: string[]) => void;
@@ -44,81 +83,119 @@ export function TreeTable({
     [],
   );
   const [active, focus] = useState<string>();
-  function visit(nodes: readonly TreeRow[], depth: number): ReactNode[] {
-    return nodes.flatMap((n) => {
-      const open = expanded.includes(n.id);
-      return [
-        <tr
-          key={n.id}
-          aria-level={depth + 1}
-          aria-expanded={n.children?.length ? open : undefined}
-          onKeyDown={(e) => {
-            const current = e.currentTarget,
-              rows = Array.from(current.closest('tbody')!.rows),
-              i = rows.indexOf(current);
-            const rtl = getComputedStyle(current).direction === 'rtl';
-            const expand = rtl ? 'ArrowLeft' : 'ArrowRight',
-              collapse = rtl ? 'ArrowRight' : 'ArrowLeft';
-            if (!['ArrowDown', 'ArrowUp', expand, collapse].includes(e.key))
-              return;
-            e.preventDefault();
-            let to: HTMLTableRowElement | undefined;
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp')
-              to = rows[i + (e.key === 'ArrowDown' ? 1 : -1)];
-            else if (e.key === expand) {
-              if (!open && n.children?.length) set([...expanded, n.id]);
-              else if (open) to = rows[i + 1];
-            } else if (open) set(expanded.filter((x) => x !== n.id));
-            else
-              to = rows
-                .slice(0, i)
-                .reverse()
-                .find((x) => Number(x.getAttribute('aria-level')) === depth);
-            if (to) (to.querySelector<HTMLElement>('th button') ?? to).focus();
-          }}
-          onFocus={() => focus(n.id)}
-          tabIndex={
-            n.children?.length ? -1 : (active ?? rows[0]?.id) === n.id ? 0 : -1
-          }
-        >
-          <th scope="row" data-column-header={headers[0]}>
-            <div
-              className="neu-tree-table2__tree-cell"
-              style={{ paddingInlineStart: depth * indentSize }}
-            >
-              {n.children?.length ? (
-                <button
-                  type="button"
-                  tabIndex={(active ?? rows[0]?.id) === n.id ? 0 : -1}
-                  className="neu-tree-table2__expander"
-                  aria-label={n.label}
-                  aria-expanded={open}
-                  onClick={() =>
-                    set(
-                      open
-                        ? expanded.filter((x) => x !== n.id)
-                        : [...expanded, n.id],
-                    )
-                  }
-                >
-                  <Icon name={open ? 'down' : 'next'} />
-                </button>
-              ) : null}
-              <span className="neu-tree-table2__node-content">{n.label}</span>
-            </div>
-          </th>
-          <td data-column-header={headers[1]}>{n.value}</td>
-        </tr>,
-        ...(open ? visit(n.children ?? [], depth + 1) : []),
-      ];
-    });
+
+  const uid = useId(),
+    body = useRef<HTMLTableSectionElement>(null),
+    pending = useRef<number | null>(null);
+  const [choice, choose] = useValue<string>(
+    {
+      value: selected,
+      defaultValue: defaultSelected,
+      onValueChange: onSelectedChange,
+    },
+    '',
+  );
+  const [query, search] = useState(''),
+    [filters, filter] = useState(['', '']),
+    [sort, order] = useState<{ column: number; desc: boolean }>();
+  const text = (n: TreeRow, i: number) =>
+    i === 0
+      ? n.label
+      : typeof n.value === 'string' || typeof n.value === 'number'
+        ? String(n.value)
+        : '';
+  const match = (s: string, q: string) =>
+    s.toLocaleLowerCase().includes(q.trim().toLocaleLowerCase());
+  const filtering =
+    (searchable && query.trim()) ||
+    (filterable && filters.some((q) => q.trim()));
+  const [collapsed, fold] = useState<string[]>([]);
+  function toggle(id: string, open: boolean) {
+    if (filtering) {
+      fold((old) => (open ? [...old, id] : old.filter((key) => key !== id)));
+      return;
+    }
+    set(open ? expanded.filter((x) => x !== id) : [...expanded, id]);
   }
+  function prepare(list: readonly TreeRow[]): TreeRow[] {
+    const result: TreeRow[] = [];
+    for (const n of list) {
+      const children = n.children && prepare(n.children);
+      if (
+        filtering &&
+        !children?.length &&
+        ((searchable && !match(n.label + ' ' + text(n, 1), query)) ||
+          (filterable && filters.some((q, i) => !match(text(n, i), q))))
+      )
+        continue;
+      result.push({ ...n, children });
+    }
+    if (sortable && sort)
+      result.sort(
+        (a, b) =>
+          (sort.desc ? -1 : 1) *
+          text(a, sort.column).localeCompare(text(b, sort.column), undefined, {
+            numeric: true,
+          }),
+      );
+    return result;
+  }
+  const visible: {
+    n: TreeRow;
+    depth: number;
+    open: boolean;
+    parent: number;
+  }[] = [];
+  function walk(list: TreeRow[], depth = 0, parent = -1) {
+    for (const n of list) {
+      const open =
+        !!n.children?.length &&
+        (filtering ? !collapsed.includes(n.id) : expanded.includes(n.id));
+      const index = visible.push({ n, depth, open, parent }) - 1;
+      if (open) walk(n.children as TreeRow[], depth + 1, index);
+    }
+  }
+  if (!loading && !error) walk(prepare(rows));
+  const win = useTableWindow(
+    visible.length,
+    responsive === 'stacked' ? undefined : virtualRowHeight,
+  );
+  const page = visible.slice(win.start, win.end),
+    tabstop = page.some((r) => r.n.id === active) ? active : page[0]?.n.id;
+  useLayoutEffect(() => {
+    if (pending.current === null) return;
+    const row = body.current?.querySelector<HTMLTableRowElement>(
+      '[data-row-index="' + pending.current + '"]',
+    );
+    if (row) {
+      pending.current = null;
+      (row.querySelector('button') ?? row).focus();
+    }
+  });
   return (
     <div className="neu-tree-table2">
+      {toolbar && <div className="neu-tree-table2__toolbar">{toolbar}</div>}
+      {searchable && (
+        <div className="neu-tree-table2__query-bar">
+          <input
+            type="search"
+            className="neu-tree-table2__search"
+            aria-label={searchLabel}
+            placeholder={searchLabel}
+            value={query}
+            onChange={(e) => {
+              fold([]);
+              search(e.target.value);
+            }}
+          />
+        </div>
+      )}
       <div
+        {...win.viewport}
         data-responsive={responsive}
         className={
           'neu-tree-table2__viewport' +
+          (win.style ? ' neu-tree-table2__viewport--virtual' : '') +
           (stickyHeader ? ' neu-tree-table2__viewport--sticky-header' : '') +
           (striped ? ' neu-tree-table2__viewport--striped' : '')
         }
@@ -127,19 +204,171 @@ export function TreeTable({
       >
         <table
           role="treegrid"
+          aria-busy={loading}
+          aria-rowcount={Math.max(1, visible.length) + (filterable ? 2 : 1)}
           aria-label={caption}
           className="neu-tree-table2__table"
         >
           <thead>
             <tr>
-              {headers.map((h) => (
-                <th key={h} scope="col">
-                  {h}
+              {headers.map((h, i) => (
+                <th
+                  key={i}
+                  scope="col"
+                  aria-sort={
+                    sortable && sort?.column === i
+                      ? sort.desc
+                        ? 'descending'
+                        : 'ascending'
+                      : undefined
+                  }
+                >
+                  {sortable ? (
+                    <button
+                      type="button"
+                      className="neu-tree-table2__sort"
+                      data-sort-column={i}
+                      onClick={() =>
+                        order({
+                          column: i,
+                          desc: sort?.column === i && !sort.desc,
+                        })
+                      }
+                    >
+                      {h}
+                      {sort?.column === i ? (sort.desc ? ' ↓' : ' ↑') : ''}
+                    </button>
+                  ) : (
+                    h
+                  )}
                 </th>
               ))}
             </tr>
+            {filterable && (
+              <tr className="neu-tree-table2__filter-row">
+                {headers.map((h, i) => (
+                  <th key={i} scope="col">
+                    <input
+                      type="text"
+                      className="neu-tree-table2__filter"
+                      aria-label={filterLabel + ' ' + h}
+                      value={filters[i]}
+                      onChange={(e) => {
+                        fold([]);
+                        filter(
+                          filters.map((q, j) => (i === j ? e.target.value : q)),
+                        );
+                      }}
+                    />
+                  </th>
+                ))}
+              </tr>
+            )}
           </thead>
-          <tbody>{visit(rows, 0)}</tbody>
+          <tbody ref={body}>
+            {!visible.length && (
+              <tr className="neu-tree-table2__state-row">
+                <td colSpan={2}>
+                  <span role={error ? 'alert' : 'status'}>
+                    {error || (loading ? loadingLabel : emptyLabel)}
+                  </span>
+                </td>
+              </tr>
+            )}
+            {win.spacer('before', 'neu-tree-table2__virtual-spacer', 2)}
+            {page.map(({ n, depth, parent, open }, i) => {
+              const index = i + win.start;
+              return (
+                <tr
+                  key={n.id}
+                  data-row-index={index}
+                  aria-rowindex={index + (filterable ? 3 : 2)}
+                  style={win.style}
+                  aria-selected={selectable ? choice === n.id : undefined}
+                  aria-level={depth + 1}
+                  aria-expanded={n.children?.length ? open : undefined}
+                  onKeyDown={(e) => {
+                    const current = e.currentTarget;
+                    const rtl = getComputedStyle(current).direction === 'rtl';
+                    const expand = rtl ? 'ArrowLeft' : 'ArrowRight',
+                      collapse = rtl ? 'ArrowRight' : 'ArrowLeft';
+
+                    if (e.key === ' ' && selectable) {
+                      e.preventDefault();
+                      choose(n.id);
+                      return;
+                    }
+                    let to = index;
+                    if (e.key === 'Home') to = 0;
+                    else if (e.key === 'End') to = visible.length - 1;
+                    else if (e.key === 'ArrowDown') to++;
+                    else if (e.key === 'ArrowUp') to--;
+                    else if (e.key === expand) {
+                      if (open) to++;
+                      else if (n.children?.length) toggle(n.id, open);
+                    } else if (e.key === collapse) {
+                      if (open) toggle(n.id, open);
+                      else to = parent;
+                    } else return;
+                    e.preventDefault();
+                    if (to >= 0 && to < visible.length && to !== index) {
+                      pending.current = to;
+                      win.jump(to);
+                      focus(visible[to]!.n.id);
+                    }
+                  }}
+                  onFocus={() => focus(n.id)}
+                  tabIndex={n.children?.length ? -1 : tabstop === n.id ? 0 : -1}
+                >
+                  <th scope="row" data-column-header={headers[0]}>
+                    <div
+                      className="neu-tree-table2__tree-cell"
+                      style={{ paddingInlineStart: depth * indentSize }}
+                    >
+                      {n.children?.length ? (
+                        <button
+                          type="button"
+                          tabIndex={tabstop === n.id ? 0 : -1}
+                          className="neu-tree-table2__expander"
+                          aria-label={n.label}
+                          aria-expanded={open}
+                          onClick={() => toggle(n.id, open)}
+                        >
+                          <Icon name={open ? 'down' : 'next'} />
+                        </button>
+                      ) : null}
+                      {selectable && (
+                        <label
+                          className={
+                            'neu-tree-table2__selection-indicator neu-radio' +
+                            (choice === n.id ? ' neu-radio--checked' : '')
+                          }
+                        >
+                          <input
+                            name={uid}
+                            type="radio"
+                            className="neu-radio__input"
+                            tabIndex={-1}
+                            aria-label={selectionLabel + ' ' + n.label}
+                            checked={choice === n.id}
+                            onChange={() => choose(n.id)}
+                          />
+                          <span className="neu-radio__circle">
+                            <span className="neu-radio__dot" />
+                          </span>
+                        </label>
+                      )}
+                      <span className="neu-tree-table2__node-content">
+                        {n.label}
+                      </span>
+                    </div>
+                  </th>
+                  <td data-column-header={headers[1]}>{n.value}</td>
+                </tr>
+              );
+            })}
+            {win.spacer('after', 'neu-tree-table2__virtual-spacer', 2)}
+          </tbody>
         </table>
       </div>
     </div>
