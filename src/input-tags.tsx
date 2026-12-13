@@ -77,7 +77,9 @@ export function InputTags({
         }
       }}
     >
-      <label htmlFor={id}>{label}</label>
+      <label className="neu-input-tags__label" htmlFor={id}>
+        {label}
+      </label>
       <div
         className="neu-input-tags__control"
         onClick={(e) => {
@@ -167,15 +169,10 @@ export function InputTags({
         />
       </div>
       <span
+        className="neu-input-tags__live"
+        role="status"
         id={id + '-summary'}
         aria-live="polite"
-        style={{
-          position: 'absolute',
-          clipPath: 'inset(50%)',
-          height: 1,
-          width: 1,
-          overflow: 'hidden',
-        }}
       >
         {matches[cursor] ?? items.join(', ')}
       </span>
@@ -191,19 +188,21 @@ export function InputTags({
             }
           }}
         >
-          {matches.map((s, i) => (
-            <button
-              type="button"
-              key={s}
-              className={cx(
-                'neu-input-tags__option',
-                cursor === i && 'neu-input-tags__option--active',
-              )}
-              onClick={() => add([s])}
-            >
-              {s}
-            </button>
-          ))}
+          <div className="neu-input-tags__options">
+            {matches.map((s, i) => (
+              <button
+                type="button"
+                key={s}
+                className={cx(
+                  'neu-input-tags__option',
+                  cursor === i && 'neu-input-tags__option--active',
+                )}
+                onClick={() => add([s])}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>

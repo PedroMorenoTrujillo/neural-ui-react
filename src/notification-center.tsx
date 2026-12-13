@@ -6,6 +6,7 @@ export type NotificationItem = {
   text: string;
   read: boolean;
   title?: string;
+  icon?: import('react').ReactNode;
   timestamp?: string;
 };
 export type NotificationCenterProps = {
@@ -73,7 +74,9 @@ export function NotificationCenter({
         aria-controls={open ? id : undefined}
         onClick={() => set(!open)}
       >
-        <Icon name="bell" size={18} />
+        <span aria-hidden="true" className="neu-nc__bell-icon">
+          <Icon name="bell" size={18} />
+        </span>
         {count > 0 && (
           <span aria-hidden="true" className="neu-nc__badge">
             {count > 99 ? '99+' : count}
@@ -126,6 +129,11 @@ export function NotificationCenter({
                       if (!item.read) onRead(item.id);
                     }}
                   >
+                    {item.icon && (
+                      <span className="neu-nc__item-icon" aria-hidden="true">
+                        {item.icon}
+                      </span>
+                    )}
                     {item.title && (
                       <span className="neu-nc__item-title">{item.title}</span>
                     )}

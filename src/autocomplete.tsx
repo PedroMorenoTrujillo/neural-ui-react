@@ -2,7 +2,7 @@
 import { useId, useState, useRef, useEffect } from 'react';
 import { useValue } from './use-value.js';
 import { cx, type State } from './shared.js';
-import { Icon } from './icons.js';
+
 export type AutocompleteProps = State<string> &
   Omit<
     React.ComponentPropsWithRef<'input'>,
@@ -175,7 +175,19 @@ export function Autocomplete({
             show(!open);
           }}
         >
-          <Icon name="down" />
+          <svg
+            className="neu-autocomplete__chevron"
+            aria-hidden="true"
+            focusable="false"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
         </button>
       </div>
       {open && (

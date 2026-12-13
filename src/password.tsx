@@ -2,6 +2,7 @@
 import { useId, useState } from 'react';
 import type { InputProps } from './input.js';
 export function Password({
+  staticLabel,
   strength,
   showLabel = 'Show',
   hideLabel = 'Hide',
@@ -11,7 +12,7 @@ export function Password({
   id,
   className,
   ...props
-}: Omit<InputProps, 'type'> & {
+}: Omit<InputProps, 'type' | 'startIcon' | 'endIcon' | 'controlSize'> & {
   strength?: { score: 0 | 1 | 2 | 3 | 4; label: string };
   showLabel?: string;
   hideLabel?: string;
@@ -21,7 +22,18 @@ export function Password({
     field = id ?? uid;
   return (
     <div className="neu-password">
-      <div className="neu-password__wrap">
+      {staticLabel && (
+        <label className="neu-password__label" htmlFor={field}>
+          {label}
+        </label>
+      )}
+      <div
+        className={
+          'neu-password__wrap' +
+          (props.disabled ? ' neu-password__wrap--disabled' : '') +
+          (error ? ' neu-password__wrap--invalid' : '')
+        }
+      >
         <input
           {...props}
           id={field}
@@ -35,9 +47,11 @@ export function Password({
             error || hint ? uid + 'help' : props['aria-describedby']
           }
         />
-        <label className="neu-password__floating-label" htmlFor={field}>
-          {label}
-        </label>
+        {!staticLabel && (
+          <label className="neu-password__floating-label" htmlFor={field}>
+            {label}
+          </label>
+        )}
         <button
           type="button"
           className="neu-password__toggle"

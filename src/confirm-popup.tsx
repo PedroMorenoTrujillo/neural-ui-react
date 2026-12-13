@@ -1,4 +1,5 @@
 'use client';
+import { Button } from './button.js';
 import { Popover } from './popover.js';
 export function ConfirmPopup({
   label,
@@ -14,26 +15,31 @@ export function ConfirmPopup({
   onConfirm: () => void;
 }) {
   return (
-    <Popover label={label}>
+    <Popover label={label} confirmation>
       {(close) => (
-        <div className="neu-stack">
-          {question}
-          <div className="neu-row">
-            <button type="button" className="neu-action" onClick={close}>
+        <>
+          <p>{question}</p>
+          <div className="neu-confirm-popup__actions">
+            <Button
+              size="sm"
+              tone="neutral"
+              className="neu-confirm-popup__reject"
+              onClick={close}
+            >
               {cancel}
-            </button>
-            <button
-              type="button"
-              className="neu-action"
+            </Button>
+            <Button
+              size="sm"
+              className="neu-confirm-popup__accept"
               onClick={() => {
                 onConfirm();
                 close();
               }}
             >
               {accept}
-            </button>
+            </Button>
           </div>
-        </div>
+        </>
       )}
     </Popover>
   );

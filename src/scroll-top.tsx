@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, type RefObject } from 'react';
-import { Button } from './button.js';
+import { Icon } from './icons.js';
 export function ScrollTop({
   label,
   target,
@@ -29,7 +29,9 @@ export function ScrollTop({
   }, [threshold, container]);
   if (!visible) return null;
   return (
-    <Button
+    <button
+      type="button"
+      aria-label={label}
       className="neu-scroll-top"
       disabled={disabled}
       onClick={() => {
@@ -51,8 +53,7 @@ export function ScrollTop({
         onReturn?.();
       }}
     >
-      <span aria-hidden="true">↑</span>
-      {label}
-    </Button>
+      <Icon name="chevron-up" size={18} />
+    </button>
   );
 }

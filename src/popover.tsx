@@ -5,10 +5,12 @@ export function Popover({
   onOpenChange,
   children,
   openOnFocus = false,
+  confirmation = false,
 }: {
   label: string;
   onOpenChange?: (open: boolean) => void;
   openOnFocus?: boolean;
+  confirmation?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
   const id = useId(),
@@ -35,7 +37,9 @@ export function Popover({
   }, [open]);
   return (
     <div
-      className="neu-floating-anchor"
+      className={
+        confirmation ? 'neu-confirm-popup-host' : 'neu-floating-anchor'
+      }
       ref={anchor}
       onKeyDown={(e) => {
         if (e.key === 'Escape') close();
@@ -59,12 +63,19 @@ export function Popover({
       </button>
       {open && (
         <div
-          role="group"
+          role={confirmation ? 'alertdialog' : 'group'}
+          aria-modal={confirmation ? false : undefined}
           aria-label={label}
           id={id}
-          className="neu-floating neu-popover"
+          className={
+            confirmation ? 'neu-confirm-popup' : 'neu-floating neu-popover'
+          }
         >
-          {children(close)}
+          {confirmation ? (
+            children(close)
+          ) : (
+            <div className="neu-popover__inner">{children(close)}</div>
+          )}
         </div>
       )}
     </div>

@@ -66,6 +66,7 @@ export type SelectProps = State<string> & {
   disabled?: boolean;
   required?: boolean;
   readOnly?: boolean;
+  hint?: string;
   error?: string;
   className?: string;
 };
@@ -79,6 +80,7 @@ export function Select({
   disabled,
   required,
   readOnly,
+  hint,
   error,
   className,
   ...state
@@ -155,7 +157,9 @@ export function Select({
         aria-readonly={readOnly}
         aria-expanded={open}
         aria-controls={open ? panel : undefined}
-        aria-describedby={error ? uid + '-error' : undefined}
+        aria-describedby={
+          error ? uid + '-error' : hint ? uid + '-hint' : undefined
+        }
         aria-activedescendant={
           open && index >= 0 ? panel + '-' + index : undefined
         }
@@ -285,13 +289,30 @@ export function Select({
                 onClick={() => choose(i)}
               >
                 {o.label}
+                {selected === i && (
+                  <svg
+                    aria-hidden="true"
+                    className="neu-select__check"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M5 12l4 4L19 6" />
+                  </svg>
+                )}
               </div>
             ))}
           </div>
         </div>
       )}
+      {hint && !error && (
+        <p className="neu-select__hint" id={uid + '-hint'}>
+          {hint}
+        </p>
+      )}
       {error && (
-        <small role="alert" id={uid + '-error'}>
+        <small className="neu-select__error" role="alert" id={uid + '-error'}>
           {error}
         </small>
       )}

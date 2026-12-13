@@ -12,6 +12,8 @@ const paths: Record<string, string> = {
   format: 'M4 5h16M8 10h12M8 15h12M4 20h16',
   download: 'M12 3v13m-6-6 6 6 6-6M3 16v5h18v-5',
   print: 'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z',
+  'chevron-up': 'M5 15l7-7 7 7',
+  reset: 'M3 5v6h6M3 11a9 9 0 1 1 2 7',
   search: 'M18 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 5 6',
   minus: 'M5 12h14',
   upload: 'M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6',

@@ -104,7 +104,12 @@ export function DataView<T>({
         </div>
       </div>
       {loading || !items.length ? (
-        <div role="status" className="neu-data-view__empty">
+        <div
+          role="status"
+          className={
+            loading ? 'neu-data-view__loading' : 'neu-data-view__empty'
+          }
+        >
           {loading ? loadingLabel : emptyLabel}
         </div>
       ) : selected === 'table' && columns?.length ? (

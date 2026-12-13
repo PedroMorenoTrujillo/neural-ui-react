@@ -1,6 +1,7 @@
 'use client';
 import { useState, useRef, useEffect, useId } from 'react';
-import { Dialog } from './dialog.js';
+import { ModalFrame } from './modal-frame.js';
+import { Icon } from './icons.js';
 import type { MenuItem } from './menu.js';
 export function CommandPalette({
   label,
@@ -60,16 +61,24 @@ export function CommandPalette({
       >
         {label}
       </button>
-      <Dialog
-        title={label}
+      <ModalFrame
+        className="neu-cmd"
+        label={label}
         initialFocus={search}
         open={open}
         onOpenChange={set}
-        closeLabel={closeLabel}
       >
-        <div className="neu-stack">
+        <div className="neu-cmd__search-wrap">
+          <span className="neu-cmd__search-icon" aria-hidden="true">
+            <Icon name="search" />
+          </span>
+          <label className="neu-cmd__sr-only" htmlFor={id + '-query'}>
+            {label}
+          </label>
           <input
-            className="neu-control"
+            id={id + '-query'}
+            className="neu-cmd__input"
+            placeholder={label}
             ref={search}
             role="combobox"
             aria-expanded="true"
@@ -110,30 +119,58 @@ export function CommandPalette({
                 ?.scrollIntoView({ block: 'nearest' });
             }}
           />
-          <div id={id} role="listbox" aria-label={label} className="neu-stack">
-            {matches.map((i, k) => (
-              <button
-                type="button"
-                key={i.id}
-                role="option"
-                aria-selected={current === i}
-                id={id + '-' + k}
-                tabIndex={-1}
-                style={
-                  current === i
-                    ? { outline: '2px solid currentColor' }
-                    : undefined
-                }
-                className="neu-action"
-                disabled={i.disabled}
-                onClick={() => select(i)}
-              >
-                {i.label}
-              </button>
-            ))}
-          </div>
+          <button
+            aria-keyshortcuts="Escape"
+            type="button"
+            className="neu-cmd__esc-hint"
+            onClick={() => set(false)}
+          >
+            <kbd>Esc</kbd>{' '}
+            <span className="neu-cmd__sr-only">{closeLabel ?? 'Close'}</span>
+          </button>
         </div>
-      </Dialog>
+        <div className="neu-cmd__results">
+          <ul
+            id={id}
+            role="listbox"
+            aria-label={label}
+            className="neu-cmd__list"
+          >
+            {matches.map((i, k) => (
+              <li key={i.id} role="presentation" className="neu-cmd__item">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={current === i}
+                  id={id + '-' + k}
+                  tabIndex={-1}
+                  className={[
+                    'neu-cmd__action',
+                    current === i && 'neu-cmd__action--active',
+                    i.disabled && 'neu-cmd__action--disabled',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  disabled={i.disabled}
+                  onClick={() => select(i)}
+                >
+                  {i.icon && (
+                    <span className="neu-cmd__item-icon" aria-hidden="true">
+                      {i.icon}
+                    </span>
+                  )}
+                  <span className="neu-cmd__item-text">
+                    <span className="neu-cmd__item-label">{i.label}</span>
+                  </span>
+                  {i.shortcut && (
+                    <kbd className="neu-cmd__item-shortcut">{i.shortcut}</kbd>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </ModalFrame>
     </>
   );
 }

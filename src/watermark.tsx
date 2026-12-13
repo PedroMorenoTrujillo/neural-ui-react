@@ -18,9 +18,7 @@ export function Watermark({
     tile = Number.isFinite(spacing) ? Math.max(64, spacing) : 240,
     angle = Number.isFinite(rotation) ? rotation % 360 : 0;
   return (
-    <div
-      style={{ position: 'relative', isolation: 'isolate', minInlineSize: 0 }}
-    >
+    <div className="neu-watermark">
       {text && (
         <span
           style={{
@@ -42,13 +40,6 @@ export function Watermark({
           width="100%"
           height="100%"
           style={{
-            position: 'absolute',
-            inset: 0,
-            pointerEvents: 'none',
-            userSelect: 'none',
-            zIndex: 1,
-            color: 'var(--neu-watermark-color,currentColor)',
-            font: '600 var(--neu-watermark-size,1rem) sans-serif',
             opacity: Number.isFinite(opacity) ? clamp(opacity, 0, 1) : 0.16,
           }}
         >

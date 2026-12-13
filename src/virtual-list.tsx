@@ -7,6 +7,7 @@ export function VirtualList<T>({
   label,
   renderItem,
   getKey,
+  emptyLabel,
   overscan = 3,
   onRangeChange,
 }: {
@@ -16,6 +17,7 @@ export function VirtualList<T>({
   label: string;
   renderItem: (item: T, index: number) => ReactNode;
   getKey: (item: T) => Key;
+  emptyLabel?: ReactNode;
   overscan?: number;
   onRangeChange?: (range: { start: number; end: number }) => void;
 }) {
@@ -45,36 +47,46 @@ export function VirtualList<T>({
     }
   }, [first, last, onRangeChange]);
   return (
-    <div
-      tabIndex={0}
-      role="region"
-      aria-label={label}
-      className="neu-virtual-list__viewport"
-      style={{ height, overflow: 'auto', padding: 0, width: '100%' }}
-      onScroll={(e) => set(e.currentTarget.scrollTop)}
-    >
+    <div className="neu-virtual-list">
       <div
-        role="list"
-        style={{ height: items.length * size, position: 'relative' }}
+        tabIndex={0}
+        role="region"
+        aria-label={label}
+        className="neu-virtual-list__viewport"
+        style={{ height, overflow: 'auto', padding: 0, width: '100%' }}
+        onScroll={(e) => set(e.currentTarget.scrollTop)}
       >
-        {items.slice(start, end).map((item, i) => (
-          <div
-            key={getKey(item)}
-            role="listitem"
-            className="neu-virtual-list__item"
-            aria-posinset={start + i + 1}
-            aria-setsize={items.length}
-            style={{
-              position: 'absolute',
-              insetInline: 0,
-              top: (start + i) * size,
-              height: size,
-              overflow: 'hidden',
-            }}
-          >
-            {renderItem(item, start + i)}
+        {!items.length && emptyLabel != null ? (
+          <div className="neu-virtual-list__empty">{emptyLabel}</div>
+        ) : (
+          <div role="list">
+            <div
+              aria-hidden="true"
+              className="neu-virtual-list__spacer"
+              style={{ height: start * size }}
+            />
+            {items.slice(start, end).map((item, i) => (
+              <div
+                key={getKey(item)}
+                role="listitem"
+                className="neu-virtual-list__item"
+                aria-posinset={start + i + 1}
+                aria-setsize={items.length}
+                style={{
+                  height: size,
+                  overflow: 'hidden',
+                }}
+              >
+                {renderItem(item, start + i)}
+              </div>
+            ))}
+            <div
+              aria-hidden="true"
+              className="neu-virtual-list__spacer"
+              style={{ height: Math.max(0, items.length - end) * size }}
+            />
           </div>
-        ))}
+        )}
       </div>
     </div>
   );

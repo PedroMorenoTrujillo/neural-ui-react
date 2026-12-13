@@ -164,7 +164,19 @@ export function CascadeSelect({
           >
             {picked ? chosen!.label + ' / ' + picked.label : placeholder}
           </span>
-          <Icon name="down" />
+          <svg
+            className="neu-cascade-select__chevron"
+            aria-hidden="true"
+            focusable="false"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
         </button>
         {expanded && (
           <div className="neu-cascade-select__panel">
@@ -208,8 +220,17 @@ export function CascadeSelect({
                   onClick={() => choose(x)}
                   onMouseMove={() => move(i)}
                 >
-                  {x.label}
-                  {!group && <Icon name="next" />}
+                  <span className="neu-cascade-select__option-label">
+                    {x.label}
+                  </span>
+                  {!group && (
+                    <span
+                      className="neu-cascade-select__option-arrow"
+                      aria-hidden="true"
+                    >
+                      →
+                    </span>
+                  )}
                 </div>
               ))}
             </div>

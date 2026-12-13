@@ -94,7 +94,15 @@ export function Dock({
             };
             const contents = (
               <>
-                {x.icon}
+                {x.icon ? (
+                  <span className="neu-dock__icon" aria-hidden="true">
+                    {x.icon}
+                  </span>
+                ) : (
+                  <span className="neu-dock__fallback" aria-hidden="true">
+                    {x.label.slice(0, 1)}
+                  </span>
+                )}
                 <span
                   className={
                     showLabels ? 'neu-dock__label' : 'neu-dock__hidden'

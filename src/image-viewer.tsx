@@ -1,6 +1,6 @@
 'use client';
 import { useState, type ReactNode } from 'react';
-import { Dialog } from './dialog.js';
+import { ModalFrame } from './modal-frame.js';
 import { Icon } from './icons.js';
 export type ViewerImage = { src: string; alt: string };
 export type ViewerSettings = {
@@ -86,85 +86,111 @@ export function ImageViewer({
       >
         {trigger ?? <img width={72} src={src} alt={alt} />}
       </button>
-      <Dialog
+      <ModalFrame
+        className="neu-iv"
         open={open}
         onOpenChange={toggle}
-        title={current.alt}
-        closeLabel={closeLabel}
+        label={current.alt}
       >
-        <div style={{ overflow: 'auto' }} aria-live="polite">
-          <img
-            src={current.src}
-            alt={current.alt}
-            style={{
-              width: zoom * 100 + '%',
-              transform:
-                'rotate(' + degrees + 'deg) scaleX(' + (flipped ? -1 : 1) + ')',
-            }}
-          />
-        </div>
-        <label>
-          Zoom{' '}
-          <input
-            type="range"
-            min={1}
-            max={4}
-            step={0.25}
-            value={zoom}
-            onChange={(e) =>
-              change({ ...settings, zoom: e.target.valueAsNumber })
-            }
-          />
-        </label>
-        <div className="neu-row">
+        <div className="neu-iv__overlay">
+          <div className="neu-iv__toolbar">
+            <span className="neu-iv__counter">
+              {index + 1} / {slides.length}
+            </span>
+            <div className="neu-iv__toolbar-actions">
+              <button
+                className="neu-iv__btn"
+                type="button"
+                aria-label={labels?.rotate ?? 'Rotate'}
+                onClick={() =>
+                  change({ ...settings, degrees: (degrees + 90) % 360 })
+                }
+              >
+                <Icon name="rotate" />
+              </button>
+              <button
+                className="neu-iv__btn"
+                type="button"
+                aria-label={labels?.flip ?? 'Flip'}
+                aria-pressed={flipped}
+                onClick={() => change({ ...settings, flipped: !flipped })}
+              >
+                <Icon name="flip" />
+              </button>
+              <button
+                className="neu-iv__btn"
+                type="button"
+                aria-label={labels?.reset ?? 'Reset'}
+                onClick={() => change(reset)}
+              >
+                <Icon name="reset" />
+              </button>
+              <button
+                className="neu-iv__btn neu-iv__btn--close"
+                autoFocus
+                type="button"
+                aria-label={closeLabel ?? 'Close'}
+                onClick={() => toggle(false)}
+              >
+                <Icon name="close" />
+              </button>
+            </div>
+          </div>
+          <div className="neu-iv__stage">
+            <img
+              className="neu-iv__img"
+              src={current.src}
+              alt={current.alt}
+              style={{
+                transform:
+                  'rotate(' +
+                  degrees +
+                  'deg) scale(' +
+                  zoom +
+                  ') scaleX(' +
+                  (flipped ? -1 : 1) +
+                  ')',
+              }}
+            />
+            <div className="neu-iv__caption" aria-live="polite">
+              {current.alt}
+            </div>
+          </div>
+          <label className="neu-iv__zoom">
+            Zoom
+            <input
+              type="range"
+              min={1}
+              max={4}
+              step={0.25}
+              value={zoom}
+              onChange={(e) =>
+                change({ ...settings, zoom: e.target.valueAsNumber })
+              }
+            />
+          </label>
           {slides.length > 1 && (
-            <button
-              type="button"
-              className="neu-action"
-              aria-label={labels?.previous ?? 'Previous'}
-              onClick={() => navigate(index - 1)}
-            >
-              <Icon name="previous" />
-            </button>
-          )}
-          <button
-            type="button"
-            className="neu-action"
-            aria-label={labels?.rotate ?? 'Rotate'}
-            onClick={() =>
-              change({ ...settings, degrees: (degrees + 90) % 360 })
-            }
-          >
-            <Icon name="rotate" />
-          </button>
-          <button
-            type="button"
-            className="neu-action"
-            aria-label={labels?.flip ?? 'Flip'}
-            aria-pressed={flipped}
-            onClick={() => change({ ...settings, flipped: !flipped })}
-          >
-            <Icon name="flip" />
-          </button>
-          <button
-            type="button"
-            className="neu-action"
-            onClick={() => change(reset)}
-          >
-            {labels?.reset ?? 'Reset'}
-          </button>
-          {slides.length > 1 && (
-            <button
-              type="button"
-              className="neu-action"
-              aria-label={labels?.next ?? 'Next'}
-              onClick={() => navigate(index + 1)}
-            >
-              <Icon name="next" />
-            </button>
+            <>
+              <button
+                type="button"
+                className="neu-iv__arrow neu-iv__arrow--prev"
+                aria-label={labels?.previous ?? 'Previous'}
+                onClick={() => navigate(index - 1)}
+              >
+                <Icon name="previous" />
+              </button>
+              <button
+                type="button"
+                className="neu-iv__arrow neu-iv__arrow--next"
+                aria-label={labels?.next ?? 'Next'}
+                onClick={() => navigate(index + 1)}
+              >
+                <Icon name="next" />
+              </button>
+            </>
           )}
         </div>
-      </Dialog>
+      </ModalFrame>
     </div>
   );
 }

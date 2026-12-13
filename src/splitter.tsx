@@ -1,5 +1,46 @@
 'use client';
-import type { ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type CSSProperties,
+} from 'react';
+function Pane({
+  children,
+  style,
+}: {
+  children: ReactNode;
+  style: CSSProperties;
+}) {
+  const ref = useRef<HTMLDivElement>(null),
+    [scrollable, set] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    function measure() {
+      if (el)
+        set(
+          el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth,
+        );
+    }
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    for (const child of el.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [children]);
+  return (
+    <div
+      ref={ref}
+      className="neu-splitter__pane"
+      tabIndex={scrollable ? 0 : undefined}
+      style={style}
+    >
+      <div className="neu-splitter__pane-slot">{children}</div>
+    </div>
+  );
+}
 import { useValue } from './use-value.js';
 import { clamp, type State } from './shared.js';
 export function Splitter({
@@ -22,9 +63,7 @@ export function Splitter({
         'neu-splitter neu-splitter--' + (vertical ? 'vertical' : 'horizontal')
       }
     >
-      <div className="neu-splitter__pane" style={{ flex: '0 0 ' + pct + '%' }}>
-        {first}
-      </div>
+      <Pane style={{ flex: '0 0 ' + pct + '%' }}>{first}</Pane>
       <div
         role="separator"
         aria-label={label}
@@ -85,9 +124,7 @@ export function Splitter({
       >
         <span className="neu-splitter__handle-dots" />
       </div>
-      <div className="neu-splitter__pane" style={{ flex: 1 }}>
-        {second}
-      </div>
+      <Pane style={{ flex: 1 }}>{second}</Pane>
     </div>
   );
 }

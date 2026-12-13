@@ -51,7 +51,7 @@ export function NativeDateInput({
 import { useState, useRef, useEffect } from 'react';
 import { useValue } from './use-value.js';
 import { cx, type State } from './shared.js';
-import { Icon } from './icons.js';
+
 type DateLabels = {
   clear: string;
   open: string;
@@ -347,7 +347,19 @@ export function DateInput({
             aria-controls={open ? panel : undefined}
             onClick={() => (open ? close() : show())}
           >
-            <Icon name="down" />
+            <svg
+              className="neu-date-input__chevron"
+              aria-hidden="true"
+              focusable="false"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
           </button>
           {!staticLabel && (
             <label htmlFor={field} className="neu-date-input__float-label">

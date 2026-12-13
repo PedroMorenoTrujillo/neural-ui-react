@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, type ReactNode, type RefObject } from 'react';
-import { Dialog } from './dialog.js';
+import { ModalFrame } from './modal-frame.js';
+import { Icon } from './icons.js';
 import { Button } from './button.js';
 import { useValue } from './use-value.js';
 export type TourStep = {
@@ -64,54 +65,63 @@ export function Tour({
       <Button disabled={disabled || !steps.length} onClick={() => set(0)}>
         {label}
       </Button>
-      <Dialog
-        size="sm"
-        title={current?.title ?? label}
+      <ModalFrame
+        className="neu-tour"
         open={!!current}
-        closeLabel={closeLabel}
+        label={current?.title ?? label}
         onOpenChange={(open) => {
           if (!open) {
             set(-1);
             onDismiss?.();
           }
         }}
-        footer={
-          <>
-            <Button
-              variant="outline"
-              disabled={index <= 0}
-              onClick={() => set(index - 1)}
-            >
-              {previous}
-            </Button>
-            <Button onClick={advance}>
-              {index === steps.length - 1 ? done : next}
-            </Button>
-          </>
-        }
       >
-        <div aria-live="polite" aria-atomic="true">
-          {current && (
-            <>
-              <span>
-                {index + 1} / {steps.length}
-              </span>
-              <p>{current.text}</p>
-            </>
-          )}
-        </div>
-        {current?.action && (
-          <Button
-            variant="ghost"
-            onClick={() => {
-              current.action?.run();
-              advance();
-            }}
-          >
-            {current.action.label}
-          </Button>
+        <button
+          type="button"
+          autoFocus
+          className="neu-tour__close"
+          aria-label={closeLabel ?? 'Close'}
+          onClick={() => {
+            set(-1);
+            onDismiss?.();
+          }}
+        >
+          <Icon name="close" />
+        </button>
+        {current && (
+          <>
+            <p className="neu-tour__progress" aria-live="polite">
+              {index + 1} / {steps.length}
+            </p>
+            <h2>{current.title}</h2>
+            <p>{current.text}</p>
+          </>
         )}
-      </Dialog>
+        <div className="neu-tour__actions">
+          {' '}
+          {current?.action && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                current.action?.run();
+                advance();
+              }}
+            >
+              {current.action.label}
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            disabled={index <= 0}
+            onClick={() => set(index - 1)}
+          >
+            {previous}
+          </Button>
+          <Button onClick={advance}>
+            {index === steps.length - 1 ? done : next}
+          </Button>
+        </div>
+      </ModalFrame>
     </>
   );
 }

@@ -85,9 +85,19 @@ export function FilterBuilder({
       });
     return (
       <fieldset className={depth ? 'neu-filter-builder__nested' : undefined}>
-        <legend>{title}</legend>
+        <legend
+          className={depth ? 'neu-filter-builder__group-title' : undefined}
+        >
+          {title}
+        </legend>
         {expression && (
-          <div className="neu-filter-builder__operator">
+          <div
+            className={
+              depth
+                ? 'neu-filter-builder__group-header neu-filter-builder__operator'
+                : 'neu-filter-builder__operator'
+            }
+          >
             <Select
               staticLabel
               className="neu-select--sm"
@@ -165,7 +175,13 @@ export function FilterBuilder({
             </Button>
           </div>
         ))}
-        <div className="neu-filter-builder__actions">
+        <div
+          className={
+            depth
+              ? 'neu-filter-builder__actions'
+              : 'neu-filter-builder__actions neu-filter-builder__footer'
+          }
+        >
           <Button
             size="sm"
             tone="neutral"

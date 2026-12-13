@@ -40,10 +40,9 @@ export function PhoneInput({
         <div className="neu-phone-input__controls">
           <Select
             label={countryLabel}
-            name={countryName}
+            name={props.readOnly ? undefined : countryName}
             staticLabel
-            disabled={props.disabled}
-            readOnly={props.readOnly}
+            disabled={props.disabled || props.readOnly}
             value={code}
             options={countries.map(({ code, label, prefix }) => ({
               value: code,
@@ -51,6 +50,9 @@ export function PhoneInput({
             }))}
             onValueChange={choose}
           />
+          {props.readOnly && countryName && (
+            <input type="hidden" name={countryName} value={code} />
+          )}
           <Input
             autoComplete="tel-national"
             {...props}

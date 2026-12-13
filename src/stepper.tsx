@@ -5,11 +5,13 @@ export function Stepper({
   label,
   steps,
   descriptions,
+  renderStep,
   disabled,
   linear = false,
   ...state
 }: State<number> & {
   steps: readonly string[];
+  renderStep?: (index: number) => import('react').ReactNode;
   descriptions?: readonly string[];
   disabled?: boolean;
   linear?: boolean;
@@ -69,6 +71,9 @@ export function Stepper({
           </div>
         ))}
       </div>
+      {renderStep && (
+        <div className="neu-stepper__content">{renderStep(active)}</div>
+      )}
     </div>
   );
 }

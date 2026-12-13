@@ -9,6 +9,7 @@ export type SliderProps = Omit<
   label: string;
   value?: number;
   defaultValue?: number;
+  showTicks?: boolean;
   unit?: string;
   hint?: string;
   error?: string;
@@ -16,6 +17,7 @@ export type SliderProps = Omit<
 };
 export function Slider({
   label,
+  showTicks = false,
   unit = '',
   value,
   defaultValue,
@@ -88,6 +90,7 @@ export function Slider({
           }}
         />
       </div>
+      {showTicks && <Ticks min={Number(min)} max={Number(max)} unit={unit} />}
       {(hint || error) && <small id={uid + 'help'}>{error || hint}</small>}
     </div>
   );
@@ -97,6 +100,7 @@ export type RangeSliderProps = {
   label: string;
   lowerLabel: string;
   upperLabel: string;
+  showTicks?: boolean;
   unit?: string;
   min?: number;
   max?: number;
@@ -113,6 +117,7 @@ export function RangeSlider({
   min = 0,
   max = 100,
   step = 1,
+  showTicks = false,
   unit = '',
   disabled,
   ...state
@@ -183,6 +188,26 @@ export function RangeSlider({
           />
         ))}
       </div>
+      {showTicks && <Ticks min={min} max={max} unit={unit} />}
+    </div>
+  );
+}
+
+function Ticks({ min, max, unit }: { min: number; max: number; unit: string }) {
+  return (
+    <div className="neu-slider__ticks" aria-hidden="true">
+      <span>
+        {min}
+        {unit}
+      </span>
+      <span>
+        {(max + min) / 2}
+        {unit}
+      </span>
+      <span>
+        {max}
+        {unit}
+      </span>
     </div>
   );
 }

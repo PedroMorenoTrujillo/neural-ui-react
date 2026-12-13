@@ -248,54 +248,56 @@ export function TreeSelect({
               }}
             />
           )}
-          <div
-            className="neu-tree-select__tree"
-            role="tree"
-            aria-label={label}
-            id={panel}
-          >
-            {rows.map(({ node, depth }, i) => (
-              <div
-                key={node.value}
-                id={panel + '-' + i}
-                role="treeitem"
-                aria-level={query ? 1 : depth}
-                aria-selected={node.value === value}
-                aria-disabled={node.disabled}
-                aria-expanded={
-                  !query && node.children?.length
-                    ? expanded.includes(node.value)
-                    : undefined
-                }
-                className={cx(
-                  'neu-tree-select__node',
-                  node.value === value && 'neu-tree-select__node--selected',
-                )}
-                style={{
-                  paddingInlineStart: 12 + (query ? 0 : depth - 1) * 18,
-                  outline:
-                    focus?.node === node
-                      ? '2px solid var(--neu-primary)'
-                      : undefined,
-                }}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => choose(node)}
-              >
-                {!query && !!node.children?.length && (
-                  <span
-                    className="neu-tree-select__twisty"
-                    aria-hidden="true"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (!node.disabled) toggle(node.value);
-                    }}
-                  >
-                    {expanded.includes(node.value) ? '−' : '+'}
-                  </span>
-                )}
-                {node.label}
-              </div>
-            ))}
+          <div className="neu-tree-select__viewport">
+            <div
+              className="neu-tree-select__tree"
+              role="tree"
+              aria-label={label}
+              id={panel}
+            >
+              {rows.map(({ node, depth }, i) => (
+                <div
+                  key={node.value}
+                  id={panel + '-' + i}
+                  role="treeitem"
+                  aria-level={query ? 1 : depth}
+                  aria-selected={node.value === value}
+                  aria-disabled={node.disabled}
+                  aria-expanded={
+                    !query && node.children?.length
+                      ? expanded.includes(node.value)
+                      : undefined
+                  }
+                  className={cx(
+                    'neu-tree-select__node',
+                    node.value === value && 'neu-tree-select__node--selected',
+                  )}
+                  style={{
+                    paddingInlineStart: 12 + (query ? 0 : depth - 1) * 18,
+                    outline:
+                      focus?.node === node
+                        ? '2px solid var(--neu-primary)'
+                        : undefined,
+                  }}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => choose(node)}
+                >
+                  {!query && !!node.children?.length && (
+                    <span
+                      className="neu-tree-select__twisty"
+                      aria-hidden="true"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!node.disabled) toggle(node.value);
+                      }}
+                    >
+                      {expanded.includes(node.value) ? '−' : '+'}
+                    </span>
+                  )}
+                  {node.label}
+                </div>
+              ))}
+            </div>
           </div>
           {!rows.length && (
             <p className="neu-tree-select__empty" role="status">

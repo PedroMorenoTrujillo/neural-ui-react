@@ -1,7 +1,9 @@
 'use client';
-import { useId, type ComponentPropsWithRef } from 'react';
+import { useId, type ReactNode, type ComponentPropsWithRef } from 'react';
 export type InputProps = Omit<ComponentPropsWithRef<'input'>, 'children'> & {
   label: string;
+  startIcon?: ReactNode;
+  endIcon?: ReactNode;
   staticLabel?: boolean;
   controlSize?: 'sm' | 'md' | 'lg';
   hint?: string;
@@ -9,6 +11,8 @@ export type InputProps = Omit<ComponentPropsWithRef<'input'>, 'children'> & {
 };
 export function Input({
   label,
+  startIcon,
+  endIcon,
   staticLabel,
   controlSize,
   hint,
@@ -35,6 +39,8 @@ export function Input({
       <div
         className={[
           'neu-input__wrapper',
+          startIcon != null && 'neu-input__wrapper--has-start-icon',
+          endIcon != null && 'neu-input__wrapper--has-end-icon',
           staticLabel && 'neu-input__wrapper--no-float',
           error && 'neu-input__wrapper--error',
           props.disabled && 'neu-input__wrapper--disabled',
@@ -42,6 +48,14 @@ export function Input({
           .filter(Boolean)
           .join(' ')}
       >
+        {startIcon != null && (
+          <span
+            className="neu-input__icon neu-input__icon--start"
+            aria-hidden="true"
+          >
+            {startIcon}
+          </span>
+        )}
         <input
           type="text"
           {...props}
@@ -59,6 +73,14 @@ export function Input({
           <label className="neu-input__label" htmlFor={field}>
             {label}
           </label>
+        )}
+        {endIcon != null && (
+          <span
+            className="neu-input__icon neu-input__icon--end"
+            aria-hidden="true"
+          >
+            {endIcon}
+          </span>
         )}
       </div>
       {(error || hint) && (

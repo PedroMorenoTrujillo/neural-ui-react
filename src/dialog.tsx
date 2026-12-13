@@ -1,8 +1,10 @@
 'use client';
 import { Icon } from './icons.js';
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
+import { ModalFrame } from './modal-frame.js';
 import type { ReactNode } from 'react';
 export type DialogProps = {
+  className?: string;
   placement?: 'center' | 'bottom' | 'start' | 'end';
   initialFocus?: React.RefObject<HTMLElement | null>;
   open: boolean;
@@ -15,6 +17,7 @@ export type DialogProps = {
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
 };
 export function Dialog({
+  className,
   placement = 'center',
   open,
   initialFocus,
@@ -26,52 +29,23 @@ export function Dialog({
   closeLabel = 'Close',
   size = 'md',
 }: DialogProps) {
-  const node = useRef<HTMLDialogElement>(null);
   const id = useId();
-  useEffect(() => {
-    const dialog = node.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      if (initialFocus?.current && dialog.contains(initialFocus.current))
-        initialFocus.current.focus();
-    } else if (!open && dialog.open) dialog.close();
-  }, [open, initialFocus]);
   return (
-    <dialog
-      data-placement={placement}
-      ref={node}
-      className={'neu-react-dialog neu-react-dialog--' + size}
-      onKeyDown={(event) => {
-        if (event.key !== 'Tab' || event.defaultPrevented) return;
-        const stops = Array.from(
-          event.currentTarget.querySelectorAll<HTMLElement>(
-            'a[href],button,input,textarea,select,summary,[contenteditable="true"],[tabindex]',
-          ),
-        ).filter(
-          (el) =>
-            el.tabIndex >= 0 &&
-            !el.matches(':disabled') &&
-            !el.closest('[inert]') &&
-            el.getClientRects().length &&
-            getComputedStyle(el).visibility === 'visible',
-        );
-        const first = stops[0],
-          last = stops.at(-1);
-        if (first && last && event.target === (event.shiftKey ? first : last)) {
-          event.preventDefault();
-          (event.shiftKey ? last : first).focus();
-        }
-      }}
-      aria-labelledby={id + '-title'}
-      aria-describedby={description ? id + '-description' : undefined}
-      onCancel={(event) => {
-        event.preventDefault();
-        onOpenChange(false);
-      }}
-      onClose={() => {
-        if (open && !node.current?.open) onOpenChange(false);
-      }}
+    <ModalFrame
+      open={open}
+      onOpenChange={onOpenChange}
+      initialFocus={initialFocus}
+      placement={placement}
+      className={[
+        'neu-dialog',
+        'neu-react-dialog',
+        'neu-react-dialog--' + size,
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      labelledBy={id + '-title'}
+      describedBy={description ? id + '-description' : undefined}
     >
       <header className="neu-dialog__header">
         <h2 className="neu-dialog__title" id={id + '-title'}>
@@ -93,7 +67,11 @@ export function Dialog({
           {children}
         </div>
       </div>
-      {footer && <footer className="neu-react-dialog__footer">{footer}</footer>}
-    </dialog>
+      {footer && (
+        <footer className="neu-dialog__footer neu-react-dialog__footer">
+          {footer}
+        </footer>
+      )}
+    </ModalFrame>
   );
 }

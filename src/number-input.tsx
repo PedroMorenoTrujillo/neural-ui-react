@@ -5,6 +5,7 @@ export type NumberInputProps = Omit<
   'type' | 'children'
 > & {
   label: string;
+  staticLabel?: boolean;
   formatValue?: (value: number) => string;
   hint?: string;
   error?: string;
@@ -14,6 +15,7 @@ export type NumberInputProps = Omit<
 };
 export function NumberInput({
   label,
+  staticLabel,
   hint,
   error,
   id,
@@ -40,7 +42,17 @@ export function NumberInput({
     input.dispatchEvent(new Event('input', { bubbles: true }));
   }
   return (
-    <div className="neu-number-input neu-number-input--stacked">
+    <div
+      className={
+        'neu-number-input neu-number-input--stacked' +
+        (props.disabled ? ' neu-number-input--disabled' : '')
+      }
+    >
+      {staticLabel && (
+        <label className="neu-number-input__label" htmlFor={field}>
+          {label}
+        </label>
+      )}
       <div
         className={
           'neu-number-input__control' +
@@ -113,19 +125,22 @@ export function NumberInput({
               onClick={() => step(up)}
             >
               <svg
-                width="14"
-                height="14"
-                viewBox="0 0 16 16"
+                className="neu-number-input__chevron"
+                viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden="true"
+                focusable="false"
               >
-                <path d={up ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4'} />
+                <polyline points={up ? '6 15 12 9 18 15' : '6 9 12 15 18 9'} />
               </svg>
             </button>
           ))}
         </span>
-        {label && (
+        {!staticLabel && label && (
           <label className="neu-number-input__floating-label" htmlFor={field}>
             {label}
           </label>

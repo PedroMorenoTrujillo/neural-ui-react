@@ -23,6 +23,7 @@ export type MenuEntry =
   | (Base & { items: readonly MenuEntry[] })
   | (Base & { href: string });
 export type MenuProps = {
+  context?: boolean;
   label: string;
   items: readonly MenuEntry[];
   horizontal?: boolean;
@@ -34,6 +35,7 @@ export function Menu(props: MenuProps) {
 }
 
 function Level({
+  context,
   items,
   label,
   horizontal = false,
@@ -77,7 +79,13 @@ function Level({
     <div
       id={id}
       role={horizontal ? 'menubar' : 'menu'}
-      className={horizontal ? 'neu-menubar__list' : 'neu-menu__list'}
+      className={
+        context
+          ? 'neu-context-menu'
+          : horizontal
+            ? 'neu-menubar__list'
+            : 'neu-menu__list'
+      }
       aria-label={label}
       ref={root}
       onBlur={(e) => {
@@ -144,7 +152,11 @@ function Level({
           childId = prefix + '-' + index;
         const common = {
           role: 'menuitem',
-          className: horizontal ? 'neu-menubar__item' : 'neu-menu__item',
+          className: context
+            ? 'neu-context-menu__item'
+            : horizontal
+              ? 'neu-menubar__item'
+              : 'neu-menu__item',
           onFocus: () => {
             setActive(item.id);
             if (!open) setGroup(undefined);
@@ -154,7 +166,12 @@ function Level({
         const content = (
           <>
             {item.icon && (
-              <span className="neu-menu__icon" aria-hidden="true">
+              <span
+                className={
+                  context ? 'neu-context-menu__icon' : 'neu-menu__icon'
+                }
+                aria-hidden="true"
+              >
                 {item.icon}
               </span>
             )}
@@ -176,7 +193,11 @@ function Level({
                 role="separator"
                 aria-orientation={horizontal ? 'vertical' : 'horizontal'}
                 className={
-                  horizontal ? 'neu-menubar__separator' : 'neu-menu__separator'
+                  context
+                    ? 'neu-context-menu__separator'
+                    : horizontal
+                      ? 'neu-menubar__separator'
+                      : 'neu-menu__separator'
                 }
               />
             )}

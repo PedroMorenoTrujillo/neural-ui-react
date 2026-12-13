@@ -137,6 +137,7 @@ export function ContextMenu({
         >
           <Menu
             {...menu}
+            context
             items={items}
             label={label}
             onClose={() => close(true)}

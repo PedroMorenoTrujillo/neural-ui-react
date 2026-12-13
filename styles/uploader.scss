@@ -98,7 +98,7 @@ $uploader-height-lg: 208px;
 
   &--disabled {
     .neu-uploader__dropzone {
-      opacity: 0.7;
+      .neu-uploader__empty-icon { opacity: 0.7; }
       cursor: not-allowed;
       background: var(--neu-surface-2);
     }

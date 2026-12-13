@@ -22,7 +22,11 @@ export function Tag({
         (solid ? ' neu-tag--solid' : '')
       }
     >
-      {icon}
+      {icon && (
+        <span className="neu-tag__icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
       <span className="neu-tag__label">{children}</span>
     </span>
   );

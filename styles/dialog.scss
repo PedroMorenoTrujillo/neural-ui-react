@@ -9,7 +9,7 @@
   margin: auto;
   inline-size: min(calc(100vw - 2rem), var(--_neu-dialog-width));
   max-block-size: var(--neu-dialog-max-height, 90dvh);
-  font-family: var(--neu-font-sans);
+  font-family: inherit;
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -95,10 +95,21 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--neu-space-3);
-  padding: var(--neu-space-4) var(--neu-space-5);
+  padding: var(--neu-dialog-footer-padding, var(--neu-space-4, 1rem) var(--neu-space-5, 1.25rem));
   border-top: 1px solid var(--neu-border);
+}
+@media (max-width: 640px) {
+  .neu-react-dialog[data-placement='center'] {
+    inline-size: min(calc(100vw - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right))), var(--_neu-dialog-width));
+    max-inline-size: none;
+  }
+}
+.neu-react-dialog .neu-dialog__action:focus-visible {
+  outline-offset: -2px;
 }
 .neu-react-dialog :focus-visible {
   outline: 2px solid var(--neu-border-focus);
   outline-offset: 2px;
 }
+
+.neu-react-dialog__footer .neu-button { min-block-size: 44px; }

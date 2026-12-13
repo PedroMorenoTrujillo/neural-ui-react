@@ -75,16 +75,18 @@ export function Tabs({
           </button>
         ))}
       </div>
-      {items.map(({ id, content }, i) => (
-        <Panel
-          key={id}
-          id={base + 'panel' + i}
-          labelledBy={base + 'tab' + i}
-          active={id === v}
-        >
-          {content}
-        </Panel>
-      ))}
+      <div className="neu-tabs__panels">
+        {items.map(({ id, content }, i) => (
+          <Panel
+            key={id}
+            id={base + 'panel' + i}
+            labelledBy={base + 'tab' + i}
+            active={id === v}
+          >
+            {content}
+          </Panel>
+        ))}
+      </div>
     </div>
   );
 }

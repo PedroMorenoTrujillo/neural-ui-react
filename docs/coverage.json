@@ -534,6 +534,11 @@
         "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\""
       },
       {
+        "name": "className",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "initialFocus",
         "required": false,
         "type": "RefObject<HTMLElement | null>"
@@ -1052,6 +1057,11 @@
     ],
     "api": [
       {
+        "name": "indeterminate",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -1263,9 +1273,21 @@
         "name": "error",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "swatches",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "locale",
+        "required": false,
+        "type": "\"es\" | \"en\""
       }
     ],
-    "variants": []
+    "variants": [
+      "locale"
+    ]
   },
   {
     "slug": "command-palette",
@@ -1584,6 +1606,11 @@
         "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\""
       },
       {
+        "name": "className",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "placement",
         "required": false,
         "type": "\"center\" | \"start\" | \"end\" | \"bottom\""
@@ -1627,11 +1654,17 @@
         "name": "cancel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "acceptVariant",
+        "required": false,
+        "type": "\"danger\" | \"primary\""
       }
     ],
     "variants": [
       "size",
-      "placement"
+      "placement",
+      "acceptVariant"
     ]
   },
   {
@@ -1694,6 +1727,11 @@
       "menuOpened"
     ],
     "api": [
+      {
+        "name": "context",
+        "required": false,
+        "type": "boolean"
+      },
       {
         "name": "label",
         "required": true,
@@ -2285,6 +2323,11 @@
       "opened"
     ],
     "api": [
+      {
+        "name": "className",
+        "required": false,
+        "type": "string"
+      },
       {
         "name": "placement",
         "required": false,
@@ -2879,7 +2922,7 @@
       {
         "name": "images",
         "required": true,
-        "type": "readonly ViewerImage[]"
+        "type": "readonly (ViewerImage & { caption?: string; })[]"
       },
       {
         "name": "contain",
@@ -2935,12 +2978,19 @@
         "type": "string"
       },
       {
+        "name": "locale",
+        "required": false,
+        "type": "\"es\" | \"en\""
+      },
+      {
         "name": "onCrop",
         "required": true,
         "type": "(png: string) => void"
       }
     ],
-    "variants": []
+    "variants": [
+      "locale"
+    ]
   },
   {
     "slug": "image-viewer",
@@ -3126,6 +3176,16 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "startIcon",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "endIcon",
+        "required": false,
+        "type": "ReactNode"
       },
       {
         "name": "staticLabel",
@@ -3976,6 +4036,11 @@
         "type": "string"
       },
       {
+        "name": "context",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "items",
         "required": true,
         "type": "readonly MenuEntry[]"
@@ -4008,6 +4073,11 @@
       "openChange"
     ],
     "api": [
+      {
+        "name": "context",
+        "required": false,
+        "type": "boolean"
+      },
       {
         "name": "label",
         "required": true,
@@ -4067,6 +4137,11 @@
       "itemClick"
     ],
     "api": [
+      {
+        "name": "context",
+        "required": false,
+        "type": "boolean"
+      },
       {
         "name": "label",
         "required": true,
@@ -4342,6 +4417,11 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "staticLabel",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "formatValue",
@@ -4654,11 +4734,6 @@
         "type": "boolean"
       },
       {
-        "name": "controlSize",
-        "required": false,
-        "type": "\"sm\" | \"md\" | \"lg\""
-      },
-      {
         "name": "hint",
         "required": false,
         "type": "string"
@@ -4684,9 +4759,7 @@
         "type": "string"
       }
     ],
-    "variants": [
-      "controlSize"
-    ]
+    "variants": []
   },
   {
     "slug": "pdf-viewer",
@@ -4782,14 +4855,24 @@
         "type": "string"
       },
       {
-        "name": "staticLabel",
+        "name": "startIcon",
         "required": false,
-        "type": "boolean"
+        "type": "ReactNode"
+      },
+      {
+        "name": "endIcon",
+        "required": false,
+        "type": "ReactNode"
       },
       {
         "name": "controlSize",
         "required": false,
         "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "staticLabel",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "hint",
@@ -4994,6 +5077,11 @@
       },
       {
         "name": "openOnFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "confirmation",
         "required": false,
         "type": "boolean"
       },
@@ -5803,6 +5891,11 @@
         "type": "boolean"
       },
       {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "error",
         "required": false,
         "type": "string"
@@ -5862,6 +5955,11 @@
         "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\""
       },
       {
+        "name": "className",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "initialFocus",
         "required": false,
         "type": "RefObject<HTMLElement | null>"
@@ -5885,10 +5983,16 @@
         "name": "closeLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "side",
+        "required": false,
+        "type": "\"start\" | \"end\""
       }
     ],
     "variants": [
-      "size"
+      "size",
+      "side"
     ]
   },
   {
@@ -6040,6 +6144,11 @@
         "name": "defaultValue",
         "required": false,
         "type": "number"
+      },
+      {
+        "name": "showTicks",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "unit",
@@ -6310,6 +6419,11 @@
     ],
     "api": [
       {
+        "name": "icon",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -6365,6 +6479,11 @@
         "name": "steps",
         "required": true,
         "type": "readonly string[]"
+      },
+      {
+        "name": "renderStep",
+        "required": false,
+        "type": "((index: number) => ReactNode)"
       },
       {
         "name": "descriptions",
@@ -6901,7 +7020,7 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly { id: string; title: string; time: string; tone?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"; description?: ReactNode; }[]"
+        "type": "readonly { id: string; title: string; time: string; tone?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"; icon?: ReactNode; description?: ReactNode; }[]"
       }
     ],
     "variants": [
@@ -7457,6 +7576,11 @@
         "type": "boolean"
       },
       {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "error",
         "required": false,
         "type": "string"
@@ -7732,6 +7856,11 @@
         "type": "string"
       },
       {
+        "name": "headline",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "rejectedLabel",
         "required": false,
         "type": "string"
@@ -7793,6 +7922,11 @@
         "name": "getKey",
         "required": true,
         "type": "(item: T) => Key"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "ReactNode"
       },
       {
         "name": "overscan",

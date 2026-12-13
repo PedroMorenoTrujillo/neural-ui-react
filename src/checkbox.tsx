@@ -1,11 +1,19 @@
 'use client';
-import { useId, type ComponentPropsWithRef } from 'react';
+import {
+  useRef,
+  useLayoutEffect,
+  useImperativeHandle,
+  useId,
+  type ComponentPropsWithRef,
+} from 'react';
 export type CheckboxProps = Omit<
   ComponentPropsWithRef<'input'>,
   'type' | 'children'
-> & { label: string; hint?: string; error?: string };
+> & { indeterminate?: boolean; label: string; hint?: string; error?: string };
 export function Checkbox({
   label,
+  ref,
+  indeterminate = false,
   hint,
   error,
   id,
@@ -15,6 +23,11 @@ export function Checkbox({
 }: CheckboxProps) {
   const uid = useId(),
     field = id ?? uid;
+  const native = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => native.current!, []);
+  useLayoutEffect(() => {
+    if (native.current) native.current.indeterminate = indeterminate;
+  });
   return (
     <div className="neu-checkbox-host">
       <label
@@ -26,12 +39,25 @@ export function Checkbox({
         <input
           type="checkbox"
           {...props}
+          ref={native}
+          aria-checked={indeterminate ? 'mixed' : props['aria-checked']}
           aria-readonly={props.readOnly || undefined}
           onClick={(e) => {
             if (props.readOnly) e.preventDefault();
             props.onClick?.(e);
           }}
-          onChange={props.readOnly ? undefined : props.onChange}
+          onChange={
+            props.readOnly
+              ? undefined
+              : indeterminate
+                ? (event) => {
+                    const control = event.currentTarget;
+                    props.onChange?.(event);
+                    if (control.getAttribute('aria-checked') === 'mixed')
+                      control.indeterminate = true;
+                  }
+                : props.onChange
+          }
           id={field}
           className={['neu-checkbox__input', className]
             .filter(Boolean)
@@ -43,7 +69,12 @@ export function Checkbox({
               .join(' ') || undefined
           }
         />
-        <span className="neu-checkbox__box">
+        <span
+          className={
+            'neu-checkbox__box' +
+            (indeterminate ? ' neu-checkbox__box--mixed' : '')
+          }
+        >
           <svg
             className="neu-checkbox__check"
             viewBox="0 0 12 10"
@@ -54,7 +85,11 @@ export function Checkbox({
             strokeLinejoin="round"
             aria-hidden="true"
           >
-            <path className="neu-checkbox__check-mark" d="M1 5L4.5 8.5L11 1" />
+            <path
+              className="neu-checkbox__check-mark"
+              strokeWidth={1.8}
+              d={indeterminate ? 'M2 5H10' : 'M1 5L4.5 8.5L11 1'}
+            />
           </svg>
         </span>
         <span className="neu-checkbox__label">{label}</span>

@@ -23,10 +23,11 @@ export function Terminal({
   return (
     <form
       className="neu-terminal"
+      aria-label={label}
       onSubmit={(e) => {
         e.preventDefault();
         if (disabled || readOnly || !text.trim()) return;
-        set([...history, prompt + ' ' + text, onCommand(text)]);
+        set([...history, text, onCommand(text)]);
         remember((prev) => [...prev, text]);
         seek(null);
         preserve('');
@@ -34,9 +35,25 @@ export function Terminal({
       }}
     >
       {welcome && <p className="neu-terminal__welcome">{welcome}</p>}
-      <pre role="log" className="neu-terminal__transcript">
-        {history.join('\n')}
-      </pre>
+      <div
+        className="neu-terminal__transcript"
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions text"
+      >
+        {history.map((line, i) =>
+          i % 2 === 0 ? (
+            <div key={i} className="neu-terminal__command">
+              <span className="neu-terminal__prompt">{prompt} </span>
+              <span>{line}</span>
+            </div>
+          ) : (
+            <div key={i} className="neu-terminal__output">
+              {line}
+            </div>
+          ),
+        )}
+      </div>
       <div className="neu-terminal__input-row">
         <span aria-hidden="true" className="neu-terminal__prompt">
           {prompt}

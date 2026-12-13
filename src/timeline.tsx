@@ -6,6 +6,7 @@ export function Timeline({
     title: string;
     time: string;
     tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+    icon?: import('react').ReactNode;
     description?: import('react').ReactNode;
   }[];
 }) {
@@ -19,7 +20,13 @@ export function Timeline({
                 'neu-timeline__dot neu-timeline__dot--' +
                 (item.tone ?? 'neutral')
               }
-            />
+            >
+              {item.icon && (
+                <span className="neu-timeline__dot-icon" aria-hidden="true">
+                  {item.icon}
+                </span>
+              )}
+            </span>
             {i + 1 < items.length && <span className="neu-timeline__line" />}
           </div>
           <div className="neu-timeline__content">

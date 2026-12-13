@@ -120,7 +120,11 @@ export function DashboardGrid({
                   ⠿
                 </span>
               </button>
-              <div className="neu-dg__tile-content">{nodes[id]}</div>
+              <div className="neu-dg__tile-content">
+                <div className="neu-dg__tile-slot" data-slot-id={id}>
+                  {nodes[id]}
+                </div>
+              </div>
             </div>
           ))}
     </div>

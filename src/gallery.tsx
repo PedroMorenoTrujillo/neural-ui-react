@@ -19,7 +19,7 @@ export function Gallery({
     ComponentProps<typeof ImageViewer>,
     'closeLabel' | 'labels' | 'onOpenChange' | 'onTransform'
   > & {
-    images: readonly ViewerImage[];
+    images: readonly (ViewerImage & { caption?: string })[];
     contain?: boolean;
     thumbnailsAtStart?: boolean;
     onImageError?: (img: ViewerImage) => void;
@@ -114,6 +114,9 @@ export function Gallery({
             <span className="neu-gallery__stage-counter" aria-live="polite">
               {index + 1} / {count}
             </span>
+            {img.caption && (
+              <p className="neu-gallery__caption">{img.caption}</p>
+            )}
           </div>
         </div>
         <div

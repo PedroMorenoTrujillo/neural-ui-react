@@ -77,7 +77,9 @@ export function Toolbar({
           {center}
         </div>
       )}
-      {children}
+      {children != null && (
+        <div className="neu-toolbar__actions">{children}</div>
+      )}
       {end != null && (
         <div className="neu-toolbar__section neu-toolbar__section--end">
           {end}

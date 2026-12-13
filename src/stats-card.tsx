@@ -1,9 +1,11 @@
 export function StatsCard({
+  icon,
   label,
   value,
   change,
   comparison,
 }: {
+  icon?: import('react').ReactNode;
   label: string;
   value: string | number;
   change?: number;
@@ -14,6 +16,11 @@ export function StatsCard({
       <div className="neu-stats-card__inner">
         <div className="neu-stats-card__header">
           <span className="neu-stats-card__title">{label}</span>
+          {icon && (
+            <span className="neu-stats-card__icon" aria-hidden="true">
+              {icon}
+            </span>
+          )}
         </div>
         <div className="neu-stats-card__value">{value}</div>
         {change !== undefined && (

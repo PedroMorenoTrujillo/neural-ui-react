@@ -17,6 +17,7 @@ export type UploaderProps = {
   removeLabel?: string;
   chooseLabel?: string;
   description?: string;
+  headline?: string;
   rejectedLabel?: string;
   progress?: number;
 };
@@ -55,6 +56,7 @@ export function Uploader({
   onReject,
   removeLabel = 'Remove',
   chooseLabel = multiple ? 'Choose files' : 'Choose file',
+  headline,
   description = 'Drop a file here or choose it.',
   rejectedLabel = 'File not accepted',
   progress,
@@ -86,34 +88,50 @@ export function Uploader({
   }
   return (
     <div className="neu-uploader-host">
-      <span id={id} className="neu-uploader__label">
+      <label htmlFor={id + '-input'} id={id} className="neu-uploader__label">
         {label}
-      </span>
+      </label>
+      <input
+        tabIndex={-1}
+        id={id + '-input'}
+        className="neu-uploader__native-input"
+        aria-describedby={id + '-description'}
+        aria-invalid={!!rejected.length}
+        ref={field}
+        type="file"
+
+        accept={accept}
+        multiple={multiple}
+        disabled={disabled}
+        onChange={(e) => {
+          select(Array.from(e.target.files ?? []));
+          e.target.value = '';
+        }}
+      />
       <div
         role="group"
         aria-labelledby={id}
         className={cx(
           'neu-uploader',
           disabled && 'neu-uploader--disabled',
+          !!files.length && 'neu-uploader--has-files',
           drag && 'neu-uploader--drag-over',
           !!rejected.length && 'neu-uploader--error',
         )}
       >
-        <input
-          hidden
-          ref={field}
-          type="file"
-          aria-label={label}
-          accept={accept}
-          multiple={multiple}
-          disabled={disabled}
-          onChange={(e) => {
-            select(Array.from(e.target.files ?? []));
-            e.target.value = '';
-          }}
-        />
         <div
           className="neu-uploader__dropzone"
+          role="button"
+          aria-label={label}
+          aria-describedby={id + '-description'}
+          aria-disabled={disabled || undefined}
+          tabIndex={disabled ? -1 : 0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (!e.repeat) choose();
+            }
+          }}
           onClick={choose}
           onDragOver={(e) => {
             e.preventDefault();
@@ -129,12 +147,17 @@ export function Uploader({
             select(Array.from(e.dataTransfer.files));
           }}
         >
-          <span className="neu-uploader__empty-icon">
+          <div className="neu-uploader__empty-icon" aria-hidden="true">
             <Icon name="upload" size={24} />
-          </span>
-          <span id={id + '-description'} className="neu-uploader__description">
-            {description}
-          </span>
+          </div>
+          <div className="neu-uploader__copy">
+            {headline && headline !== chooseLabel && (
+              <p className="neu-uploader__headline">{headline}</p>
+            )}
+            <p id={id + '-description'} className="neu-uploader__description">
+              {description}
+            </p>
+          </div>
         </div>
         <div className="neu-uploader__actions">
           <Button
@@ -153,13 +176,18 @@ export function Uploader({
           </div>
         )}
         {progress != null && !!files.length && (
-          <progress value={clamp(progress)} max={100} aria-label={label} />
+          <div className="neu-uploader__progress">
+            <progress value={clamp(progress)} max={100} aria-label={label} />
+          </div>
         )}
         {!!files.length && (
           <ul className="neu-uploader__list" aria-label={label}>
             {files.map((file, i) => (
               <li className="neu-uploader__item" key={i}>
-                <span className="neu-uploader__item-name">{file.name}</span>
+                <div className="neu-uploader__item-main">
+                  <span className="neu-uploader__item-name">{file.name}</span>
+                  <span className="neu-uploader__item-meta">{file.size} B</span>
+                </div>
                 <button
                   type="button"
                   className="neu-uploader__remove"

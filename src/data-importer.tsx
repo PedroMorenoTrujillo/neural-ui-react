@@ -206,7 +206,7 @@ export function DataImporter(props: DataImporterProps) {
   }
   const problem = issue;
   return (
-    <div className="neu-stack" aria-busy={busy}>
+    <div className="neu-data-importer" aria-busy={busy}>
       <Uploader
         label={label}
         accept=".csv,.tsv,.xlsx"
@@ -237,31 +237,33 @@ export function DataImporter(props: DataImporterProps) {
       )}
       {!!data.length && (
         <>
-          {columns.map((c, i) => (
-            <label key={c.key} className="neu-stack">
-              {c.label}
-              <select
-                className="neu-control"
-                disabled={disabled}
-                required={c.required}
-                value={mapping[i]}
-                onChange={(e) =>
-                  map(
-                    mapping.map((v, n) =>
-                      n === i ? Number(e.target.value) : v,
-                    ),
-                  )
-                }
-              >
-                <option value={-1}>{es ? 'Sin asignar' : 'Unmapped'}</option>
-                {data[0]!.map((name, j) => (
-                  <option key={j} value={j}>
-                    {name || '#' + (j + 1)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
+          <div className="mapping">
+            {columns.map((c, i) => (
+              <label key={c.key} className="neu-stack">
+                {c.label}
+                <select
+                  className="neu-control"
+                  disabled={disabled}
+                  required={c.required}
+                  value={mapping[i]}
+                  onChange={(e) =>
+                    map(
+                      mapping.map((v, n) =>
+                        n === i ? Number(e.target.value) : v,
+                      ),
+                    )
+                  }
+                >
+                  <option value={-1}>{es ? 'Sin asignar' : 'Unmapped'}</option>
+                  {data[0]!.map((name, j) => (
+                    <option key={j} value={j}>
+                      {name || '#' + (j + 1)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
           {duplicate || missing || !indexes.length ? (
             <span role="alert">
               {es

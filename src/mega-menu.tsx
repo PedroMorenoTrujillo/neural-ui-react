@@ -81,9 +81,15 @@ export function MegaMenu({
     const cls = 'neu-mega-menu__' + (root ? 'root' : 'item') + '-action';
     const content = (
       <>
-        {item.icon}
-        {item.label}
-        {item.badge}
+        {item.icon && (
+          <span className="neu-mega-menu__icon" aria-hidden="true">
+            {item.icon}
+          </span>
+        )}
+        <span className="neu-mega-menu__label">{item.label}</span>
+        {item.badge != null && (
+          <span className="neu-mega-menu__badge">{item.badge}</span>
+        )}
       </>
     );
     if (disabled || item.disabled)
@@ -242,9 +248,15 @@ export function MegaMenu({
                       onItemClick?.(item);
                     }}
                   >
-                    {item.icon}
-                    {item.label}
-                    {item.badge}
+                    {item.icon && (
+                      <span className="neu-mega-menu__icon" aria-hidden="true">
+                        {item.icon}
+                      </span>
+                    )}
+                    <span className="neu-mega-menu__label">{item.label}</span>
+                    {item.badge != null && (
+                      <span className="neu-mega-menu__badge">{item.badge}</span>
+                    )}
                     <span className="neu-mega-menu__chevron">
                       <Icon name="down" />
                     </span>
