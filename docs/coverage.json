@@ -4101,9 +4101,86 @@
         "name": "onActivate",
         "required": false,
         "type": "((values: string[]) => void)"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((values: string[]) => void)"
+      },
+      {
+        "name": "searchable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "searchLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "toggleAll",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "toggleAllLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "checkbox",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "header",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "hint",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "loading",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "loadingLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "virtualScroll",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "groupBy",
+        "required": false,
+        "type": "((value: string) => string)"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "loading"
+    ]
   },
   {
     "slug": "mega-menu",
