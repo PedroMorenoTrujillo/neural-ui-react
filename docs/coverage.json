@@ -678,6 +678,11 @@
         "type": "boolean"
       },
       {
+        "name": "fluid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "children",
         "required": true,
         "type": "ReactNode"

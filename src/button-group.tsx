@@ -2,10 +2,12 @@ import type { ReactNode } from 'react';
 export function ButtonGroup({
   label,
   vertical = false,
+  fluid = false,
   children,
 }: {
   label: string;
   vertical?: boolean;
+  fluid?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -13,7 +15,11 @@ export function ButtonGroup({
       role="group"
       aria-label={label}
       className={
-        'neu-button-group' + (vertical ? ' neu-button-group--vertical' : '')
+        'neu-button-group' +
+        (vertical
+          ? ' neu-button-group--vertical'
+          : ' neu-button-group--horizontal') +
+        (fluid ? ' neu-button-group--fluid' : '')
       }
     >
       {children}

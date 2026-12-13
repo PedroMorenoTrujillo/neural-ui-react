@@ -239,26 +239,9 @@
   inline-size: 16px;
   justify-content: center;
 }
-.neu-file-manager > input[type='search'] {
-  height: 36px;
-  min-height: 36px;
-  font-size: 0.875rem;
-}
-.neu-file-manager > input[type='search']::placeholder {
-  color: var(--neu-text-muted);
-}
-.neu-file-manager > .neu-file-manager__actions {
-  margin-block: 4px;
-}
-.neu-file-manager .neu-file-manager__entry > div:first-child {
-  gap: 0.25rem;
-}
 @media (max-width: 480px) {
   .neu-split-button .neu-button {
     min-height: 38px;
-  }
-  .neu-file-manager__actions > .neu-button {
-    min-height: 44px;
   }
 }
 .neu-toggle-group.neu-toggle-group--md .neu-toggle-group__btn {
@@ -271,4 +254,15 @@
     padding-inline: 0.25rem;
     flex: 1 1 auto;
   }
+}
+
+.neu-button-group--vertical.neu-button-group--fluid > .neu-button {
+  flex-basis: auto;
+}
+.neu-button-group--fluid > .neu-button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+  min-height: var(--neu-control-height-md, 36px);
 }
