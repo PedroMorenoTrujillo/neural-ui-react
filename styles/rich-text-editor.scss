@@ -224,6 +224,10 @@
   opacity: 0.72;
 }
 
+.neu-rich-text-editor--disabled .neu-rich-text-editor__variables-label {
+  color: var(--neu-text);
+}
+
 .neu-rich-text-editor--disabled .neu-rich-text-editor__surface {
   cursor: not-allowed;
   background: var(--neu-surface-2, #f8fafc);
