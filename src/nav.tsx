@@ -1,57 +1,205 @@
 'use client';
-export type NavLink = { href: string; label: string };
+import { useId, useRef, type ReactNode } from 'react';
+import { useValue } from './use-value.js';
+import { cx } from './shared.js';
+import { Icon } from './icons.js';
+export type NavLink = {
+  href: string;
+  label: string;
+  icon?: ReactNode;
+  disabled?: boolean;
+};
+export type NavProps = {
+  label: string;
+  items: readonly NavLink[];
+  current?: string;
+  groups?: readonly {
+    label: string;
+    links: readonly NavLink[];
+    icon?: ReactNode;
+  }[];
+  collapsed?: boolean;
+  defaultCollapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  collapsible?: boolean;
+  collapseLabel?: string;
+  expandLabel?: string;
+  brand?: ReactNode;
+  brandIcon?: ReactNode;
+  footer?: ReactNode;
+  trailingItems?: readonly NavLink[];
+};
 export function Nav({
   label,
   items,
   current,
   groups = [],
-  collapsed = false,
-}: {
-  label: string;
-  items: readonly NavLink[];
-  current?: string;
-  groups?: readonly { label: string; links: readonly NavLink[] }[];
-  collapsed?: boolean;
-}) {
+  collapsed: controlled,
+  defaultCollapsed,
+  onCollapsedChange,
+  collapsible = false,
+  collapseLabel = 'Collapse navigation',
+  expandLabel = 'Expand navigation',
+  brand,
+  brandIcon,
+  footer,
+  trailingItems = [],
+}: NavProps) {
+  const [collapsed, toggle] = useValue(
+    {
+      value: controlled,
+      defaultValue: defaultCollapsed,
+      onValueChange: onCollapsedChange,
+    },
+    false,
+  );
+  const id = useId(),
+    nav = useRef<HTMLElement>(null);
+  function link(item: NavLink, child = false) {
+    const active = current === item.href;
+    return (
+      <a
+        key={item.href}
+        href={item.disabled ? undefined : item.href}
+        aria-current={active ? 'page' : undefined}
+        aria-disabled={item.disabled || undefined}
+        aria-label={item.label}
+        title={collapsed ? item.label : undefined}
+        className={
+          child && collapsed
+            ? 'neu-nav__flyout-item'
+            : cx(
+                'neu-nav__item',
+                active && 'neu-nav__item--active',
+                child && 'neu-nav__item--child',
+                item.disabled && 'neu-nav__item--disabled',
+              )
+        }
+      >
+        {(item.icon || (!child && collapsed)) && (
+          <span aria-hidden="true" className="neu-nav__item-icon">
+            {item.icon ?? item.label.slice(0, 1)}
+          </span>
+        )}
+        <span
+          className={child && collapsed ? undefined : 'neu-nav__item-label'}
+        >
+          {item.label}
+        </span>
+      </a>
+    );
+  }
   return (
-    <nav aria-label={label} className="neu-nav__items">
-      {items.map((i) => (
-        <a
-          className={
-            'neu-nav__item' +
-            (current === i.href ? ' neu-nav__item--active' : '')
-          }
-          key={i.href}
-          aria-current={current === i.href ? 'page' : undefined}
-          href={i.href}
-        >
-          <span className="neu-nav__item-label">{i.label}</span>
-        </a>
-      ))}
-      {groups.map((g) => (
-        <details
-          key={g.label}
-          style={{ position: 'relative' }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.currentTarget.open = false;
-              e.currentTarget.querySelector('summary')?.focus();
-            }
-          }}
-          onBlur={(e) => {
-            if (collapsed && !e.currentTarget.contains(e.relatedTarget))
-              e.currentTarget.open = false;
-          }}
-        >
-          <summary className="neu-nav__item">{g.label}</summary>
-          <div
-            className="neu-surface"
-            style={collapsed ? { position: 'absolute', zIndex: 2 } : undefined}
-          >
-            <Nav items={g.links} current={current} label={g.label} />
+    <div
+      className={cx(
+        'neu-nav-wrapper',
+        collapsed && 'neu-nav-wrapper--collapsed',
+      )}
+      style={{ width: 'fit-content' }}
+    >
+      <nav
+        ref={nav}
+        id={id}
+        aria-label={label}
+        className={cx('neu-nav', collapsed && 'neu-nav--collapsed')}
+      >
+        {(brand || brandIcon) && (
+          <div className="neu-nav__brand">
+            {collapsed ? (
+              <span className="neu-nav__brand-icon">{brandIcon}</span>
+            ) : (
+              <span className="neu-nav__brand-content">{brand}</span>
+            )}
           </div>
-        </details>
-      ))}
-    </nav>
+        )}
+        <div className="neu-nav__items">
+          {items.map((i) => link(i))}
+          {groups.map((g) => (
+            <details
+              key={g.label}
+              className="neu-nav__group"
+              onToggle={(e) => {
+                const detail = e.currentTarget;
+                if (!collapsed || !detail.open) return;
+                const popup =
+                  detail.querySelector<HTMLElement>('.neu-nav__flyout');
+                if (!popup) return;
+                const rect = detail.getBoundingClientRect();
+                const left =
+                  getComputedStyle(detail).direction === 'rtl'
+                    ? rect.left - popup.offsetWidth - 6
+                    : rect.right + 6;
+                popup.style.left =
+                  Math.max(
+                    8,
+                    Math.min(innerWidth - popup.offsetWidth - 8, left),
+                  ) + 'px';
+                popup.style.top =
+                  Math.max(
+                    8,
+                    Math.min(innerHeight - popup.offsetHeight - 8, rect.top),
+                  ) + 'px';
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && e.currentTarget.open) {
+                  e.preventDefault();
+                  e.currentTarget.open = false;
+                  e.currentTarget.querySelector('summary')?.focus();
+                }
+              }}
+              onBlur={(e) => {
+                if (collapsed && !e.currentTarget.contains(e.relatedTarget))
+                  e.currentTarget.open = false;
+              }}
+            >
+              <summary
+                className="neu-nav__item neu-nav__item--parent"
+                aria-label={g.label}
+                title={collapsed ? g.label : undefined}
+              >
+                {(g.icon || collapsed) && (
+                  <span className="neu-nav__item-icon" aria-hidden="true">
+                    {g.icon ?? g.label.slice(0, 1)}
+                  </span>
+                )}
+                <span className="neu-nav__item-label">{g.label}</span>
+                <span className="neu-nav__group-chevron">
+                  <Icon name="next" size={14} />
+                </span>
+              </summary>
+              <div
+                className={collapsed ? 'neu-nav__flyout' : 'neu-nav__submenu'}
+              >
+                {collapsed && (
+                  <div className="neu-nav__flyout-title">{g.label}</div>
+                )}
+                {g.links.map((i) => link(i, true))}
+              </div>
+            </details>
+          ))}
+          {trailingItems.map((i) => link(i))}
+        </div>
+        {footer !== undefined && (
+          <div className="neu-nav__footer">{footer}</div>
+        )}
+      </nav>
+      {collapsible && (
+        <button
+          type="button"
+          className="neu-nav__toggle-tab"
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? expandLabel : collapseLabel}
+          aria-controls={id}
+          onClick={() => {
+            nav.current
+              ?.querySelectorAll('details')
+              .forEach((d) => (d.open = false));
+            toggle(!collapsed);
+          }}
+        >
+          <Icon name={collapsed ? 'next' : 'previous'} size={14} />
+        </button>
+      )}
+    </div>
   );
 }

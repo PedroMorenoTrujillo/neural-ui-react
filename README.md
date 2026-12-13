@@ -32,6 +32,14 @@ Usa las rutas por componente para limitar el grafo de imports. Los componentes q
 
 La API React usa props nativas cuando es posible. Los controles que admiten `value`, `defaultValue` y `onValueChange` permiten elegir quién mantiene el estado. `Select` ofrece selección simple con teclado y `NativeSelect` conserva el formulario nativo. Para validación de formularios con el primero, controla el valor y proporciona el error desde tu aplicación. El lector de códigos carga su decodificador al leer una imagen. Los ejemplos de PDF dependen de las capacidades del navegador. La tabla, los controles de fecha, los editores y las vistas de datos avanzadas aún requieren ampliar sus contratos.
 
+## Archivos y vistas guardadas
+
+`Uploader` entrega objetos File con `onFiles`. Acepta una lista controlada con `files`, formatos por extensión o tipo MIME y un tamaño máximo por archivo con `maxBytes`. El valor de `progress` lo calcula la aplicación. La librería no inicia subidas.
+
+`DataImporter` acepta texto CSV o, al recibir `columns`, archivos CSV, TSV y XLSX. En este modo cada columna tiene clave, etiqueta y validación opcional. Se revisan las asignaciones, se muestra una muestra de cinco filas y la aplicación recibe el conjunto validado al confirmar. El límite es de 5 MiB, 100 columnas y 5000 filas más cabecera. La primera hoja XLSX se lee bajo demanda mediante `read-excel-file/browser`.
+
+`SavedViews` admite `views` y `onViewsChange` o un estado inicial con `defaultViews`. Los nombres se comparan ignorando espacios exteriores y mayúsculas. La aplicación decide si conserva o comparte cada vista con `onShare`.
+
 ## Verificación
 
 Con Node 22 ejecuta `npm ci`, `npm test` y `npm pack`. El paquete se mantiene privado. Los scripts de configuración y de inventario se regeneran con `node scripts/configure.mjs` y `npm run build`. Mantén sincronizados los tipos y los estados de [port-status.json](docs/port-status.json).

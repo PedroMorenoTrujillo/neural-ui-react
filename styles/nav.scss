@@ -547,3 +547,11 @@ neu-nav {
     padding: 2px 8px 4px;
   }
 }
+
+.neu-nav__group > summary::-webkit-details-marker {display: none;}
+.neu-nav__group[open] > summary .neu-nav__group-chevron {transform: rotate(90deg);}
+.neu-nav__toggle-tab:dir(rtl) svg, .neu-nav__group:dir(rtl) .neu-nav__group-chevron svg {transform:scaleX(-1);}
+.neu-nav__flyout {margin-inline-start:0;}
+@media (prefers-reduced-motion: reduce) {
+  .neu-nav, .neu-nav *, .neu-nav__toggle-tab {transition:none;}
+}

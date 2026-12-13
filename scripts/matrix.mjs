@@ -47,8 +47,14 @@ const matrix = catalog.components.map(
       .getCallSignatures()[0];
     const param = signature.getParameters()[0],
       props = checker.getTypeOfSymbolAtLocation(param, file);
-    const api = props
-      .getProperties()
+    // A union only exposes common keys through getProperties. Include the
+    // case-specific inputs in the catalogue while preserving their optionality.
+    const allProps = new Map(props.getProperties().map((p) => [p.name, p]));
+    if (props.isUnion())
+      for (const branch of props.types)
+        for (const field of branch.getProperties())
+          if (!allProps.has(field.name)) allProps.set(field.name, field);
+    const api = Array.from(allProps.values())
       .filter((p) =>
         p.declarations?.some(
           (d) => !d.getSourceFile().fileName.includes('node_modules'),
@@ -56,7 +62,8 @@ const matrix = catalog.components.map(
       )
       .map((p) => ({
         name: p.name,
-        required: !(p.flags & ts.SymbolFlags.Optional),
+        required:
+          !!props.getProperty(p.name) && !(p.flags & ts.SymbolFlags.Optional),
         type: checker
           .typeToString(
             checker.getTypeOfSymbolAtLocation(p, file),

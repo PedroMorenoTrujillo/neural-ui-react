@@ -555,6 +555,7 @@
     "./styles/radio.css": "./dist/radio.css",
     "./styles/rating.css": "./dist/rating.css",
     "./styles/rich-text-editor.css": "./dist/rich-text-editor.css",
+    "./styles/saved-views.css": "./dist/saved-views.css",
     "./styles/scheduler.css": "./dist/scheduler.css",
     "./styles/select.css": "./dist/select.css",
     "./styles/skeleton.css": "./dist/skeleton.css",
@@ -595,6 +596,7 @@
   },
   "dependencies": {
     "@zxing/library": "^0.21.3",
-    "qrcode-generator": "^2.0.4"
+    "qrcode-generator": "^2.0.4",
+    "read-excel-file": "9.3.26"
   }
 }

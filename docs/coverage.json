@@ -1369,6 +1369,21 @@
         "name": "embedded",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "children",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "value",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "label",
+        "required": false,
+        "type": "string"
       }
     ],
     "variants": []
@@ -1563,9 +1578,26 @@
         "name": "onClose",
         "required": false,
         "type": "(() => void)"
+      },
+      {
+        "name": "children",
+        "required": false,
+        "type": "((trigger: ReactNode) => ReactNode)"
+      },
+      {
+        "name": "triggerContent",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "dashboard-grid",
@@ -1650,12 +1682,35 @@
         "type": "string"
       },
       {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "locale",
+        "required": false,
+        "type": "\"es\" | \"en\""
+      },
+      {
+        "name": "editable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "columns",
+        "required": false,
+        "type": "readonly ImportColumn[]"
+      },
+      {
         "name": "onImport",
         "required": true,
-        "type": "(rows: string[][]) => void"
+        "type": "((rows: string[][]) => void) | ((rows: Record<string, string>[]) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled",
+      "locale"
+    ]
   },
   {
     "slug": "data-view",
@@ -3667,12 +3722,57 @@
       {
         "name": "groups",
         "required": false,
-        "type": "readonly { label: string; links: readonly NavLink[]; }[]"
+        "type": "readonly { label: string; links: readonly NavLink[]; icon?: ReactNode; }[]"
       },
       {
         "name": "collapsed",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "defaultCollapsed",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onCollapsedChange",
+        "required": false,
+        "type": "((collapsed: boolean) => void)"
+      },
+      {
+        "name": "collapsible",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "collapseLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "expandLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "brand",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "brandIcon",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "trailingItems",
+        "required": false,
+        "type": "readonly NavLink[]"
       }
     ],
     "variants": []
@@ -4697,9 +4797,51 @@
         "name": "onApply",
         "required": true,
         "type": "(v: T) => void"
+      },
+      {
+        "name": "views",
+        "required": false,
+        "type": "readonly SavedView<T>[]"
+      },
+      {
+        "name": "defaultViews",
+        "required": false,
+        "type": "readonly SavedView<T>[]"
+      },
+      {
+        "name": "onViewsChange",
+        "required": false,
+        "type": "((views: readonly SavedView<T>[]) => void)"
+      },
+      {
+        "name": "onShare",
+        "required": false,
+        "type": "((view: SavedView<T>) => void)"
+      },
+      {
+        "name": "removeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "shareLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "duplicateLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "scheduler",
@@ -6604,18 +6746,64 @@
         "type": "boolean"
       },
       {
+        "name": "maxBytes",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "files",
+        "required": false,
+        "type": "File[]"
+      },
+      {
+        "name": "defaultFiles",
+        "required": false,
+        "type": "File[]"
+      },
+      {
         "name": "onFiles",
         "required": true,
         "type": "(files: File[]) => void"
       },
       {
+        "name": "onReject",
+        "required": false,
+        "type": "((files: File[]) => void)"
+      },
+      {
         "name": "removeLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "chooseLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "description",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "rejectedLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "progress",
+        "required": false,
+        "type": "number"
       }
     ],
     "variants": [
-      "multiple"
+      "multiple",
+      "disabled"
     ]
   },
   {
