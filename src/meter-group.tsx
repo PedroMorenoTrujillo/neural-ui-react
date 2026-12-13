@@ -1,41 +1,74 @@
+export type MeterGroupProps = {
+  label: string;
+  items: readonly { label: string; value: number; color?: string }[];
+  total?: number;
+  height?: number;
+  rounded?: boolean;
+  showLegend?: boolean;
+};
 export function MeterGroup({
   label,
   items,
-}: {
-  label: string;
-  items: readonly { label: string; value: number; color: string }[];
-}) {
-  const sum = items.reduce((s, i) => s + Math.max(0, i.value), 0);
+  total = 0,
+  height = 12,
+  rounded = true,
+  showLegend = true,
+}: MeterGroupProps) {
+  const values = items.map((i) =>
+      Number.isFinite(i.value) ? Math.max(0, i.value) : 0,
+    ),
+    sum = values.reduce((s, v) => s + v, 0);
+  const max = Math.max(sum, Number.isFinite(total) ? total : 0) || 1;
+  const percent = values.map((v) => (v / max) * 100);
   return (
     <div
-      className="neu-meter-group"
-      style={{ width: '100%' }}
+      className={
+        'neu-meter-group' + (rounded ? ' neu-meter-group--rounded' : '')
+      }
       role="group"
       aria-label={label}
     >
-      <div className="neu-meter-group__bar">
-        {items.map((i) => (
+      <div
+        className="neu-meter-group__bar"
+        style={{ height: Math.max(1, height) }}
+        role="meter"
+        aria-label={label}
+        aria-valuenow={sum}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuetext={items
+          .map((item, i) => item.label + ' ' + Math.round(percent[i]!) + '%')
+          .join(', ')}
+      >
+        {items.map((item, i) => (
           <span
-            key={i.label}
+            key={item.label}
+            data-index={i % 5}
             className="neu-meter-group__segment"
-            style={{
-              background: i.color,
-              width: (100 * Math.max(0, i.value)) / (sum || 1) + '%',
-            }}
+            style={{ background: item.color, width: percent[i] + '%' }}
           />
         ))}
       </div>
-      <ul className="neu-meter-group__legend">
-        {items.map((i) => (
-          <li key={i.label} className="neu-meter-group__legend-item">
-            <span
-              className="neu-meter-group__legend-dot"
-              style={{ background: i.color }}
-            />
-            {i.label} {i.value}
-          </li>
-        ))}
-      </ul>
+      {showLegend && (
+        <ul className="neu-meter-group__legend">
+          {items.map((item, i) => (
+            <li className="neu-meter-group__legend-item" key={item.label}>
+              <span
+                aria-hidden="true"
+                data-index={i % 5}
+                className="neu-meter-group__legend-dot"
+                style={{ background: item.color }}
+              />
+              <span className="neu-meter-group__legend-label">
+                {item.label}
+              </span>
+              <span className="neu-meter-group__legend-value">
+                {Math.round(percent[i]!)}%
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

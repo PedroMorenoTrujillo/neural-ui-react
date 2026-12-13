@@ -110,3 +110,9 @@ neu-rating[hidden] {
   width: 22px;
   height: 22px;
 }
+
+
+.neu-rating--range{position:relative;flex-wrap:nowrap}
+.neu-rating--range input[type=range]{position:absolute;inset:0;cursor:pointer;margin:0;inline-size:100%;block-size:100%;opacity:0}
+.neu-rating--range:has(input:focus-visible),.neu-rating__star:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.neu-rating--range .neu-rating__item{pointer-events:none}

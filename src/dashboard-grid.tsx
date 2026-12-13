@@ -6,11 +6,13 @@ export function DashboardGrid({
   children,
   minWidth = 200,
   moveLabels,
+  titles,
   ...state
 }: State<readonly number[]> & {
   children: ReactNode;
   minWidth?: number;
   moveLabels?: readonly string[];
+  titles?: readonly string[];
 }) {
   const nodes = Children.toArray(children),
     all = nodes.map((_, i) => i);
@@ -45,10 +47,41 @@ export function DashboardGrid({
       {!moveLabels
         ? children
         : order.map((id, i) => (
-            <div key={id} className="neu-stack">
+            <div
+              key={id}
+              className="neu-dg__tile"
+              onDragOver={(e) => {
+                if (grabbed.current !== null) e.preventDefault();
+              }}
+              onDrop={(e) => {
+                const selected = grabbed.current;
+                if (selected === null) return;
+                e.preventDefault();
+                const next = order.slice();
+                next.splice(order.indexOf(selected), 1);
+                next.splice(i, 0, selected);
+                end(false);
+                set(next);
+              }}
+            >
               <button
                 type="button"
-                className="neu-action"
+                className="neu-dg__tile-handle"
+                aria-label={
+                  (moveLabels[id] ?? String(id + 1)) +
+                  ' · ' +
+                  (i + 1) +
+                  '/' +
+                  order.length
+                }
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', String(id));
+                  grabbed.current = id;
+                  edit(order);
+                }}
+                onDragEnd={() => end(false)}
                 aria-pressed={draft !== undefined && grabbed.current === id}
                 onClick={() => {
                   if (draft) end(true);
@@ -80,9 +113,14 @@ export function DashboardGrid({
                   }
                 }}
               >
-                {moveLabels[id] ?? id + 1} · {i + 1}/{order.length}
+                <span className="neu-dg__tile-title">
+                  {titles?.[id] ?? moveLabels[id] ?? id + 1}
+                </span>
+                <span className="neu-dg__handle-icon" aria-hidden="true">
+                  ⠿
+                </span>
               </button>
-              {nodes[id]}
+              <div className="neu-dg__tile-content">{nodes[id]}</div>
             </div>
           ))}
     </div>

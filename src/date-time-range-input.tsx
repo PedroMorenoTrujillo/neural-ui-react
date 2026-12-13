@@ -3,6 +3,17 @@ import { DateInput } from './date-input.js';
 import { useValue } from './use-value.js';
 import type { State } from './shared.js';
 export type DateRange = readonly [string, string];
+export type DateTimeRangeInputProps = State<DateRange> & {
+  label: string;
+  startLabel: string;
+  endLabel: string;
+  min?: string;
+  max?: string;
+  locale?: 'es' | 'en';
+  required?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+};
 export function DateTimeRangeInput({
   label,
   startLabel,
@@ -10,56 +21,45 @@ export function DateTimeRangeInput({
   min,
   max,
   locale = 'en',
+  required,
+  disabled,
+  readOnly,
   ...state
-}: State<DateRange> & {
-  label: string;
-  startLabel: string;
-  endLabel: string;
-  locale?: 'es' | 'en';
-  min?: string;
-  max?: string;
-}) {
+}: DateTimeRangeInputProps) {
   const [range, set] = useValue<DateRange>(state, ['', '']);
   return (
-    <fieldset className="neu-row neu-surface">
+    <fieldset className="neu-date-time-range-input" disabled={disabled}>
       <legend>{label}</legend>
-      {([0, 1] as const).map((i) => {
-        const date = range[i].slice(0, 10),
-          time = range[i].slice(11),
-          low = i === 1 && range[0] ? range[0] : min,
-          high = i === 0 && range[1] ? range[1] : max;
-        const title = i === 0 ? startLabel : endLabel;
-        function update(day: string, hour: string) {
-          let value = day ? day + 'T' + (hour || '00:00') : '';
-          if (value && low && value < low) value = low;
-          if (high && value > high) value = high;
-          set(i === 0 ? [value, range[1]] : [range[0], value]);
-        }
-        return (
-          <div className="neu-stack" key={i}>
+      <div className="neu-date-time-range-input__controls">
+        {([0, 1] as const).map((i) => {
+          const low = i === 1 && range[0] ? range[0] : min,
+            high = i === 0 && range[1] ? range[1] : max;
+          return (
             <DateInput
+              key={i}
+              label={i === 0 ? startLabel : endLabel}
               locale={locale}
-              label={title}
-              value={date}
+              required={required}
+              disabled={disabled}
+              readOnly={readOnly}
+              staticLabel
+              includeTime
+              value={range[i]}
               min={low?.slice(0, 10)}
               max={high?.slice(0, 10)}
-              onValueChange={(d) => update(d, time)}
+              onValueChange={(next) => {
+                const value =
+                  next && low && next < low
+                    ? low
+                    : high && next > high
+                      ? high
+                      : next;
+                set(i === 0 ? [value, range[1]] : [range[0], value]);
+              }}
             />
-            <label>
-              {title} · {locale === 'es' ? 'Hora' : 'Time'}{' '}
-              <input
-                type="time"
-                className="neu-control"
-                value={time}
-                disabled={!date}
-                min={low?.startsWith(date) ? low.slice(11) : undefined}
-                max={high?.startsWith(date) ? high.slice(11) : undefined}
-                onChange={(e) => update(date, e.target.value)}
-              />
-            </label>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </fieldset>
   );
 }

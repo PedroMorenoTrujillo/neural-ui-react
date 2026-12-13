@@ -283,6 +283,16 @@
         "type": "\"circle\" | \"square\""
       },
       {
+        "name": "statusLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "color",
+        "required": false,
+        "type": "\"blue\" | \"green\" | \"amber\" | \"red\" | \"violet\" | \"slate\""
+      },
+      {
         "name": "status",
         "required": false,
         "type": "\"online\" | \"offline\" | \"busy\" | \"away\""
@@ -291,6 +301,7 @@
     "variants": [
       "size",
       "shape",
+      "color",
       "status"
     ]
   },
@@ -976,9 +987,36 @@
         "name": "labels",
         "required": true,
         "type": "[string, string]"
+      },
+      {
+        "name": "label",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "placeholder",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "backLabel",
+        "required": false,
+        "type": "string"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "checkbox",
@@ -1731,6 +1769,11 @@
         "name": "moveLabels",
         "required": false,
         "type": "readonly string[]"
+      },
+      {
+        "name": "titles",
+        "required": false,
+        "type": "readonly string[]"
       }
     ],
     "variants": []
@@ -2003,6 +2046,16 @@
         "type": "Partial<DateLabels>"
       },
       {
+        "name": "includeTime",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "staticLabel",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "hint",
         "required": false,
         "type": "string"
@@ -2102,11 +2155,6 @@
         "type": "string"
       },
       {
-        "name": "locale",
-        "required": false,
-        "type": "\"es\" | \"en\""
-      },
-      {
         "name": "min",
         "required": false,
         "type": "string"
@@ -2115,10 +2163,31 @@
         "name": "max",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "locale",
+        "required": false,
+        "type": "\"es\" | \"en\""
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
       }
     ],
     "variants": [
-      "locale"
+      "locale",
+      "disabled"
     ]
   },
   {
@@ -2419,6 +2488,16 @@
         "name": "defaultCollapsed",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "collapsed",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onCollapsedChange",
+        "required": false,
+        "type": "((value: boolean) => void)"
       }
     ],
     "variants": []
@@ -3688,12 +3767,55 @@
         "type": "string"
       },
       {
+        "name": "toggleLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "items",
+        "required": false,
+        "type": "readonly MegaMenuItem[]"
+      },
+      {
         "name": "groups",
-        "required": true,
-        "type": "readonly { title: string; links: readonly NavLink[]; }[]"
+        "required": false,
+        "type": "readonly MegaMenuGroup[]"
+      },
+      {
+        "name": "orientation",
+        "required": false,
+        "type": "\"horizontal\" | \"vertical\""
+      },
+      {
+        "name": "breakpoint",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "scrollHeight",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onItemClick",
+        "required": false,
+        "type": "((item: MegaMenuItem) => void)"
+      },
+      {
+        "name": "onMobileActiveChange",
+        "required": false,
+        "type": "((value: boolean) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "orientation",
+      "disabled"
+    ]
   },
   {
     "slug": "mention",
@@ -3938,7 +4060,27 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly { label: string; value: number; color: string; }[]"
+        "type": "readonly { label: string; value: number; color?: string; }[]"
+      },
+      {
+        "name": "total",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "height",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "rounded",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showLegend",
+        "required": false,
+        "type": "boolean"
       }
     ],
     "variants": []
@@ -4045,7 +4187,7 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly { id: string; text: string; read: boolean; }[]"
+        "type": "readonly NotificationItem[]"
       },
       {
         "name": "label",
@@ -4056,6 +4198,46 @@
         "name": "onRead",
         "required": true,
         "type": "(id: string) => void"
+      },
+      {
+        "name": "onRemove",
+        "required": false,
+        "type": "((id: string) => void)"
+      },
+      {
+        "name": "onReadAll",
+        "required": false,
+        "type": "(() => void)"
+      },
+      {
+        "name": "onClear",
+        "required": false,
+        "type": "(() => void)"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "readAllLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "removeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "clearLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "unreadLabel",
+        "required": false,
+        "type": "string"
       }
     ],
     "variants": []
@@ -4779,10 +4961,26 @@
         "name": "tone",
         "required": false,
         "type": "Tone"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "showValue",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "indeterminate",
+        "required": false,
+        "type": "boolean"
       }
     ],
     "variants": [
-      "tone"
+      "tone",
+      "size"
     ]
   },
   {
@@ -4978,6 +5176,31 @@
         "name": "disabled",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "step",
+        "required": false,
+        "type": "1 | 0.5"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "name",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "formatValue",
+        "required": false,
+        "type": "((value: number) => string)"
       }
     ],
     "variants": [
@@ -5281,11 +5504,6 @@
     ],
     "api": [
       {
-        "name": "children",
-        "required": true,
-        "type": "ReactNode"
-      },
-      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -5293,10 +5511,22 @@
       {
         "name": "height",
         "required": false,
-        "type": "number"
+        "type": "string | number"
+      },
+      {
+        "name": "masked",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "axis",
+        "required": false,
+        "type": "\"both\" | \"x\" | \"y\""
       }
     ],
-    "variants": []
+    "variants": [
+      "axis"
+    ]
   },
   {
     "slug": "scroll-top",
@@ -6046,12 +6276,29 @@
         "type": "readonly string[]"
       },
       {
+        "name": "descriptions",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "linear",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "switch",
@@ -6588,6 +6835,16 @@
         "type": "string"
       },
       {
+        "name": "periods",
+        "required": true,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "rows",
+        "required": true,
+        "type": "readonly TimelineRow[]"
+      },
+      {
         "name": "selected",
         "required": false,
         "type": "string"
@@ -6598,17 +6855,29 @@
         "type": "((label: string) => void)"
       },
       {
-        "name": "periods",
-        "required": true,
-        "type": "readonly string[]"
+        "name": "slot",
+        "required": false,
+        "type": "readonly [string, string]"
       },
       {
-        "name": "rows",
-        "required": true,
-        "type": "readonly { label: string; start: number; end: number; }[]"
+        "name": "onSlot",
+        "required": false,
+        "type": "((row: string, period: string) => void)"
+      },
+      {
+        "name": "stickyLabels",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "density",
+        "required": false,
+        "type": "\"compact\" | \"normal\" | \"relaxed\""
       }
     ],
-    "variants": []
+    "variants": [
+      "density"
+    ]
   },
   {
     "slug": "toast-container",
@@ -6727,11 +6996,71 @@
       },
       {
         "name": "children",
-        "required": true,
+        "required": false,
         "type": "ReactNode"
+      },
+      {
+        "name": "start",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "center",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "end",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "secondary",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "tone",
+        "required": false,
+        "type": "Tone"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "Size"
+      },
+      {
+        "name": "variant",
+        "required": false,
+        "type": "\"solid\" | \"ghost\" | \"soft\""
+      },
+      {
+        "name": "density",
+        "required": false,
+        "type": "\"compact\" | \"normal\" | \"relaxed\""
+      },
+      {
+        "name": "bordered",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "shadow",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "wrap",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "tone",
+      "size",
+      "variant",
+      "density"
+    ]
   },
   {
     "slug": "tooltip",

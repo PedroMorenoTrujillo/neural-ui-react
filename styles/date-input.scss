@@ -1107,3 +1107,6 @@ $drum-item-h: 36px;
 
 // ---- Sizes / Tamaños ----------------------------------------
 // sm: 36px | md: 48px (default) | lg: 56px
+
+.neu-date-time-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;color:var(--neu-text)}
+.neu-date-time-choice input{font:inherit;background:var(--neu-surface);border:1px solid var(--neu-border);padding:4px;border-radius:var(--neu-radius);color:inherit}

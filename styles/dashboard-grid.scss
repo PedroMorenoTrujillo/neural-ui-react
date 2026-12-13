@@ -118,3 +118,6 @@
   .neu-dg__tile,
   .cdk-drag-animating { transition: none; }
 }
+
+.neu-dg__tile-handle:focus-visible{outline:2px solid var(--neu-text);outline-offset:-3px}
+.neu-dg__tile-handle[aria-pressed=true]{background:var(--neu-primary-alpha)}

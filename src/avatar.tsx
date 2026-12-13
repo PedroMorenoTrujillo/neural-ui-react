@@ -6,22 +6,32 @@ export function Avatar({
   size = 'md',
   shape = 'circle',
   status,
+  statusLabel,
+  color,
 }: {
   name: string;
   src?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   shape?: 'circle' | 'square';
+  statusLabel?: string;
+  color?: 'blue' | 'green' | 'amber' | 'red' | 'violet' | 'slate';
   status?: 'online' | 'offline' | 'busy' | 'away';
 }) {
   const [broken, set] = useState<string>();
   return (
     <span
       role="img"
-      aria-label={[name, status].filter(Boolean).join(', ')}
+      aria-label={[name, statusLabel ?? status].filter(Boolean).join(', ')}
       className="neu-avatar-host"
     >
       <span
-        className={'neu-avatar neu-avatar--' + shape + ' neu-avatar--' + size}
+        className={
+          'neu-avatar neu-avatar--' +
+          shape +
+          ' neu-avatar--' +
+          size +
+          (color ? ' neu-avatar--' + color : '')
+        }
       >
         {src && src !== broken ? (
           <img

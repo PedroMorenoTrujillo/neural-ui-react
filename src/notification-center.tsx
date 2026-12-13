@@ -1,40 +1,163 @@
 'use client';
+import { useState, useRef, useId, useEffect } from 'react';
+import { Icon } from './icons.js';
+export type NotificationItem = {
+  id: string;
+  text: string;
+  read: boolean;
+  title?: string;
+  timestamp?: string;
+};
+export type NotificationCenterProps = {
+  items: readonly NotificationItem[];
+  label: string;
+  onRead: (id: string) => void;
+  onRemove?: (id: string) => void;
+  onReadAll?: () => void;
+  onClear?: () => void;
+  emptyLabel?: string;
+  readAllLabel?: string;
+  removeLabel?: string;
+  clearLabel?: string;
+  unreadLabel?: string;
+};
 export function NotificationCenter({
   items,
   label,
   onRead,
-}: {
-  items: readonly { id: string; text: string; read: boolean }[];
-  label: string;
-  onRead: (id: string) => void;
-}) {
+  onRemove,
+  onReadAll,
+  onClear,
+  emptyLabel = 'No notifications',
+  readAllLabel = 'Mark all read',
+  removeLabel = 'Remove',
+  clearLabel = 'Clear all',
+  unreadLabel = 'Unread',
+}: NotificationCenterProps) {
+  const trigger = useRef<HTMLButtonElement>(null),
+    root = useRef<HTMLDivElement>(null),
+    [open, set] = useState(false),
+    id = useId();
+  const count = items.filter((i) => !i.read).length;
+  useEffect(() => {
+    if (!open) return;
+    function outside(e: PointerEvent) {
+      if (e.target instanceof Node && !root.current?.contains(e.target))
+        set(false);
+    }
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [open]);
   return (
-    <details
+    <div
+      className="neu-nc"
+      ref={root}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) set(false);
+      }}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && e.currentTarget.open) {
-          e.currentTarget.open = false;
-          e.currentTarget.querySelector('summary')?.focus();
+        if (open && e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          set(false);
+          trigger.current?.focus();
         }
       }}
-      className="neu-surface"
     >
-      <summary>
-        {label} ({items.filter((i) => !i.read).length})
-      </summary>
-      <ul>
-        {items.map((i) => (
-          <li key={i.id}>
-            <button
-              className="neu-action"
-              type="button"
-              disabled={i.read}
-              onClick={() => onRead(i.id)}
-            >
-              {i.text} {i.read ? '✓' : ''}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </details>
+      <button
+        type="button"
+        className="neu-nc__bell"
+        ref={trigger}
+        aria-label={label + ' · ' + unreadLabel + ' ' + count}
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => set(!open)}
+      >
+        <Icon name="bell" size={18} />
+        {count > 0 && (
+          <span aria-hidden="true" className="neu-nc__badge">
+            {count > 99 ? '99+' : count}
+          </span>
+        )}
+      </button>
+      {open && (
+        <section aria-label={label} id={id} className="neu-nc__panel">
+          <div className="neu-nc__panel-header">
+            <span className="neu-nc__panel-title">{label}</span>
+            <div className="neu-nc__panel-actions">
+              {onReadAll && (
+                <button
+                  type="button"
+                  className="neu-nc__action-btn"
+                  onClick={onReadAll}
+                >
+                  {readAllLabel}
+                </button>
+              )}
+              {onClear && (
+                <button
+                  type="button"
+                  className="neu-nc__action-btn"
+                  onClick={onClear}
+                >
+                  {clearLabel}
+                </button>
+              )}
+            </div>
+          </div>
+          {items.length === 0 ? (
+            <div role="status" className="neu-nc__empty">
+              {emptyLabel}
+            </div>
+          ) : (
+            <ul className="neu-nc__list">
+              {items.map((item) => (
+                <li
+                  key={item.id}
+                  className={
+                    'neu-nc__item' + (!item.read ? ' neu-nc__item--unread' : '')
+                  }
+                >
+                  <button
+                    className="neu-nc__item-body"
+                    type="button"
+                    aria-pressed={item.read}
+                    onClick={() => {
+                      if (!item.read) onRead(item.id);
+                    }}
+                  >
+                    {item.title && (
+                      <span className="neu-nc__item-title">{item.title}</span>
+                    )}
+                    <span className="neu-nc__item-msg">{item.text}</span>
+                    {item.timestamp && (
+                      <time
+                        className="neu-nc__item-time"
+                        dateTime={item.timestamp}
+                      >
+                        {item.timestamp}
+                      </time>
+                    )}
+                  </button>
+                  {onRemove && (
+                    <button
+                      className="neu-nc__item-close"
+                      type="button"
+                      aria-label={removeLabel + ' ' + item.text}
+                      onClick={() => {
+                        trigger.current?.focus();
+                        onRemove(item.id);
+                      }}
+                    >
+                      <Icon name="close" />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </div>
   );
 }

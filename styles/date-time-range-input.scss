@@ -1,0 +1,4 @@
+.neu-date-time-range-input{padding:0;margin:0;border:none;min-inline-size:0;container-type:inline-size}
+.neu-date-time-range-input legend{font-weight:600;margin-block-end:12px;padding:0;color:var(--neu-text)}
+.neu-date-time-range-input__controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@container(max-width:34rem){.neu-date-time-range-input__controls{grid-template-columns:1fr}}

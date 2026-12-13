@@ -4,8 +4,17 @@ import { clamp, type State } from './shared.js';
 export function Stepper({
   label,
   steps,
+  descriptions,
+  disabled,
+  linear = false,
   ...state
-}: State<number> & { steps: readonly string[]; label: string }) {
+}: State<number> & {
+  steps: readonly string[];
+  descriptions?: readonly string[];
+  disabled?: boolean;
+  linear?: boolean;
+  label: string;
+}) {
   const [current, set] = useValue(state, 0);
   const active = clamp(current, 0, steps.length - 1);
   return (
@@ -18,7 +27,7 @@ export function Stepper({
               (i === active
                 ? ' neu-stepper__step--active'
                 : i < active
-                  ? ' neu-stepper__step--done'
+                  ? ' neu-stepper__step--completed'
                   : '')
             }
             key={s}
@@ -26,14 +35,27 @@ export function Stepper({
             <button
               type="button"
               className="neu-stepper__step-btn"
+              disabled={disabled || (linear && i > active + 1)}
               aria-current={active === i ? 'step' : undefined}
               onClick={() => set(i)}
             >
               <span className="neu-stepper__indicator">
-                {i < active ? '✓' : i + 1}
+                {i < active ? (
+                  <>
+                    <span aria-hidden="true">✓</span>
+                    <span className="neu-stepper__position">{i + 1}</span>
+                  </>
+                ) : (
+                  i + 1
+                )}
               </span>
               <span className="neu-stepper__step-info">
                 <span className="neu-stepper__step-label">{s}</span>
+                {descriptions?.[i] && (
+                  <span className="neu-stepper__step-desc">
+                    {descriptions[i]}
+                  </span>
+                )}
               </span>
             </button>
             {i < steps.length - 1 && (

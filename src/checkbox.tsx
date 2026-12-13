@@ -48,6 +48,10 @@ export function Checkbox({
             className="neu-checkbox__check"
             viewBox="0 0 12 10"
             fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
             aria-hidden="true"
           >
             <path className="neu-checkbox__check-mark" d="M1 5L4.5 8.5L11 1" />

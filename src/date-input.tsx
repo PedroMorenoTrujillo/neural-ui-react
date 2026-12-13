@@ -65,6 +65,8 @@ export type DateInputProps = State<string> & {
   name?: string;
   locale?: 'es' | 'en';
   labels?: Partial<DateLabels>;
+  includeTime?: boolean;
+  staticLabel?: boolean;
   hint?: string;
   error?: string;
   min?: string;
@@ -115,6 +117,8 @@ export function DateInput({
   required,
   disabled,
   readOnly,
+  includeTime = false,
+  staticLabel = false,
   ...state
 }: DateInputProps) {
   const eu = locale === 'es';
@@ -140,7 +144,9 @@ export function DateInput({
     field = id ?? uid,
     panel = uid + '-calendar',
     input = useRef<HTMLInputElement>(null);
-  const [value, set] = useValue(state, ''),
+  const [raw, set] = useValue(state, ''),
+    value = includeTime ? raw.slice(0, 10) : raw,
+    time = includeTime ? raw.slice(11, 16) : '',
     [draft, edit] = useState<string>(),
     [invalid, flag] = useState(false),
     [cursor, move] = useState(''),
@@ -157,20 +163,30 @@ export function DateInput({
   const offset = (day: string) => (utc(day).getUTCDay() + 6) % 7;
   const first = start ? shift(start, -offset(start)) : '';
   const message = error || (invalid ? words.invalid : undefined);
-  function commit(s: string) {
+  function commit(s: string, hour = time) {
     if (s && (!valid(s) || s !== restrict(s))) {
       flag(true);
       return;
     }
     flag(false);
     edit(undefined);
-    if (s !== value) set(s);
+    const next = s && includeTime ? s + 'T' + (hour || '00:00') : s;
+    if (next !== raw) set(next);
   }
   function parse() {
     if (draft === undefined) return;
-    const [a, b, y] = draft.split('/');
+    const [day, hour, ...extra] = draft.trim().split(/,\s*|\s+/);
+    const [a, b, y] = (day ?? '').split('/');
     if (!draft.trim()) return commit('');
-    if (!a || !b || !y || draft.split('/').length !== 3) {
+    if (
+      !a ||
+      !b ||
+      !y ||
+      day?.split('/').length !== 3 ||
+      extra.length ||
+      (hour !== undefined &&
+        (!includeTime || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hour)))
+    ) {
       flag(true);
       return;
     }
@@ -180,6 +196,7 @@ export function DateInput({
         (eu ? b : a).padStart(2, '0') +
         '-' +
         (eu ? a : b).padStart(2, '0'),
+      hour,
     );
   }
   function close() {
@@ -240,13 +257,20 @@ export function DateInput({
     >
       <div
         className={cx(
-          'neu-date-input neu-date-input--float',
+          staticLabel
+            ? 'neu-date-input'
+            : 'neu-date-input neu-date-input--float',
           (!!value || draft !== undefined) && 'neu-date-input--has-value',
           open && 'neu-date-input--open',
           disabled && 'neu-date-input--disabled',
           !!message && 'neu-date-input--error',
         )}
       >
+        {staticLabel && (
+          <label className="neu-date-input__label" htmlFor={field}>
+            {label}
+          </label>
+        )}
         <div className="neu-date-input__trigger">
           <svg
             className="neu-date-input__icon"
@@ -276,7 +300,11 @@ export function DateInput({
             readOnly={readOnly}
             required={required}
             id={field}
-            value={draft ?? display(value, eu)}
+            value={
+              draft ??
+              display(value, eu) +
+                (includeTime && value ? ', ' + (time || '00:00') : '')
+            }
             onChange={(e) => {
               edit(e.target.value);
               flag(false);
@@ -297,12 +325,7 @@ export function DateInput({
             }}
           />
           {name && (
-            <input
-              type="hidden"
-              name={name}
-              disabled={disabled}
-              value={value}
-            />
+            <input type="hidden" name={name} disabled={disabled} value={raw} />
           )}
           {(!!value || !!draft) && !readOnly && (
             <button
@@ -326,9 +349,11 @@ export function DateInput({
           >
             <Icon name="down" />
           </button>
-          <label htmlFor={field} className="neu-date-input__float-label">
-            {label}
-          </label>
+          {!staticLabel && (
+            <label htmlFor={field} className="neu-date-input__float-label">
+              {label}
+            </label>
+          )}
         </div>
         {open && (
           <div
@@ -437,6 +462,18 @@ export function DateInput({
                 ))}
               </div>
             </div>
+            {includeTime && (
+              <label className="neu-date-time-choice">
+                {eu ? 'Hora' : 'Time'}
+                <input
+                  type="time"
+                  value={time || '00:00'}
+                  onChange={(e) => {
+                    if (e.target.value) commit(value || cursor, e.target.value);
+                  }}
+                />
+              </label>
+            )}
           </div>
         )}
         {(message || hint) && (

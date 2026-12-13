@@ -1,38 +1,221 @@
 'use client';
-import { Select, type Option } from './select.js';
+import { useId, useState, useRef, useEffect } from 'react';
+import { Icon } from './icons.js';
+import type { Option } from './select.js';
 import { useValue } from './use-value.js';
-import { type State } from './shared.js';
+import type { State } from './shared.js';
+export type CascadeSelectProps = State<readonly [string, string]> & {
+  groups: readonly (Option & { options: readonly Option[] })[];
+  labels: [string, string];
+  label?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
+  backLabel?: string;
+};
 export function CascadeSelect({
   groups,
   labels,
+  label = labels.join(' / '),
+  placeholder = 'Select',
+  disabled,
+  readOnly,
+  backLabel = 'Back',
   ...state
-}: State<readonly [string, string]> & {
-  groups: readonly (Option & { options: readonly Option[] })[];
-  labels: [string, string];
-}) {
-  const [[group, value], set] = useValue<readonly [string, string]>(state, [
-    groups[0]?.value ?? '',
-    groups[0]?.options[0]?.value ?? '',
+}: CascadeSelectProps) {
+  const [[key, value], set] = useValue<readonly [string, string]>(state, [
+    '',
+    '',
   ]);
+  const [parent, drill] = useState<string>(),
+    [open, show] = useState(false),
+    [active, move] = useState(0);
+  const ref = useRef<HTMLButtonElement>(null),
+    id = useId();
+  const group = groups.find((g) => g.value === parent),
+    chosen = groups.find((g) => g.value === key),
+    picked = chosen?.options.find((x) => x.value === value);
+  const list = (group?.options ?? groups).filter((x) => !x.disabled),
+    focus = list[active] ? active : 0,
+    expanded = open && !disabled && !readOnly;
+  function close() {
+    show(false);
+    drill(undefined);
+    move(0);
+  }
+  function back() {
+    move(
+      Math.max(
+        0,
+        groups.filter((g) => !g.disabled).findIndex((g) => g.value === parent),
+      ),
+    );
+    drill(undefined);
+    ref.current?.focus();
+  }
+  function choose(item: Option) {
+    if (!group) {
+      drill(item.value);
+      move(0);
+    } else {
+      set([group.value, item.value]);
+      close();
+    }
+    ref.current?.focus();
+  }
+  useEffect(() => {
+    if (expanded)
+      document
+        .getElementById(id + '-' + focus)
+        ?.scrollIntoView({ block: 'nearest' });
+  }, [expanded, id, focus, parent]);
   return (
-    <div className="neu-row">
-      <Select
-        label={labels[0]}
-        value={group}
-        options={groups}
-        onValueChange={(key) => {
-          set([
-            key,
-            groups.find((g) => g.value === key)?.options[0]?.value ?? '',
-          ]);
-        }}
-      />
-      <Select
-        label={labels[1]}
-        value={value}
-        options={groups.find((g) => g.value === group)?.options ?? []}
-        onValueChange={(key) => set([group, key])}
-      />
+    <div
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) close();
+      }}
+    >
+      <label className="neu-cascade-select__label" htmlFor={id}>
+        {label}
+      </label>
+      <div className="neu-cascade-select__control">
+        <button
+          type="button"
+          className="neu-cascade-select__trigger"
+          id={id}
+          role="combobox"
+          ref={ref}
+          aria-expanded={expanded}
+          aria-controls={expanded ? id + '-list' : undefined}
+          aria-readonly={readOnly}
+          disabled={disabled}
+          aria-activedescendant={
+            expanded && list.length ? id + '-' + focus : undefined
+          }
+          onClick={() => {
+            if (!readOnly) {
+              if (expanded) close();
+              else show(true);
+            }
+          }}
+          onKeyDown={(e) => {
+            if (readOnly) return;
+            const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+            if (!expanded) {
+              if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+                e.preventDefault();
+                show(true);
+                move(e.key === 'ArrowDown' ? 0 : Math.max(0, list.length - 1));
+              }
+              return;
+            }
+            if (e.key === 'Tab') {
+              close();
+              return;
+            }
+            if (
+              ![
+                'ArrowDown',
+                'ArrowUp',
+                'ArrowLeft',
+                'ArrowRight',
+                'Escape',
+                'Backspace',
+                'Home',
+                'End',
+                ' ',
+                'Enter',
+              ].includes(e.key)
+            )
+              return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.key === 'Escape') close();
+            else if (
+              e.key === 'Backspace' ||
+              e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')
+            ) {
+              if (group) back();
+              else close();
+            } else if (list.length) {
+              if (
+                ['Enter', ' ', rtl ? 'ArrowLeft' : 'ArrowRight'].includes(e.key)
+              )
+                choose(list[focus]!);
+              else
+                move(
+                  e.key === 'Home'
+                    ? 0
+                    : e.key === 'End'
+                      ? list.length - 1
+                      : (focus +
+                          list.length +
+                          (e.key === 'ArrowDown' ? 1 : -1)) %
+                        list.length,
+                );
+            }
+          }}
+        >
+          <span
+            className={
+              'neu-cascade-select__value' +
+              (!picked ? ' neu-cascade-select__placeholder' : '')
+            }
+          >
+            {picked ? chosen!.label + ' / ' + picked.label : placeholder}
+          </span>
+          <Icon name="down" />
+        </button>
+        {expanded && (
+          <div className="neu-cascade-select__panel">
+            {group && (
+              <button
+                type="button"
+                className="neu-cascade-select__back"
+                tabIndex={-1}
+                aria-label={backLabel + ' ' + group.label}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={back}
+              >
+                <Icon name="previous" />
+                {group.label}
+              </button>
+            )}
+            <div className="neu-cascade-select__level-heading">
+              {group ? labels[1] : labels[0]}
+            </div>
+            <div
+              id={id + '-list'}
+              role="listbox"
+              aria-label={group ? labels[1] : labels[0]}
+              className="neu-cascade-select__options"
+            >
+              {list.map((x, i) => (
+                <div
+                  id={id + '-' + i}
+                  key={x.value}
+                  role="option"
+                  className={
+                    'neu-cascade-select__option' +
+                    (i === focus ? ' neu-cascade-select__option--active' : '')
+                  }
+                  aria-selected={
+                    group
+                      ? key === parent && value === x.value
+                      : key === x.value
+                  }
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => choose(x)}
+                  onMouseMove={() => move(i)}
+                >
+                  {x.label}
+                  {!group && <Icon name="next" />}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

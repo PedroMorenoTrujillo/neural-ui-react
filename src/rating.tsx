@@ -1,43 +1,165 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useValue } from './use-value.js';
 import type { State } from './shared.js';
+export type RatingProps = State<number> & {
+  label: string;
+  max?: number;
+  disabled?: boolean;
+  readOnly?: boolean;
+  step?: 1 | 0.5;
+  required?: boolean;
+  name?: string;
+  formatValue?: (value: number) => string;
+};
+function Star({ filled }: { filled: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="neu-rating__icon"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill={filled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+    >
+      <path d="M12 2l3 6.5 7 .9-5.1 5 1.2 7-6.1-3.3-6.1 3.3 1.2-7-5.1-5 7-.9Z" />
+    </svg>
+  );
+}
 export function Rating({
   label,
   max = 5,
   disabled,
+  readOnly,
+  step = 1,
+  required,
+  name,
+  formatValue = String,
   ...state
-}: State<number> & { label: string; max?: number; disabled?: boolean }) {
-  const [v, set] = useValue(state, 0),
-    [hover, preview] = useState<number>();
+}: RatingProps) {
+  const [value, set] = useValue(state, 0),
+    [hover, preview] = useState<number>(),
+    last = useRef(0);
+  const count = Number.isFinite(max) ? Math.max(1, Math.floor(max)) : 5;
+  const v = Math.min(count, Math.max(0, Math.round(value / step) * step || 0));
+  const fixed = readOnly || disabled;
+  const cls =
+    'neu-rating' +
+    (disabled ? ' neu-rating--disabled' : '') +
+    (readOnly ? ' neu-rating--readonly' : '');
+  function update(n: number) {
+    if (fixed) return;
+    preview(undefined);
+    if (n) last.current = n;
+    set(n);
+  }
+  if (step === 0.5)
+    return (
+      <div className={cls + ' neu-rating--range'}>
+        {Array.from({ length: count }, (_, i) => (
+          <span className="neu-rating__item" key={i} aria-hidden="true">
+            {[0.5, 1].map((half) => {
+              const filled = v >= i + half;
+              return (
+                <span
+                  key={half}
+                  className={
+                    'neu-rating__star neu-rating__star--half neu-rating__star--' +
+                    (half === 1 ? 'second' : 'first') +
+                    '-half' +
+                    (filled ? ' neu-rating__star--filled' : '')
+                  }
+                >
+                  <Star filled={filled} />
+                </span>
+              );
+            })}
+          </span>
+        ))}
+        <input
+          type="range"
+          min={0}
+          max={count}
+          step={step}
+          disabled={disabled}
+          aria-label={label}
+          aria-valuetext={formatValue(v)}
+          aria-readonly={readOnly}
+          value={v}
+          onPointerDown={(e) => {
+            if (readOnly) {
+              e.preventDefault();
+              e.currentTarget.focus();
+            }
+          }}
+          onChange={(e) => {
+            const next = e.target.valueAsNumber;
+            if (next || !required) update(next);
+          }}
+          onKeyDown={(e) => {
+            if (readOnly && e.key !== 'Tab') {
+              if (
+                e.key.startsWith('Arrow') ||
+                ['Home', 'End', 'PageUp', 'PageDown'].includes(e.key)
+              )
+                e.preventDefault();
+              return;
+            }
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.preventDefault();
+              if (v) last.current = v;
+              update(
+                v && !required ? 0 : Math.min(count, last.current || step),
+              );
+            }
+            if (e.key === 'Home' && required) {
+              e.preventDefault();
+              update(step);
+            }
+          }}
+        />
+        {name && (
+          <input
+            type="hidden"
+            name={name}
+            disabled={disabled}
+            value={v || ''}
+          />
+        )}
+      </div>
+    );
   return (
     <div
-      role="radiogroup"
       aria-label={label}
-      className={'neu-rating' + (disabled ? ' neu-rating--disabled' : '')}
+      role="radiogroup"
+      aria-required={required}
+      aria-readonly={readOnly}
+      className={cls}
       onMouseLeave={() => preview(undefined)}
     >
-      {Array.from({ length: max }, (_, i) => {
+      {Array.from({ length: count }, (_, i) => {
         const filled = (hover ?? v) > i;
         return (
           <span key={i} className="neu-rating__item">
             <button
               type="button"
+              role="radio"
+              aria-label={formatValue(i + 1)}
+              aria-checked={v === i + 1}
+              aria-disabled={fixed}
+              disabled={disabled}
               className={
                 'neu-rating__star' + (filled ? ' neu-rating__star--filled' : '')
               }
-              role="radio"
-              aria-label={String(i + 1)}
-              aria-checked={v === i + 1}
-              disabled={disabled}
-              onMouseEnter={() => !disabled && preview(i + 1)}
               tabIndex={i === Math.max(0, v - 1) ? 0 : -1}
-              onClick={() => {
-                preview(undefined);
-                set(v === i + 1 ? 0 : i + 1);
-              }}
+              onMouseEnter={() => !fixed && preview(i + 1)}
+              onClick={() => update(v === i + 1 && !required ? 0 : i + 1)}
               onKeyDown={(e) => {
                 if (
+                  fixed ||
                   ![
                     'ArrowDown',
                     'ArrowUp',
@@ -51,7 +173,7 @@ export function Rating({
                 e.preventDefault();
                 const rtl =
                   getComputedStyle(e.currentTarget).direction === 'rtl';
-                const step =
+                const delta =
                   e.key === 'ArrowDown' ||
                   e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')
                     ? 1
@@ -60,33 +182,23 @@ export function Rating({
                   e.key === 'Home'
                     ? 0
                     : e.key === 'End'
-                      ? max - 1
-                      : (i + step + max) % max;
-                preview(undefined);
-                set(next + 1);
+                      ? count - 1
+                      : (i + delta + count) % count;
+                update(next + 1);
                 e.currentTarget
                   .closest('[role=radiogroup]')
                   ?.querySelectorAll('button')
                   [next]?.focus();
               }}
             >
-              <svg
-                aria-hidden="true"
-                className="neu-rating__icon"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill={filled ? 'currentColor' : 'none'}
-                stroke="currentColor"
-                strokeLinejoin="round"
-                strokeWidth="1.8"
-              >
-                <path d="M12 2l3 6.5 7 .9-5.1 5 1.2 7-6.1-3.3-6.1 3.3 1.2-7-5.1-5 7-.9Z" />
-              </svg>
+              <Star filled={filled} />
             </button>
           </span>
         );
       })}
+      {name && (
+        <input type="hidden" name={name} disabled={disabled} value={v || ''} />
+      )}
     </div>
   );
 }

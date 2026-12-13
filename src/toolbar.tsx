@@ -1,17 +1,52 @@
 'use client';
 import type { ReactNode } from 'react';
+import type { Tone, Size } from './shared.js';
+export type ToolbarProps = {
+  label: string;
+  children?: ReactNode;
+  start?: ReactNode;
+  center?: ReactNode;
+  end?: ReactNode;
+  secondary?: ReactNode;
+  tone?: Tone;
+  size?: Size;
+  variant?: 'ghost' | 'soft' | 'solid';
+  density?: 'compact' | 'normal' | 'relaxed';
+  bordered?: boolean;
+  shadow?: boolean;
+  wrap?: boolean;
+};
 export function Toolbar({
+  start,
+  center,
+  end,
+  secondary,
+  tone = 'neutral',
+  size = 'md',
+  variant = 'soft',
+  density = 'normal',
+  bordered,
+  shadow,
+  wrap = true,
   label,
   children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
+}: ToolbarProps) {
   return (
     <div
       role="toolbar"
       aria-label={label}
-      className="neu-toolbar neu-toolbar--md neu-toolbar--neutral neu-toolbar--soft neu-row"
+      className={[
+        'neu-toolbar',
+        'neu-toolbar--' + size,
+        'neu-toolbar--' + tone,
+        'neu-toolbar--' + variant,
+        'neu-toolbar--density-' + density,
+        bordered && 'neu-toolbar--bordered',
+        shadow && 'neu-toolbar--shadow',
+        wrap ? 'neu-toolbar--wrap' : 'neu-toolbar--nowrap',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       onKeyDown={(e) => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
         const buttons = Array.from(
@@ -32,7 +67,27 @@ export function Toolbar({
         ]?.focus();
       }}
     >
+      {start != null && (
+        <div className="neu-toolbar__section neu-toolbar__section--start">
+          {start}
+        </div>
+      )}
+      {center != null && (
+        <div className="neu-toolbar__section neu-toolbar__section--center">
+          {center}
+        </div>
+      )}
       {children}
+      {end != null && (
+        <div className="neu-toolbar__section neu-toolbar__section--end">
+          {end}
+        </div>
+      )}
+      {secondary != null && (
+        <div className="neu-toolbar__section neu-toolbar__section--secondary">
+          {secondary}
+        </div>
+      )}
     </div>
   );
 }

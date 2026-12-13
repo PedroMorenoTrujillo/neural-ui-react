@@ -1,71 +1,151 @@
+'use client';
+import type { Tone } from './shared.js';
+export type TimelineActivity = {
+  label: string;
+  subtitle?: string;
+  start: number;
+  end: number;
+  tone?: Tone;
+};
+export type TimelineRow = { label: string; description?: string } & (
+  TimelineActivity | { activities: readonly TimelineActivity[] }
+);
+export type TimelineGridProps = {
+  label?: string;
+  periods: readonly string[];
+  rows: readonly TimelineRow[];
+  selected?: string;
+  onSelect?: (label: string) => void;
+  slot?: readonly [string, string];
+  onSlot?: (row: string, period: string) => void;
+  stickyLabels?: boolean;
+  density?: 'normal' | 'compact' | 'relaxed';
+};
 export function TimelineGrid({
   periods,
   rows,
   label,
   selected,
   onSelect,
-}: {
-  label?: string;
-  selected?: string;
-  onSelect?: (label: string) => void;
-  periods: readonly string[];
-  rows: readonly { label: string; start: number; end: number }[];
-}) {
+  slot,
+  onSlot,
+  stickyLabels = true,
+  density = 'normal',
+}: TimelineGridProps) {
+  const gridTemplateColumns = 'repeat(' + periods.length + ',minmax(7rem,1fr))';
   return (
     <div
-      className="neu-timeline-grid"
+      className={
+        'neu-timeline-grid neu-timeline-grid--density-' +
+        density +
+        (stickyLabels ? ' neu-timeline-grid--sticky-labels' : '')
+      }
       role={label ? 'region' : undefined}
       aria-label={label}
       tabIndex={label ? 0 : undefined}
-      style={{ overflow: 'auto', width: '100%' }}
     >
-      {rows.map((r) => (
-        <div key={r.label} className="neu-stack">
-          <strong className="neu-timeline-grid__row-label">
-            {onSelect ? (
-              <button
-                type="button"
-                className="neu-action"
-                aria-pressed={selected === r.label}
-                onClick={() => onSelect(r.label)}
-              >
-                {r.label}
-              </button>
-            ) : (
-              r.label
-            )}{' '}
-            · {periods[r.start]} – {periods[r.end]}
-          </strong>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns:
-                'repeat(' + periods.length + ',minmax(0,1fr))',
-            }}
-          >
-            {periods.map((s, i) => (
-              <div
-                className={
-                  'neu-timeline-grid__slot' +
-                  (i >= r.start && i <= r.end
-                    ? ' neu-timeline-grid__slot--selected'
-                    : '')
-                }
-                style={{
-                  padding: 6,
-                  borderBottom:
-                    i >= r.start && i <= r.end
-                      ? '4px solid var(--neu-primary)'
-                      : undefined,
-                }}
-                key={s}
-              >
-                {s}
-              </div>
-            ))}
-          </div>
+      <div className="neu-timeline-grid__header">
+        <div className="neu-timeline-grid__corner" />
+        <div
+          className="neu-timeline-grid__header-track"
+          style={{ gridTemplateColumns }}
+        >
+          {periods.map((s) => (
+            <div key={s} className="neu-timeline-grid__column">
+              <span className="neu-timeline-grid__column-label">{s}</span>
+            </div>
+          ))}
         </div>
-      ))}
+      </div>
+      <div className="neu-timeline-grid__body">
+        {rows.map((row) => (
+          <div className="neu-timeline-grid__row" key={row.label}>
+            <div className="neu-timeline-grid__row-label">
+              <strong>{row.label}</strong>
+              {row.description && <span>{row.description}</span>}
+            </div>
+            <div
+              className="neu-timeline-grid__track"
+              style={{ gridTemplateColumns }}
+            >
+              {periods.map((day, i) => {
+                const checked = slot?.[0] === row.label && slot[1] === day,
+                  style = { gridColumn: i + 1 },
+                  cls =
+                    'neu-timeline-grid__slot' +
+                    (checked ? ' neu-timeline-grid__slot--selected' : '');
+                return onSlot ? (
+                  <button
+                    key={day}
+                    type="button"
+                    aria-label={row.label + ' · ' + day}
+                    aria-pressed={checked}
+                    className={cls + ' neu-timeline-grid__slot-button'}
+                    style={style}
+                    onClick={() => onSlot(row.label, day)}
+                  />
+                ) : (
+                  <div key={day} className={cls} style={style} />
+                );
+              })}
+              {('activities' in row ? row.activities : [row]).map((item) => {
+                const cls =
+                  'neu-timeline-grid__item neu-timeline-grid__item--' +
+                  (item.tone ?? 'neutral') +
+                  (selected === item.label
+                    ? ' neu-timeline-grid__item--selected'
+                    : '');
+                const style = {
+                  gridColumn: item.start + 1 + ' / ' + (item.end + 2),
+                };
+                const content = (
+                  <>
+                    <span className="neu-timeline-grid__item-title">
+                      {item.label}
+                    </span>
+                    {item.subtitle && (
+                      <span className="neu-timeline-grid__item-subtitle">
+                        {item.subtitle}
+                      </span>
+                    )}
+                  </>
+                );
+                const range = [
+                  row.label,
+                  item.label,
+                  item.subtitle,
+                  periods[item.start],
+                  periods[item.end],
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
+                return onSelect ? (
+                  <button
+                    key={item.label}
+                    type="button"
+                    className={cls}
+                    style={style}
+                    aria-pressed={selected === item.label}
+                    aria-description={range}
+                    onClick={() => onSelect(item.label)}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <div
+                    key={item.label}
+                    className={cls}
+                    style={style}
+                    title={range}
+                  >
+                    {content}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

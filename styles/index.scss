@@ -14,6 +14,7 @@
 @use 'calendar';
 @use 'card';
 @use 'carousel';
+@use 'cascade-select';
 @use 'checkbox';
 @use 'chip';
 @use 'code-block';
@@ -22,6 +23,7 @@
 @use 'dashboard-grid';
 @use 'data-view';
 @use 'date-input';
+@use 'date-time-range-input';
 @use 'detail-item';
 @use 'detail-list';
 @use 'dialog';
@@ -42,10 +44,12 @@
 @use 'kanban';
 @use 'knob';
 @use 'listbox';
+@use 'mega-menu';
 @use 'mention';
 @use 'menu';
 @use 'meter-group';
 @use 'nav';
+@use 'notification-center';
 @use 'number-input';
 @use 'overlays';
 @use 'pagination';
