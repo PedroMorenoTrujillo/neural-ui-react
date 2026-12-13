@@ -24,11 +24,39 @@ export function Pagination({
   const [v, set] = useValue(state, 1),
     count = Math.max(1, Math.trunc(pages)),
     page = clamp(v, 1, count);
-  const numbers = Array.from(new Set([1, page - 1, page, page + 1, count]))
+  const numbers = Array.from(
+    new Set([
+      1,
+      ...Array.from(
+        { length: Math.min(count, 4) },
+        (_, i) => Math.min(Math.max(1, count - 3), Math.max(1, page - 1)) + i,
+      ),
+      count,
+    ]),
+  )
     .filter((n) => n > 0 && n <= count)
     .sort((a, b) => a - b);
   return (
     <nav className="neu-pagination" aria-label={label}>
+      {pageSize && (
+        <div className="neu-pagination__size">
+          <Select
+            staticLabel
+            className="neu-select--sm"
+            label={pageSize.label}
+            value={String(pageSize.value)}
+            options={pageSize.options.map((n) => ({
+              label: String(n),
+              value: String(n),
+            }))}
+            onValueChange={(v) => {
+              pageSize.onChange(Number(v));
+              set(1);
+            }}
+          />
+        </div>
+      )}
+
       <button
         type="button"
         aria-label={previous}
@@ -66,20 +94,6 @@ export function Pagination({
       >
         ›
       </button>
-      {pageSize && (
-        <Select
-          label={pageSize.label}
-          value={String(pageSize.value)}
-          options={pageSize.options.map((n) => ({
-            label: String(n),
-            value: String(n),
-          }))}
-          onValueChange={(v) => {
-            pageSize.onChange(Number(v));
-            set(1);
-          }}
-        />
-      )}
     </nav>
   );
 }

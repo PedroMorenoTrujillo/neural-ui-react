@@ -127,3 +127,49 @@ test('calendar renders six full weeks with event metadata in UTC', async () => {
   assert.equal(html.match(/class="neu-calendar__day-select"/g)?.length, 42);
   assert.equal(html.match(/Leap Day/g)?.length, 2);
 });
+
+test('Madrid calendar times reject gaps and preserve an existing repeated instant', async () => {
+  const { appointmentInstant } = await import('@neural-ui/react/scheduler');
+  const zone = 'Europe/Madrid';
+  assert.equal(appointmentInstant('2026-03-29T02:30', zone), null);
+  const repeated = '2026-10-25T02:30';
+  assert.equal(
+    appointmentInstant(repeated, zone),
+    Date.parse('2026-10-25T00:30Z'),
+  );
+  const later = Date.parse('2026-10-25T01:30Z');
+  assert.equal(appointmentInstant(repeated, zone, later), later);
+});
+test('weekly meetings keep wall time across DST, including moved and skipped exceptions', async () => {
+  const { weeklyAppointments, localMinute } =
+    await import('@neural-ui/react/scheduler');
+  const zone = 'Europe/Madrid';
+  const rule = {
+    id: 'a',
+    firstDate: '2026-03-22',
+    time: '09:00',
+    duration: 30,
+    title: 'Team',
+    timeZone: zone,
+  };
+  const events = weeklyAppointments(rule, '2026-03-22', 20, zone);
+  assert.deepEqual(
+    events.map((x) => localMinute(x.start, zone)),
+    ['2026-03-22T09:00', '2026-03-29T09:00', '2026-04-05T09:00'],
+  );
+  assert.equal((events[1].start - events[0].start) / 3600000, 167);
+  const override = {
+    ...events[0],
+    start: Date.parse('2026-03-31T10:00Z'),
+    end: Date.parse('2026-03-31T10:30Z'),
+  };
+  const visible = weeklyAppointments(
+    { ...rule, exceptions: { '2026-03-22': override, '2026-03-29': null } },
+    '2026-03-29',
+    7,
+    zone,
+  );
+  assert.equal(visible.length, 1);
+  assert.equal(visible[0].originalDate, '2026-03-22');
+  assert.equal(visible[0].start, override.start);
+});

@@ -2268,9 +2268,36 @@
         "name": "remove",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "locale",
+        "required": false,
+        "type": "\"es\" | \"en\""
+      },
+      {
+        "name": "label",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "expression",
+        "required": false,
+        "type": "FilterGroup"
+      },
+      {
+        "name": "onExpressionChange",
+        "required": false,
+        "type": "((value: FilterGroup) => void)"
+      },
+      {
+        "name": "maxDepth",
+        "required": false,
+        "type": "number"
       }
     ],
-    "variants": []
+    "variants": [
+      "locale"
+    ]
   },
   {
     "slug": "form-error-summary",
@@ -2675,6 +2702,11 @@
         "type": "boolean"
       },
       {
+        "name": "controlSize",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
         "name": "hint",
         "required": false,
         "type": "string"
@@ -2685,7 +2717,9 @@
         "type": "string"
       }
     ],
-    "variants": []
+    "variants": [
+      "controlSize"
+    ]
   },
   {
     "slug": "input-group",
@@ -3858,6 +3892,11 @@
         "type": "boolean"
       },
       {
+        "name": "controlSize",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
         "name": "hint",
         "required": false,
         "type": "string"
@@ -3878,7 +3917,9 @@
         "type": "string"
       }
     ],
-    "variants": []
+    "variants": [
+      "controlSize"
+    ]
   },
   {
     "slug": "pdf-viewer",
@@ -3947,6 +3988,11 @@
         "type": "boolean"
       },
       {
+        "name": "controlSize",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
         "name": "hint",
         "required": false,
         "type": "string"
@@ -3992,7 +4038,9 @@
         "type": "string"
       }
     ],
-    "variants": []
+    "variants": [
+      "controlSize"
+    ]
   },
   {
     "slug": "pick-list",
@@ -4461,9 +4509,14 @@
         "type": "string"
       },
       {
-        "name": "events",
-        "required": true,
-        "type": "readonly Appointment[]"
+        "name": "timeZone",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "locale",
+        "required": false,
+        "type": "\"es\" | \"en\""
       },
       {
         "name": "label",
@@ -4471,12 +4524,56 @@
         "type": "string"
       },
       {
-        "name": "onSelect",
+        "name": "events",
         "required": true,
-        "type": "(e: Appointment) => void"
+        "type": "readonly (Appointment | TimedAppointment)[]"
+      },
+      {
+        "name": "series",
+        "required": false,
+        "type": "readonly WeeklySeries[]"
+      },
+      {
+        "name": "view",
+        "required": false,
+        "type": "\"week\" | \"day\""
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onSelect",
+        "required": false,
+        "type": "((event: Appointment) => void)"
+      },
+      {
+        "name": "onDateChange",
+        "required": false,
+        "type": "((date: string) => void)"
+      },
+      {
+        "name": "onViewChange",
+        "required": false,
+        "type": "((view: \"day\" | \"week\") => void)"
+      },
+      {
+        "name": "onEventChange",
+        "required": false,
+        "type": "((proposal: SchedulerChange) => void)"
+      },
+      {
+        "name": "onSeriesChange",
+        "required": false,
+        "type": "((series: WeeklySeries) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "locale",
+      "view",
+      "onViewChange"
+    ]
   },
   {
     "slug": "scroll-area",

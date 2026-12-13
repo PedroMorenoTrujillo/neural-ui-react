@@ -3,12 +3,14 @@ import { useId, type ComponentPropsWithRef } from 'react';
 export type InputProps = Omit<ComponentPropsWithRef<'input'>, 'children'> & {
   label: string;
   staticLabel?: boolean;
+  controlSize?: 'sm' | 'md' | 'lg';
   hint?: string;
   error?: string;
 };
 export function Input({
   label,
   staticLabel,
+  controlSize,
   hint,
   error,
   id,
@@ -19,7 +21,12 @@ export function Input({
   const uid = useId(),
     field = id ?? uid;
   return (
-    <div className="neu-input-host">
+    <div
+      className={
+        'neu-input-host' +
+        (controlSize ? ' neu-input-host--' + controlSize : '')
+      }
+    >
       {staticLabel && (
         <label className="neu-input__static-label" htmlFor={field}>
           {label}

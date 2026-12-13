@@ -27,6 +27,7 @@
 @use 'fields';
 @use 'file-manager';
 @use 'filter-bar';
+@use 'filter-builder';
 @use 'form-field';
 @use 'gallery';
 @use 'inline-editor';
@@ -52,6 +53,7 @@
 @use 'radio';
 @use 'rating';
 @use 'rich-text-editor';
+@use 'scheduler';
 @use 'select';
 @use 'skeleton';
 @use 'slider';

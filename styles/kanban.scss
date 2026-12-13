@@ -320,8 +320,9 @@ neu-kanban {
 .neu-kanban__move-trigger:focus-visible,
 .neu-kanban__move-trigger[aria-expanded='true'] {
   border-color: var(--neu-primary);
-  color: var(--neu-primary);
-  outline: 2px solid color-mix(in srgb, var(--neu-primary) 25%, transparent);
+  color: var(--neu-text);
+  background: var(--neu-primary-alpha);
+  outline: 2px solid var(--neu-primary);
   outline-offset: 1px;
 }
 
