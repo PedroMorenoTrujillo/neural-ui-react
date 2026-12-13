@@ -4,6 +4,9 @@ import { useValue } from './use-value.js';
 import type { State } from './shared.js';
 export type RatingProps = State<number> & {
   label: string;
+  id?: string;
+  invalid?: boolean;
+  describedBy?: string;
   max?: number;
   disabled?: boolean;
   readOnly?: boolean;
@@ -31,6 +34,9 @@ function Star({ filled }: { filled: boolean }) {
 }
 export function Rating({
   label,
+  id,
+  invalid,
+  describedBy,
   max = 5,
   disabled,
   readOnly,
@@ -86,6 +92,9 @@ export function Rating({
           step={step}
           disabled={disabled}
           aria-label={label}
+          id={id}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
           aria-valuetext={formatValue(v)}
           aria-readonly={readOnly}
           value={v}
@@ -134,6 +143,9 @@ export function Rating({
   return (
     <div
       aria-label={label}
+      id={id}
+      aria-invalid={invalid}
+      aria-describedby={describedBy}
       role="radiogroup"
       aria-required={required}
       aria-readonly={readOnly}

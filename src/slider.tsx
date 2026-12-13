@@ -114,8 +114,12 @@ export function Slider({
             }
           }}
           id={field}
-          aria-invalid={!!error}
-          aria-describedby={error || hint ? uid + 'help' : undefined}
+          aria-invalid={error ? true : props['aria-invalid']}
+          aria-describedby={
+            [props['aria-describedby'], (error || hint) && uid + 'help']
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
           onChange={(e) => {
             if (props.readOnly) return;
             set(e.target.valueAsNumber);
@@ -130,6 +134,13 @@ export function Slider({
 }
 
 export type RangeSliderProps = {
+  minStepsBetweenThumbs?: number;
+  name?: string;
+  id?: string;
+  invalid?: boolean;
+  required?: boolean;
+  ariaLabel?: string;
+  describedBy?: string;
   label: string;
   lowerLabel: string;
   upperLabel: string;
@@ -147,6 +158,13 @@ export type RangeSliderProps = {
   onValueChange?: (value: readonly [number, number]) => void;
 };
 export function RangeSlider({
+  minStepsBetweenThumbs = 0,
+  name,
+  id,
+  invalid,
+  required,
+  ariaLabel,
+  describedBy,
   label,
   lowerLabel,
   upperLabel,
@@ -162,17 +180,25 @@ export function RangeSlider({
   ...state
 }: RangeSliderProps) {
   const [range, set] = useValue<readonly [number, number]>(state, [min, max]);
-  const start = clamp(range[0], min, max),
-    end = clamp(range[1], start, max);
-  const percent = (n: number) => clamp(((n - min) * 100) / (max - min));
+  const increment = Number.isFinite(step) && step > 0 ? step : 1;
+  const gap = Number.isFinite(minStepsBetweenThumbs)
+    ? clamp(
+        Math.trunc(minStepsBetweenThumbs) * increment,
+        0,
+        Math.max(0, max - min),
+      )
+    : 0;
+  const start = clamp(range[0], min, max - gap),
+    end = clamp(range[1], start + gap, max);
+  const percent = (n: number) =>
+    max > min ? clamp(((n - min) * 100) / (max - min)) : 0;
   const vertical = orientation === 'vertical';
   const uid = useId();
   const dragging = useRef<{ pointer: number; thumb: number } | null>(null);
-  const increment = Number.isFinite(step) && step > 0 ? step : 1;
   function update(thumb: number, raw: number) {
     if (disabled || readOnly) return;
-    const low = thumb ? start : min,
-      high = thumb ? max : end;
+    const low = thumb ? start + gap : min,
+      high = thumb ? max : end - gap;
     const snapped = Number(
       (min + Math.round((raw - min) / increment) * increment).toPrecision(14),
     );
@@ -194,7 +220,9 @@ export function RangeSlider({
   return (
     <div
       role="group"
-      aria-label={label}
+      aria-label={ariaLabel || label}
+      aria-invalid={invalid}
+      data-required={required || undefined}
       className={cx(
         'neu-slider',
         disabled && 'neu-slider--disabled',
@@ -203,6 +231,16 @@ export function RangeSlider({
       )}
     >
       <div className="neu-slider__header">
+        {name &&
+          [start, end].map((n, i) => (
+            <input
+              key={i}
+              type="hidden"
+              name={name}
+              value={n}
+              disabled={disabled}
+            />
+          ))}
         <span className="neu-slider__label" id={uid + '-label'}>
           {label}
         </span>
@@ -261,13 +299,15 @@ export function RangeSlider({
             className="neu-slider__range-thumb"
             role="slider"
             key={index}
-            id={uid + '-' + index}
+            id={(id || uid) + '-' + index}
+            aria-invalid={invalid}
+            aria-describedby={describedBy}
             disabled={disabled}
             aria-label={index ? upperLabel : lowerLabel}
             aria-orientation={orientation}
             aria-valuenow={n}
-            aria-valuemin={index ? start : min}
-            aria-valuemax={index ? max : end}
+            aria-valuemin={index ? start + gap : min}
+            aria-valuemax={index ? max : end - gap}
             aria-valuetext={unit ? n + unit : undefined}
             aria-readonly={readOnly || undefined}
             style={

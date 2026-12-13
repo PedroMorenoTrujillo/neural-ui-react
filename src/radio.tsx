@@ -24,6 +24,18 @@ export function Radio({
         <input
           type="radio"
           {...props}
+          aria-disabled={props.readOnly || props['aria-disabled']}
+          onClick={(e) => {
+            if (props.readOnly) e.preventDefault();
+            props.onClick?.(e);
+          }}
+          onChange={(e) => {
+            if (!props.readOnly) props.onChange?.(e);
+          }}
+          onKeyDown={(e) => {
+            if (props.readOnly && /^(Arrow| )/.test(e.key)) e.preventDefault();
+            props.onKeyDown?.(e);
+          }}
           id={field}
           className={['neu-radio__input', className].filter(Boolean).join(' ')}
           aria-invalid={error ? true : props['aria-invalid']}

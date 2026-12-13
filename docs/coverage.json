@@ -4570,6 +4570,51 @@
         "type": "string"
       },
       {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "id",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "ariaLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "describedBy",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "showValue",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "min",
         "required": false,
         "type": "number"
@@ -4591,6 +4636,7 @@
       }
     ],
     "variants": [
+      "size",
       "disabled"
     ]
   },
@@ -6384,6 +6430,21 @@
         "type": "string"
       },
       {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "direction",
+        "required": false,
+        "type": "\"row\" | \"column\""
+      },
+      {
         "name": "name",
         "required": false,
         "type": "string"
@@ -6399,7 +6460,9 @@
         "type": "readonly { value: string; label: string; disabled?: boolean; }[]"
       }
     ],
-    "variants": []
+    "variants": [
+      "direction"
+    ]
   },
   {
     "slug": "rating",
@@ -6447,6 +6510,21 @@
       {
         "name": "label",
         "required": true,
+        "type": "string"
+      },
+      {
+        "name": "id",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "describedBy",
+        "required": false,
         "type": "string"
       },
       {
@@ -8775,9 +8853,63 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "mode",
+        "required": false,
+        "type": "\"multiple\" | \"single\""
+      },
+      {
+        "name": "selectedValues",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "defaultSelectedValues",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "onSelectedValuesChange",
+        "required": false,
+        "type": "((values: readonly string[]) => void)"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "deselectable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "invalid",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "mode",
+      "size",
+      "disabled"
+    ]
   },
   {
     "slug": "toolbar",

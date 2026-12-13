@@ -4,6 +4,15 @@ import { clamp, type State } from './shared.js';
 import { useRef, type PointerEvent } from 'react';
 export function Knob({
   label,
+  readOnly,
+  invalid,
+  id,
+  name,
+  ariaLabel,
+  describedBy,
+  required,
+  size = 96,
+  showValue = true,
   min = 0,
   max = 100,
   step = 1,
@@ -11,6 +20,15 @@ export function Knob({
   ...state
 }: State<number> & {
   label: string;
+  readOnly?: boolean;
+  invalid?: boolean;
+  id?: string;
+  name?: string;
+  ariaLabel?: string;
+  describedBy?: string;
+  required?: boolean;
+  size?: number;
+  showValue?: boolean;
   min?: number;
   max?: number;
   step?: number;
@@ -26,6 +44,7 @@ export function Knob({
       !origin ||
       origin.id !== e.pointerId ||
       disabled ||
+      readOnly ||
       max <= min ||
       step <= 0
     )
@@ -39,8 +58,8 @@ export function Knob({
       <span className="neu-knob__dial">
         <svg
           className="neu-knob__svg"
-          width="96"
-          height="96"
+          width={size}
+          height={size}
           viewBox="0 0 100 100"
           aria-hidden="true"
         >
@@ -77,21 +96,37 @@ export function Knob({
             />
           </g>
         </svg>
-        <span className="neu-knob__display" aria-hidden="true">
-          {v}
-        </span>
+        {showValue && (
+          <span className="neu-knob__display" aria-hidden="true">
+            {v}
+          </span>
+        )}
         <input
           type="range"
+          id={id}
+          name={name}
+          required={required}
+          aria-invalid={invalid}
+          aria-readonly={readOnly}
+          aria-label={ariaLabel || undefined}
+          aria-describedby={describedBy}
+          onKeyDown={(e) => {
+            if (readOnly && /^(Arrow|Home|End|Page)/.test(e.key))
+              e.preventDefault();
+          }}
           min={min}
           max={max}
           step={step}
           disabled={disabled}
           value={v}
-          onChange={(e) => set(e.target.valueAsNumber)}
+          onChange={(e) => {
+            if (!readOnly) set(e.target.valueAsNumber);
+          }}
           onPointerDown={(e) => {
             if (e.button !== 0 || !e.isPrimary) return;
             e.preventDefault();
             e.currentTarget.focus();
+            if (readOnly) return;
             e.currentTarget.setPointerCapture(e.pointerId);
             drag.current = { start: v, y: e.clientY, id: e.pointerId };
           }}

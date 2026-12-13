@@ -4,6 +4,16 @@ import { useValue } from './use-value.js';
 import { type State } from './shared.js';
 export function ToggleButtonGroup({
   label,
+  mode = 'single',
+  selectedValues,
+  defaultSelectedValues,
+  onSelectedValuesChange,
+  size = 'md',
+  readOnly,
+  disabled,
+  required,
+  deselectable = false,
+  invalid,
   items,
   disabledItems = [],
   ...state
@@ -11,16 +21,49 @@ export function ToggleButtonGroup({
   items: readonly string[];
   disabledItems?: readonly string[];
   label: string;
+  mode?: 'single' | 'multiple';
+  selectedValues?: readonly string[];
+  defaultSelectedValues?: readonly string[];
+  onSelectedValuesChange?: (values: readonly string[]) => void;
+  size?: 'sm' | 'md' | 'lg';
+  readOnly?: boolean;
+  disabled?: boolean;
+  required?: boolean;
+  deselectable?: boolean;
+  invalid?: boolean;
 }) {
   const enabled = items.filter((s) => !disabledItems.includes(s));
   const [v, set] = useValue(state, enabled[0] ?? '');
+  const [many, update] = useValue<readonly string[]>(
+    {
+      value: selectedValues,
+      defaultValue: defaultSelectedValues,
+      onValueChange: onSelectedValuesChange,
+    },
+    [],
+  );
+  const multiple = mode === 'multiple';
+  const pressed = (s: string) => (multiple ? many.includes(s) : v === s);
+  function choose(s: string) {
+    if (readOnly || disabled) return;
+    if (
+      pressed(s) &&
+      (!deselectable || (required && (!multiple || many.length === 1)))
+    )
+      return;
+    if (multiple)
+      update(pressed(s) ? many.filter((item) => item !== s) : [...many, s]);
+    else set(v === s ? '' : s);
+  }
   const [roving, move] = useState<string>();
   const current = enabled.includes(roving ?? v) ? (roving ?? v) : enabled[0];
   return (
     <div
       role="group"
       aria-label={label}
-      className="neu-toggle-group neu-toggle-group--md"
+      aria-invalid={invalid}
+      aria-disabled={disabled || readOnly}
+      className={'neu-toggle-group neu-toggle-group--' + size}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) move(undefined);
       }}
@@ -33,10 +76,10 @@ export function ToggleButtonGroup({
             (disabledItems.includes(s)
               ? ' neu-toggle-group__btn--disabled'
               : '') +
-            (v === s ? ' neu-toggle-group__btn--active' : '')
+            (pressed(s) ? ' neu-toggle-group__btn--active' : '')
           }
           key={s}
-          disabled={disabledItems.includes(s)}
+          disabled={disabled || disabledItems.includes(s)}
           tabIndex={current === s ? 0 : -1}
           onFocus={() => move(s)}
           onKeyDown={(e) => {
@@ -70,8 +113,8 @@ export function ToggleButtonGroup({
               ?.querySelectorAll<HTMLButtonElement>('button:enabled')
               [next]?.focus();
           }}
-          onClick={() => set(s)}
-          aria-pressed={s === v}
+          onClick={() => choose(s)}
+          aria-pressed={pressed(s)}
         >
           {s}
         </button>
