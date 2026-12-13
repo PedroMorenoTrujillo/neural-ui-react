@@ -9041,6 +9041,21 @@
         "type": "string"
       },
       {
+        "name": "indentSize",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "invalidTreeLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onExpand",
+        "required": false,
+        "type": "((node: Branch) => void)"
+      },
+      {
         "name": "expandLabel",
         "required": false,
         "type": "string"
@@ -9217,11 +9232,6 @@
         "name": "disabled",
         "required": false,
         "type": "boolean"
-      },
-      {
-        "name": "multiple",
-        "required": false,
-        "type": "false"
       },
       {
         "name": "name",
@@ -9474,6 +9484,31 @@
         "type": "readonly Branch[]"
       },
       {
+        "name": "multiple",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "propagateSelection",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "selectedKeys",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "defaultSelectedKeys",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "onSelectedKeysChange",
+        "required": false,
+        "type": "((values: readonly string[]) => void)"
+      },
+      {
         "name": "expandedKeys",
         "required": false,
         "type": "readonly string[]"
@@ -9492,9 +9527,9 @@
     "variants": [
       "size",
       "disabled",
-      "multiple",
       "variant",
-      "loading"
+      "loading",
+      "multiple"
     ]
   },
   {
@@ -9672,6 +9707,16 @@
         "type": "readonly TreeRow[]"
       },
       {
+        "name": "dataMode",
+        "required": false,
+        "type": "\"client\" | \"server\""
+      },
+      {
+        "name": "onQueryChange",
+        "required": false,
+        "type": "((query: TreeTableQuery) => void)"
+      },
+      {
         "name": "caption",
         "required": true,
         "type": "string"
@@ -9686,7 +9731,8 @@
       "loading",
       "density",
       "borders",
-      "responsive"
+      "responsive",
+      "dataMode"
     ]
   },
   {

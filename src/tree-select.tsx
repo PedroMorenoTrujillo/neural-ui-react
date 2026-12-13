@@ -7,6 +7,7 @@ import { useValue } from './use-value.js';
 import { cx } from './shared.js';
 import type { SelectProps } from './select.js';
 export type Branch = {
+  hasChildren?: boolean;
   badge?: string | number;
   description?: string;
   label: string;
@@ -14,8 +15,13 @@ export type Branch = {
   disabled?: boolean;
   children?: readonly Branch[];
 };
-export type TreeSelectProps = Omit<SelectProps, 'options'> & {
+export type TreeSelectProps = Omit<SelectProps, 'options' | 'multiple'> & {
   nodes: readonly Branch[];
+  multiple?: boolean;
+  propagateSelection?: boolean;
+  selectedKeys?: readonly string[];
+  defaultSelectedKeys?: readonly string[];
+  onSelectedKeysChange?: (values: readonly string[]) => void;
   virtualScroll?: boolean;
   header?: React.ReactNode;
   footer?: React.ReactNode;
@@ -37,6 +43,11 @@ function flatten(nodes: readonly Branch[], parent?: string, depth = 1): Row[] {
 }
 export function TreeSelect({
   nodes,
+  multiple = false,
+  propagateSelection = false,
+  selectedKeys,
+  defaultSelectedKeys,
+  onSelectedKeysChange,
   label,
   placeholder,
   clearable,
@@ -67,10 +78,22 @@ export function TreeSelect({
     [open, show] = useState(false),
     [active, move] = useState(''),
     [query, filter] = useState('');
+  const [keys, update] = useValue<readonly string[]>(
+    {
+      value: selectedKeys,
+      defaultValue: defaultSelectedKeys,
+      onValueChange: onSelectedKeysChange,
+    },
+    [],
+  );
+  const selectedSet = useMemo(
+    () => new Set(multiple ? keys : [value]),
+    [multiple, keys, value],
+  );
   const all = useMemo(() => flatten(nodes), [nodes]),
     selected = useMemo(
-      () => all.find((x) => x.node.value === value)?.node,
-      [all, value],
+      () => all.find((x) => selectedSet.has(x.node.value))?.node,
+      [all, selectedSet],
     );
   const [expanded, expand] = useValue<readonly string[]>(
     {
@@ -126,6 +149,31 @@ export function TreeSelect({
   }
   function choose(node: Branch) {
     if (node.disabled || disabled || readOnly) return;
+    if (multiple) {
+      const next = new Set(keys),
+        remove = next.has(node.value);
+      function visit(item: Branch) {
+        if (item.disabled) return;
+        if (remove) next.delete(item.value);
+        else next.add(item.value);
+        if (propagateSelection) item.children?.forEach(visit);
+      }
+      visit(node);
+      if (propagateSelection) {
+        for (let i = all.length - 1; i >= 0; i--) {
+          const parent = all[i]!.node,
+            children = parent.children?.filter((child) => !child.disabled);
+          if (!parent.disabled && children?.length) {
+            if (children.every((child) => next.has(child.value)))
+              next.add(parent.value);
+            else next.delete(parent.value);
+          }
+        }
+      }
+      update(Array.from(next));
+      move(node.value);
+      return;
+    }
     set(node.value);
     close();
     trigger.current?.focus();
@@ -191,11 +239,18 @@ export function TreeSelect({
         const v = focus.node.value;
         if (k === 'Home' || k === 'End')
           move(enabled[k === 'Home' ? 0 : enabled.length - 1]!.node.value);
-        else if (k === forward && focus.node.children?.length) {
+        else if (
+          k === forward &&
+          (focus.node.children?.length || focus.node.hasChildren)
+        ) {
           if (!expanded.includes(v)) toggle(v);
           else move(enabled.find((x) => x.parent === v)?.node.value ?? v);
         } else if (k === back) {
-          if (expanded.includes(v) && focus.node.children?.length) toggle(v);
+          if (
+            expanded.includes(v) &&
+            (focus.node.children?.length || focus.node.hasChildren)
+          )
+            toggle(v);
           else if (focus.parent) move(focus.parent);
         }
       }}
@@ -229,7 +284,12 @@ export function TreeSelect({
           onClick={() => (open ? close() : start())}
         >
           <span className="neu-tree-select__value">
-            {selected?.label ?? (
+            {(multiple
+              ? all
+                  .filter(({ node }) => selectedSet.has(node.value))
+                  .map(({ node }) => node.label)
+                  .join(', ') || undefined
+              : selected?.label) ?? (
               <span className="neu-tree-select__placeholder">
                 {placeholder}
               </span>
@@ -244,24 +304,35 @@ export function TreeSelect({
             <Icon name="down" />
           </span>
         </button>
-        {clearable && value && !disabled && !readOnly && (
-          <button
-            type="button"
-            className="neu-tree-select__clear"
-            aria-label={clearLabel}
-            onClick={() => {
-              set('');
-              close();
-              trigger.current?.focus();
-            }}
-          >
-            <Icon name="close" />
-          </button>
-        )}
+        {clearable &&
+          (multiple ? keys.length > 0 : value) &&
+          !disabled &&
+          !readOnly && (
+            <button
+              type="button"
+              className="neu-tree-select__clear"
+              aria-label={clearLabel}
+              onClick={() => {
+                if (multiple) update([]);
+                else set('');
+                close();
+                trigger.current?.focus();
+              }}
+            >
+              <Icon name="close" />
+            </button>
+          )}
       </div>
-      {name && (
-        <input type="hidden" name={name} value={value} disabled={disabled} />
-      )}
+      {name &&
+        (multiple ? keys : [value]).map((v) => (
+          <input
+            key={v}
+            type="hidden"
+            name={name}
+            value={v}
+            disabled={disabled}
+          />
+        ))}
       {open && (
         <div className="neu-tree-select__panel">
           {header != null && (
@@ -287,6 +358,7 @@ export function TreeSelect({
               className="neu-tree-select__tree"
               style={virtualScroll ? { gap: 0 } : undefined}
               role="tree"
+              aria-multiselectable={multiple || undefined}
               aria-label={label}
               id={panel}
             >
@@ -305,16 +377,17 @@ export function TreeSelect({
                     id={panel + '-' + i}
                     role="treeitem"
                     aria-level={query ? 1 : depth}
-                    aria-selected={node.value === value}
+                    aria-selected={selectedSet.has(node.value)}
                     aria-disabled={node.disabled}
                     aria-expanded={
-                      !query && node.children?.length
+                      !query && (node.children?.length || node.hasChildren)
                         ? expanded.includes(node.value)
                         : undefined
                     }
                     className={cx(
                       'neu-tree-select__node',
-                      node.value === value && 'neu-tree-select__node--selected',
+                      selectedSet.has(node.value) &&
+                        'neu-tree-select__node--selected',
                     )}
                     style={{
                       ...windowed.style(i),
@@ -327,18 +400,19 @@ export function TreeSelect({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => choose(node)}
                   >
-                    {!query && !!node.children?.length && (
-                      <span
-                        className="neu-tree-select__twisty"
-                        aria-hidden="true"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (!node.disabled) toggle(node.value);
-                        }}
-                      >
-                        {expanded.includes(node.value) ? '−' : '+'}
-                      </span>
-                    )}
+                    {!query &&
+                      !!(node.children?.length || node.hasChildren) && (
+                        <span
+                          className="neu-tree-select__twisty"
+                          aria-hidden="true"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!node.disabled) toggle(node.value);
+                          }}
+                        >
+                          {expanded.includes(node.value) ? '−' : '+'}
+                        </span>
+                      )}
                     {node.label}
                   </div>
                 );

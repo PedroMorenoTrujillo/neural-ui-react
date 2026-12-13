@@ -11,6 +11,9 @@ export type TreeMove = {
 };
 export type TreeProps = {
   label: string;
+  indentSize?: number;
+  invalidTreeLabel?: string;
+  onExpand?: (node: Branch) => void;
   expandLabel?: string;
   collapseLabel?: string;
   virtualScroll?: boolean;
@@ -34,6 +37,9 @@ export type TreeProps = {
 };
 export function Tree({
   label,
+  indentSize = 18,
+  invalidTreeLabel = 'Invalid tree data',
+  onExpand,
   expandLabel = 'Expand',
   collapseLabel = 'Collapse',
   virtualScroll = false,
@@ -65,10 +71,17 @@ export function Tree({
     size: number;
     pos: number;
   };
-  const { rows, indices, byValue } = useMemo(() => {
-    const rows: Row[] = [];
+  const { rows, indices, byValue, invalid } = useMemo(() => {
+    const rows: Row[] = [],
+      seen = new Set<string>();
+    let invalid = false;
     function walk(list: readonly Branch[], level = 1, parent?: Branch) {
       list.forEach((node, i) => {
+        if (seen.has(node.value)) {
+          invalid = true;
+          return;
+        }
+        seen.add(node.value);
         rows.push({ node, level, parent, size: list.length, pos: i + 1 });
         if (node.children && expanded.has(node.value))
           walk(node.children, level + 1, node);
@@ -77,6 +90,7 @@ export function Tree({
     walk(nodes);
     return {
       rows,
+      invalid,
       indices: new Map(rows.map((r, i) => [r.node, i])),
       byValue: new Map(rows.map((r) => [r.node.value, r.node])),
     };
@@ -86,6 +100,7 @@ export function Tree({
     byValue.get(selected ?? local ?? '') ??
     nodes[0];
   function toggle(node: Branch) {
+    if (!expanded.has(node.value)) onExpand?.(node);
     expand((prev) => {
       const next = new Set(prev);
       if (next.has(node.value)) next.delete(node.value);
@@ -142,7 +157,7 @@ export function Tree({
     const open = expanded.has(node.value),
       pending = pendingKeys.includes(node.value),
       failed = failedKeys.includes(node.value),
-      branch = !!node.children?.length || pending || failed,
+      branch = !!node.children?.length || node.hasChildren || pending || failed,
       marked = checked
         ? checked.includes(node.value)
         : (selected ?? local) === node.value;
@@ -259,7 +274,10 @@ export function Tree({
             .filter(Boolean)
             .join(' ')}
           style={{
-            paddingInlineStart: (level - 1) * 1.125 + 0.375 + 'rem',
+            paddingInlineStart:
+              6 +
+              (level - 1) *
+                (Number.isFinite(indentSize) ? Math.max(0, indentSize) : 18),
           }}
         >
           {branch ? (
@@ -387,7 +405,9 @@ export function Tree({
   }
   return (
     <div className={dragged ? 'neu-tree neu-tree--dragging' : 'neu-tree'}>
-      {!rows.length ? (
+      {invalid ? (
+        <div role="alert">{invalidTreeLabel}</div>
+      ) : !rows.length ? (
         <div className="neu-tree__empty" role="status">
           {emptyLabel}
         </div>

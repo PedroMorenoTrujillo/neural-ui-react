@@ -1,5 +1,5 @@
 'use client';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Icon } from './icons.js';
 import { useValue } from './use-value.js';
 import { useTableWindow } from './table-window.js';
@@ -16,8 +16,59 @@ export type TreeRow = {
   value: ReactNode;
   children?: readonly TreeRow[];
 };
+export type TreeTableQuery = {
+  query: string;
+  filters: string[];
+  sort?: { column: number; desc: boolean };
+  searchable?: boolean;
+  filterable?: boolean;
+  sortable?: boolean;
+};
+export function prepareTreeRows(
+  rows: readonly TreeRow[],
+  { query, filters, sort, searchable, filterable, sortable }: TreeTableQuery,
+) {
+  const text = (n: TreeRow, i: number) =>
+    i === 0
+      ? n.label
+      : typeof n.value === 'string' || typeof n.value === 'number'
+        ? String(n.value)
+        : '';
+  const match = (s: string, q: string) =>
+    s.toLocaleLowerCase().includes(q.trim().toLocaleLowerCase());
+  const filtering =
+    (searchable && query.trim()) ||
+    (filterable && filters.some((q) => q.trim()));
+
+  if (!filtering && !(sortable && sort)) return rows;
+  const collator = new Intl.Collator(undefined, { numeric: true });
+  function prepare(list: readonly TreeRow[]): TreeRow[] {
+    const result: TreeRow[] = [];
+    for (const n of list) {
+      const children = n.children && prepare(n.children);
+      if (
+        filtering &&
+        !children?.length &&
+        ((searchable && !match(n.label + ' ' + text(n, 1), query)) ||
+          (filterable && filters.some((q, i) => !match(text(n, i), q))))
+      )
+        continue;
+      result.push({ ...n, children });
+    }
+    if (sortable && sort)
+      result.sort(
+        (a, b) =>
+          (sort.desc ? -1 : 1) *
+          collator.compare(text(a, sort.column), text(b, sort.column)),
+      );
+    return result;
+  }
+  return prepare(rows);
+}
 export function TreeTable({
   rows,
+  dataMode = 'client',
+  onQueryChange,
   toolbar,
   searchable,
   searchLabel = 'Search',
@@ -72,6 +123,8 @@ export function TreeTable({
   responsive?: 'contained-scroll' | 'stacked';
   indentSize?: number;
   rows: readonly TreeRow[];
+  dataMode?: 'client' | 'server';
+  onQueryChange?: (query: TreeTableQuery) => void;
   caption: string;
   headers: [string, string];
 }) {
@@ -99,14 +152,6 @@ export function TreeTable({
   const [query, search] = useState(''),
     [filters, filter] = useState(['', '']),
     [sort, order] = useState<{ column: number; desc: boolean }>();
-  const text = (n: TreeRow, i: number) =>
-    i === 0
-      ? n.label
-      : typeof n.value === 'string' || typeof n.value === 'number'
-        ? String(n.value)
-        : '';
-  const match = (s: string, q: string) =>
-    s.toLocaleLowerCase().includes(q.trim().toLocaleLowerCase());
   const filtering =
     (searchable && query.trim()) ||
     (filterable && filters.some((q) => q.trim()));
@@ -118,32 +163,21 @@ export function TreeTable({
     }
     set(open ? expanded.filter((x) => x !== id) : [...expanded, id]);
   }
-  const prepared = useMemo(() => {
-    if (!filtering && !(sortable && sort)) return rows;
-    const collator = new Intl.Collator(undefined, { numeric: true });
-    function prepare(list: readonly TreeRow[]): TreeRow[] {
-      const result: TreeRow[] = [];
-      for (const n of list) {
-        const children = n.children && prepare(n.children);
-        if (
-          filtering &&
-          !children?.length &&
-          ((searchable && !match(n.label + ' ' + text(n, 1), query)) ||
-            (filterable && filters.some((q, i) => !match(text(n, i), q))))
-        )
-          continue;
-        result.push({ ...n, children });
-      }
-      if (sortable && sort)
-        result.sort(
-          (a, b) =>
-            (sort.desc ? -1 : 1) *
-            collator.compare(text(a, sort.column), text(b, sort.column)),
-        );
-      return result;
-    }
-    return prepare(rows);
-  }, [rows, filtering, filterable, filters, query, searchable, sortable, sort]);
+  const request = useMemo(
+    () => ({ query, filters, sort, searchable, filterable, sortable }),
+    [query, filters, sort, searchable, filterable, sortable],
+  );
+  const notify = useRef(onQueryChange);
+  useLayoutEffect(() => {
+    notify.current = onQueryChange;
+  });
+  useEffect(() => {
+    if (dataMode === 'server') notify.current?.(request);
+  }, [dataMode, request]);
+  const prepared = useMemo(
+    () => (dataMode === 'server' ? rows : prepareTreeRows(rows, request)),
+    [dataMode, rows, request],
+  );
   const visible = useMemo(() => {
     const closed = new Set(collapsed),
       opened = new Set(expanded);
