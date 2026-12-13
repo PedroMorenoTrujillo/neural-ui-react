@@ -6,6 +6,8 @@ export type NumberInputProps = Omit<
 > & {
   label: string;
   staticLabel?: boolean;
+  controlSize?: 'sm' | 'md' | 'lg';
+  layout?: 'stacked' | 'horizontal' | 'vertical';
   formatValue?: (value: number) => string;
   hint?: string;
   error?: string;
@@ -16,6 +18,8 @@ export type NumberInputProps = Omit<
 export function NumberInput({
   label,
   staticLabel,
+  controlSize,
+  layout = 'stacked',
   hint,
   error,
   id,
@@ -41,10 +45,38 @@ export function NumberInput({
     else input.stepDown();
     input.dispatchEvent(new Event('input', { bubbles: true }));
   }
+  const button = (up: boolean) => (
+    <button
+      type="button"
+      className={
+        'neu-number-input__btn neu-number-input__btn--' + (up ? 'inc' : 'dec')
+      }
+      key={Number(up)}
+      disabled={props.disabled || props.readOnly || props.step === 'any'}
+      aria-label={up ? increaseLabel : decreaseLabel}
+      onClick={() => step(up)}
+    >
+      <svg
+        className="neu-number-input__chevron"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <polyline points={up ? '6 15 12 9 18 15' : '6 9 12 15 18 9'} />
+      </svg>
+    </button>
+  );
   return (
     <div
       className={
-        'neu-number-input neu-number-input--stacked' +
+        'neu-number-input neu-number-input--' +
+        layout +
+        (controlSize ? ' neu-number-input--' + controlSize : '') +
         (props.disabled ? ' neu-number-input--disabled' : '')
       }
     >
@@ -60,6 +92,7 @@ export function NumberInput({
           (formatted ? ' neu-number-input__control--formatted' : '')
         }
       >
+        {layout !== 'stacked' && button(layout === 'vertical')}
         <input
           {...props}
           type="number"
@@ -101,7 +134,9 @@ export function NumberInput({
             .join(' ')}
           aria-invalid={error ? true : props['aria-invalid']}
           aria-describedby={
-            error || hint ? uid + 'help' : props['aria-describedby']
+            [props['aria-describedby'], (error || hint) && uid + 'help']
+              .filter(Boolean)
+              .join(' ') || undefined
           }
         />
         {formatted && (
@@ -109,37 +144,14 @@ export function NumberInput({
             {formatted}
           </span>
         )}
-        <span className="neu-number-input__stack">
-          {[true, false].map((up) => (
-            <button
-              type="button"
-              className={
-                'neu-number-input__btn neu-number-input__btn--' +
-                (up ? 'inc' : 'dec')
-              }
-              key={Number(up)}
-              disabled={
-                props.disabled || props.readOnly || props.step === 'any'
-              }
-              aria-label={up ? increaseLabel : decreaseLabel}
-              onClick={() => step(up)}
-            >
-              <svg
-                className="neu-number-input__chevron"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <polyline points={up ? '6 15 12 9 18 15' : '6 9 12 15 18 9'} />
-              </svg>
-            </button>
-          ))}
-        </span>
+        {layout === 'stacked' ? (
+          <span className="neu-number-input__stack">
+            {button(true)}
+            {button(false)}
+          </span>
+        ) : (
+          button(layout === 'horizontal')
+        )}
         {!staticLabel && label && (
           <label className="neu-number-input__floating-label" htmlFor={field}>
             {label}

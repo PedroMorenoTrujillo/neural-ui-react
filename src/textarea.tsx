@@ -3,20 +3,35 @@ import { useId, type ComponentPropsWithRef } from 'react';
 export type TextareaProps = Omit<
   ComponentPropsWithRef<'textarea'>,
   'type' | 'children'
-> & { label: string; hint?: string; error?: string };
+> & {
+  label: string;
+  hint?: string;
+  error?: string;
+  controlSize?: 'sm' | 'md' | 'lg';
+  autoResize?: boolean;
+  resizable?: boolean;
+};
 export function Textarea({
   label,
   hint,
   error,
   id,
   className,
+  autoResize,
+  resizable,
+  controlSize,
   'aria-describedby': described,
   ...props
 }: TextareaProps) {
   const uid = useId(),
     field = id ?? uid;
   return (
-    <div className="neu-textarea-host">
+    <div
+      className={
+        'neu-textarea-host' +
+        (controlSize ? ' neu-textarea-host--' + controlSize : '')
+      }
+    >
       <div
         className={[
           'neu-textarea__wrapper',
@@ -30,7 +45,22 @@ export function Textarea({
           {...props}
           placeholder={props.placeholder || ' '}
           id={field}
-          className={['neu-textarea__field', className]
+          style={{
+            ...(autoResize
+              ? ({
+                  fieldSizing: 'content',
+                  resize: 'none',
+                } as React.CSSProperties)
+              : resizable === false
+                ? { resize: 'none' as const }
+                : {}),
+            ...props.style,
+          }}
+          className={[
+            'neu-textarea__field',
+            autoResize && 'neu-textarea__field--auto-resize',
+            className,
+          ]
             .filter(Boolean)
             .join(' ')}
           aria-invalid={error ? true : props['aria-invalid']}

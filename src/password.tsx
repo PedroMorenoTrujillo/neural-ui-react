@@ -4,6 +4,7 @@ import type { InputProps } from './input.js';
 export function Password({
   staticLabel,
   strength,
+  toggleable = true,
   showLabel = 'Show',
   hideLabel = 'Hide',
   label,
@@ -13,6 +14,7 @@ export function Password({
   className,
   ...props
 }: Omit<InputProps, 'type' | 'startIcon' | 'endIcon' | 'controlSize'> & {
+  toggleable?: boolean;
   strength?: { score: 0 | 1 | 2 | 3 | 4; label: string };
   showLabel?: string;
   hideLabel?: string;
@@ -41,10 +43,12 @@ export function Password({
             .filter(Boolean)
             .join(' ')}
           placeholder={props.placeholder || ' '}
-          type={visible ? 'text' : 'password'}
+          type={toggleable && visible ? 'text' : 'password'}
           aria-invalid={error ? true : props['aria-invalid']}
           aria-describedby={
-            error || hint ? uid + 'help' : props['aria-describedby']
+            [props['aria-describedby'], (error || hint) && uid + 'help']
+              .filter(Boolean)
+              .join(' ') || undefined
           }
         />
         {!staticLabel && (
@@ -52,27 +56,29 @@ export function Password({
             {label}
           </label>
         )}
-        <button
-          type="button"
-          className="neu-password__toggle"
-          aria-label={visible ? hideLabel : showLabel}
-          disabled={props.disabled}
-          onClick={() => set(!visible)}
-        >
-          <svg
-            width="18"
-            height="18"
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
+        {toggleable && (
+          <button
+            type="button"
+            className="neu-password__toggle"
+            aria-label={visible ? hideLabel : showLabel}
+            disabled={props.disabled}
+            onClick={() => set(!visible)}
           >
-            <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
-            <circle cx="12" cy="12" r="3" />
-            {visible && <path d="M3 3l18 18" />}
-          </svg>
-        </button>
+            <svg
+              width="18"
+              height="18"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              {visible && <path d="M3 3l18 18" />}
+            </svg>
+          </button>
+        )}
       </div>
       {strength && (
         <div

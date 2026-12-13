@@ -1964,6 +1964,11 @@
         "type": "boolean"
       },
       {
+        "name": "expandedId",
+        "required": false,
+        "type": "string | null"
+      },
+      {
         "name": "onGroupChange",
         "required": false,
         "type": "((id?: string) => void)"
@@ -2748,6 +2753,11 @@
         "type": "readonly DockItem[]"
       },
       {
+        "name": "aria-labelledby",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "vertical",
         "required": false,
         "type": "boolean"
@@ -3436,9 +3446,67 @@
         "name": "multiline",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "startInEdit",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "placeholder",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "editLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "saveOnBlur",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "aria-describedby",
+        "required": false,
+        "type": "string"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled",
+      "size"
+    ]
   },
   {
     "slug": "input",
@@ -3627,6 +3695,31 @@
         "type": "string"
       },
       {
+        "name": "id",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "minLength",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "maxLength",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "aria-invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "name",
         "required": false,
         "type": "string"
@@ -3706,12 +3799,65 @@
         "type": "number"
       },
       {
+        "name": "type",
+        "required": false,
+        "type": "\"numeric\" | \"alphanumeric\""
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "id",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "minLength",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "maxLength",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "aria-invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "aria-describedby",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "onComplete",
         "required": false,
         "type": "((code: string) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "type",
+      "disabled"
+    ]
   },
   {
     "slug": "input-tags",
@@ -4311,6 +4457,16 @@
         "type": "string"
       },
       {
+        "name": "id",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "aria-labelledby",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "items",
         "required": false,
         "type": "readonly MegaMenuItem[]"
@@ -4481,6 +4637,11 @@
         "type": "boolean"
       },
       {
+        "name": "expandedId",
+        "required": false,
+        "type": "string | null"
+      },
+      {
         "name": "onGroupChange",
         "required": false,
         "type": "((id?: string) => void)"
@@ -4537,6 +4698,11 @@
         "name": "split",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "expandedId",
+        "required": false,
+        "type": "string | null"
       },
       {
         "name": "onGroupChange",
@@ -4618,6 +4784,11 @@
         "name": "split",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "expandedId",
+        "required": false,
+        "type": "string | null"
       },
       {
         "name": "onGroupChange",
@@ -4886,6 +5057,16 @@
         "type": "boolean"
       },
       {
+        "name": "controlSize",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "layout",
+        "required": false,
+        "type": "\"horizontal\" | \"vertical\" | \"stacked\""
+      },
+      {
         "name": "formatValue",
         "required": false,
         "type": "((value: number) => string)"
@@ -4916,7 +5097,10 @@
         "type": "((value: number | null) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "controlSize",
+      "layout"
+    ]
   },
   {
     "slug": "order-list",
@@ -5204,6 +5388,11 @@
         "name": "error",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "toggleable",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "strength",
@@ -7357,7 +7546,7 @@
       {
         "name": "responsive",
         "required": false,
-        "type": "\"contained-scroll\" | \"stacked\""
+        "type": "\"stacked\" | \"contained-scroll\""
       },
       {
         "name": "showCaption",
@@ -7679,9 +7868,26 @@
         "name": "error",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "controlSize",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "autoResize",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "resizable",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "controlSize"
+    ]
   },
   {
     "slug": "tiered-menu",
@@ -7712,6 +7918,11 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "expandedId",
+        "required": false,
+        "type": "string | null"
       },
       {
         "name": "onGroupChange",
@@ -8674,7 +8885,7 @@
       {
         "name": "responsive",
         "required": false,
-        "type": "\"contained-scroll\" | \"stacked\""
+        "type": "\"stacked\" | \"contained-scroll\""
       },
       {
         "name": "indentSize",

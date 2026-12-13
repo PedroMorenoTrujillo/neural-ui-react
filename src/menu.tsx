@@ -31,6 +31,7 @@ export type MenuProps = {
   horizontal?: boolean;
   tiered?: boolean;
   split?: boolean;
+  expandedId?: string | null;
   onGroupChange?: (id?: string) => void;
   onClose?: () => void;
 };
@@ -45,6 +46,7 @@ function Level({
   horizontal = false,
   tiered = false,
   split = false,
+  expandedId,
   onGroupChange,
   onClose,
   back,
@@ -52,10 +54,12 @@ function Level({
   id,
 }: MenuProps & { back?: () => void; fromEnd?: boolean; id?: string }) {
   const [active, setActive] = useState<string>(),
-    [group, updateGroup] = useState<string>();
+    [localGroup, updateGroup] = useState<string>();
+  const group =
+    expandedId === undefined ? localGroup : (expandedId ?? undefined);
   function setGroup(id?: string) {
     if (group !== id) {
-      updateGroup(id);
+      if (expandedId === undefined) updateGroup(id);
       onGroupChange?.(id);
     }
   }

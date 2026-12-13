@@ -17,6 +17,8 @@ export type MegaMenuProps = {
   end?: ReactNode;
   label: string;
   toggleLabel?: string;
+  id?: string;
+  'aria-labelledby'?: string;
   items?: readonly MegaMenuItem[];
   groups?: readonly MegaMenuGroup[];
   orientation?: 'horizontal' | 'vertical';
@@ -31,6 +33,8 @@ export function MegaMenu({
   start,
   end,
   toggleLabel = label,
+  id: navId,
+  'aria-labelledby': labelledBy,
   items,
   groups = [],
   orientation = 'horizontal',
@@ -132,6 +136,8 @@ export function MegaMenu({
       )}
     >
       <nav
+        id={navId}
+        aria-labelledby={labelledBy}
         className="neu-mega-menu__nav"
         ref={nav}
         aria-label={label}

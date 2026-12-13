@@ -33,6 +33,11 @@ export type InputMaskProps = State<string> & {
   mask: string;
   placeholder?: string;
   hint?: string;
+  id?: string;
+  minLength?: number;
+  maxLength?: number;
+  error?: string;
+  'aria-invalid'?: boolean;
   name?: string;
   disabled?: boolean;
   readOnly?: boolean;
@@ -43,6 +48,11 @@ export function InputMask({
   mask,
   placeholder,
   hint,
+  id: inputId,
+  minLength,
+  maxLength,
+  error,
+  'aria-invalid': invalid,
   name,
   disabled,
   readOnly,
@@ -50,9 +60,11 @@ export function InputMask({
   ...state
 }: InputMaskProps) {
   const [value, set] = useValue(state, ''),
-    id = useId(),
+    uid = useId(),
+    id = inputId ?? uid,
     [composition, draft] = useState<string>();
-  const display = formatMask(mask, value);
+  const format = (s: string) => formatMask(mask, s).slice(0, maxLength);
+  const display = format(value);
   return (
     <div className="neu-input-mask">
       <label className="neu-input-mask__label" htmlFor={id}>
@@ -66,14 +78,17 @@ export function InputMask({
         readOnly={readOnly}
         required={required}
         name={name}
-        aria-describedby={hint ? id + '-hint' : undefined}
+        minLength={minLength}
+        maxLength={maxLength}
+        aria-invalid={error ? true : invalid}
+        aria-describedby={error || hint ? id + '-hint' : undefined}
         value={composition ?? display}
         placeholder={placeholder ?? mask}
         inputMode={/[A*]/.test(mask) ? 'text' : 'numeric'}
         onCompositionStart={() => draft(display)}
         onCompositionEnd={(e) => {
           draft(undefined);
-          set(formatMask(mask, e.currentTarget.value));
+          set(format(e.currentTarget.value));
         }}
         onChange={(e) => {
           const raw = e.target.value;
@@ -82,20 +97,24 @@ export function InputMask({
             return;
           }
           const cursor = e.target.selectionStart ?? raw.length;
-          const next = formatMask(mask, raw);
+          const next = format(raw);
           set(next);
           if (cursor < raw.length) {
             const field = e.currentTarget,
-              at = formatMask(mask, raw.slice(0, cursor)).length;
+              at = format(raw.slice(0, cursor)).length;
             queueMicrotask(() => {
               if (field.value === next) field.setSelectionRange(at, at);
             });
           }
         }}
       />
-      {hint && (
-        <small id={id + '-hint'} className="neu-input-mask__hint">
-          {hint}
+      {(error || hint) && (
+        <small
+          role={error ? 'alert' : undefined}
+          id={id + '-hint'}
+          className="neu-input-mask__hint"
+        >
+          {error || hint}
         </small>
       )}
     </div>

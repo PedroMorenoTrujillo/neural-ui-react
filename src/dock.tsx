@@ -10,6 +10,7 @@ export type DockItem = {
   active?: boolean;
 } & ({ href: string } | { onSelect: () => void });
 export function Dock({
+  'aria-labelledby': labelledBy,
   label,
   links,
   vertical = false,
@@ -21,6 +22,7 @@ export function Dock({
 }: {
   label: string;
   links: readonly DockItem[];
+  'aria-labelledby'?: string;
   vertical?: boolean;
   magnify?: boolean;
   showLabels?: boolean;
@@ -35,6 +37,7 @@ export function Dock({
     active = enabled.find((x) => x.label === selected) ?? enabled[0];
   return (
     <nav
+      aria-labelledby={labelledBy}
       className={
         'neu-dock' +
         (vertical ? ' neu-dock--left' : '') +
