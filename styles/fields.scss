@@ -60,7 +60,6 @@ select.neu-listbox__options {
 .neu-tree [role='treeitem'] {
   cursor: pointer;
   list-style: none;
-  padding-block: 0.4rem;
   border-radius: var(--neu-radius-md);
 }
 .neu-tree [aria-selected='true'] {
@@ -81,9 +80,6 @@ select.neu-listbox__options {
   }
 }
 
-.neu-tree.neu-tree__list--root [role='treeitem'] {
-  padding-block: 0;
-}
 .neu-tree__toggle:dir(rtl):not(.neu-tree__toggle--open) svg {
   transform: rotate(180deg);
 }
@@ -136,22 +132,21 @@ select.neu-listbox__options {
   outline: 2px solid var(--neu-border-focus, var(--neu-primary));
   outline-offset: 3px;
 }
-.neu-inline-editor__display:after {
-  content: '✎' / '';
+.neu-inline-editor__display > [aria-hidden='true'] {
   width: 14px;
   height: 14px;
   line-height: 14px;
   font-weight: 400;
 }
-.neu-split-button .neu-menu-button {
+.neu-split-button .neu-split-button__trigger {
   display: flex;
 }
 
-.neu-split-button .neu-menu-button > .neu-split-button__chevron {
+.neu-split-button .neu-split-button__trigger > .neu-split-button__chevron {
   width: 38px;
   height: 100%;
 }
-.neu-split-button .neu-menu-button > .neu-split-button__chevron > span {
+.neu-split-button .neu-split-button__trigger > .neu-split-button__chevron > span {
   inline-size: 16px;
   justify-content: center;
 }

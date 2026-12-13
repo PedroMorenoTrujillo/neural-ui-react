@@ -31,7 +31,7 @@ export function Input({
         (controlSize ? ' neu-input-host--' + controlSize : '')
       }
     >
-      {staticLabel && (
+      {staticLabel && label && (
         <label className="neu-input__static-label" htmlFor={field}>
           {label}
         </label>

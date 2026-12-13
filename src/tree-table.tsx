@@ -302,7 +302,8 @@ export function TreeTable({
                     const expand = rtl ? 'ArrowLeft' : 'ArrowRight',
                       collapse = rtl ? 'ArrowRight' : 'ArrowLeft';
 
-                    if (e.key === ' ' && selectable) {
+                    // Descendant buttons and radios implement their own Space activation.
+                    if (e.key === ' ' && selectable && e.target === current) {
                       e.preventDefault();
                       choose(n.id);
                       return;
@@ -357,7 +358,9 @@ export function TreeTable({
                             name={uid}
                             type="radio"
                             className="neu-radio__input"
-                            tabIndex={-1}
+                            tabIndex={
+                              n.children?.length && tabstop === n.id ? 0 : -1
+                            }
                             aria-label={selectionLabel + ' ' + n.label}
                             checked={choice === n.id}
                             onChange={() => choose(n.id)}

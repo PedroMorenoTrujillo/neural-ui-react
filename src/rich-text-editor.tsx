@@ -34,6 +34,7 @@ const glyph = {
 export type RichTextEditorProps = {
   label: string;
   initialText?: string;
+  minHeight?: React.CSSProperties['minHeight'];
   hint?: string;
   error?: string;
   preview?: React.ReactNode;
@@ -52,6 +53,7 @@ export type RichTextEditorProps = {
 export function RichTextEditor({
   label,
   initialText,
+  minHeight,
   hint,
   error,
   preview,
@@ -191,122 +193,116 @@ export function RichTextEditor({
             (focused ? ' neu-rich-text-editor__frame--focused' : '')
           }
         >
-          {editable && (
-            <>
+          <div
+            className="neu-rich-text-editor__toolbar"
+            role="toolbar"
+            aria-labelledby={id}
+            onKeyDown={(e) => {
+              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key))
+                return;
+              e.preventDefault();
+              const b = Array.from(e.currentTarget.querySelectorAll('button')),
+                i = b.indexOf(e.target as HTMLButtonElement),
+                step =
+                  e.key ===
+                  (getComputedStyle(e.currentTarget).direction === 'rtl'
+                    ? 'ArrowLeft'
+                    : 'ArrowRight')
+                    ? 1
+                    : -1;
+              b[
+                e.key === 'Home'
+                  ? 0
+                  : e.key === 'End'
+                    ? b.length - 1
+                    : (i + b.length + step) % b.length
+              ]?.focus();
+            }}
+          >
+            {groups.map((group) => (
               <div
-                className="neu-rich-text-editor__toolbar"
-                role="toolbar"
-                aria-labelledby={id}
-                onKeyDown={(e) => {
-                  if (
-                    !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)
-                  )
-                    return;
-                  e.preventDefault();
-                  const b = Array.from(
-                      e.currentTarget.querySelectorAll('button'),
-                    ),
-                    i = b.indexOf(e.target as HTMLButtonElement),
-                    step =
-                      e.key ===
-                      (getComputedStyle(e.currentTarget).direction === 'rtl'
-                        ? 'ArrowLeft'
-                        : 'ArrowRight')
-                        ? 1
-                        : -1;
-                  b[
-                    e.key === 'Home'
-                      ? 0
-                      : e.key === 'End'
-                        ? b.length - 1
-                        : (i + b.length + step) % b.length
-                  ]?.focus();
-                }}
+                key={group[0]}
+                className="neu-rich-text-editor__toolbar-group"
               >
-                {groups.map((group) => (
-                  <div
-                    key={group[0]}
-                    className="neu-rich-text-editor__toolbar-group"
+                {group.map((action) => (
+                  <Button
+                    key={action}
+                    disabled={!editable}
+                    className="neu-button--icon-only"
+                    aria-label={
+                      action === 'ol' ? '1. ' + text[action] : text[action]
+                    }
+                    title={text[action]}
+                    size="sm"
+                    tone="neutral"
+                    variant="ghost"
+                    tabIndex={active === action ? 0 : -1}
+                    onFocus={() => setActive(action)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => perform(action)}
                   >
-                    {group.map((action) => (
-                      <Button
-                        key={action}
-                        className="neu-button--icon-only"
-                        aria-label={
-                          action === 'ol' ? '1. ' + text[action] : text[action]
-                        }
-                        title={text[action]}
-                        size="sm"
-                        tone="neutral"
-                        variant="ghost"
-                        tabIndex={active === action ? 0 : -1}
-                        onFocus={() => setActive(action)}
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => perform(action)}
-                      >
-                        {glyph[action]}
-                      </Button>
-                    ))}
-                  </div>
+                    {glyph[action]}
+                  </Button>
                 ))}
               </div>
-              {variables.length > 0 && (
-                <div className="neu-rich-text-editor__variables">
-                  <span className="neu-rich-text-editor__variables-label">
-                    {text.variables}
-                  </span>
-                  {variables.map((name) => (
-                    <button
-                      type="button"
-                      className="neu-rich-text-editor__variable"
-                      key={name}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => perform('insert', '{{' + name + '}}')}
-                    >
-                      {name}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <dialog
-                ref={dialog}
-                aria-label={text.link}
-                onClose={() => ref.current?.focus()}
-              >
-                <form
-                  className="neu-stack"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const href = url.current?.value;
-                    if (!href || !/^https?:\/\//i.test(href)) return;
-                    dialog.current?.close();
-                    perform('link', href);
-                    e.currentTarget.reset();
-                  }}
+            ))}
+          </div>
+          {variables.length > 0 && (
+            <div className="neu-rich-text-editor__variables">
+              <span className="neu-rich-text-editor__variables-label">
+                {text.variables}
+              </span>
+              {variables.map((name) => (
+                <button
+                  type="button"
+                  className="neu-rich-text-editor__variable"
+                  key={name}
+                  disabled={!editable}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => perform('insert', '{{' + name + '}}')}
                 >
-                  <label>
-                    {text.url}
-                    <input
-                      ref={url}
-                      type="url"
-                      required
-                      pattern="https?://.+"
-                      placeholder="https://"
-                    />
-                  </label>
-                  <Button type="submit">{text.link}</Button>
-                  <Button
-                    tone="neutral"
-                    onClick={() => dialog.current?.close()}
-                  >
-                    {text.cancel}
-                  </Button>
-                </form>
-              </dialog>
-            </>
+                  {name}
+                </button>
+              ))}
+            </div>
+          )}
+          {editable && (
+            <dialog
+              ref={dialog}
+              aria-label={text.link}
+              onClose={() => ref.current?.focus()}
+            >
+              <form
+                className="neu-stack"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const href = url.current?.value;
+                  if (!href || !/^https?:\/\//i.test(href)) return;
+                  dialog.current?.close();
+                  perform('link', href);
+                  e.currentTarget.reset();
+                }}
+              >
+                <label>
+                  {text.url}
+                  <input
+                    ref={url}
+                    type="url"
+                    required
+                    pattern="https?://.+"
+                    placeholder="https://"
+                  />
+                </label>
+                <Button type="submit">{text.link}</Button>
+                <Button tone="neutral" onClick={() => dialog.current?.close()}>
+                  {text.cancel}
+                </Button>
+              </form>
+            </dialog>
           )}
           <div
             className="neu-rich-text-editor__surface"
+            style={minHeight == null ? undefined : { minHeight }}
             ref={ref}
             data-placeholder={placeholder}
             onFocus={() => setFocused(true)}

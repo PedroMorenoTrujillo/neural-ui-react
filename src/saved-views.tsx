@@ -80,6 +80,7 @@ export function SavedViews<T>({
           <Button
             variant="ghost"
             disabled={disabled}
+            size="sm"
             icon="bookmark"
             onClick={() => onApply(view.value)}
           >

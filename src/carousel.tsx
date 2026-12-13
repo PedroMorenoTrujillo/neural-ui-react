@@ -9,6 +9,7 @@ export function Carousel({
   previous = 'Previous',
   next = 'Next',
   vertical = false,
+  verticalViewPortHeight = '20rem',
   circular = false,
   showIndicators = true,
   showNavigators = true,
@@ -23,6 +24,7 @@ export function Carousel({
   previous?: string;
   next?: string;
   vertical?: boolean;
+  verticalViewPortHeight?: string | number;
   circular?: boolean;
   showIndicators?: boolean;
   showNavigators?: boolean;
@@ -132,6 +134,11 @@ export function Carousel({
           {nav(true)}
           <div
             className="neu-carousel__viewport"
+            style={
+              vertical
+                ? { blockSize: verticalViewPortHeight, overflowY: 'auto' }
+                : undefined
+            }
             aria-live={running ? 'off' : 'polite'}
             aria-atomic="true"
           >
@@ -143,7 +150,7 @@ export function Carousel({
           </div>
           {nav(false)}
         </div>
-        {count > 1 && (showIndicators || autoplay) && (
+        {count > 1 && (
           <div className="neu-carousel__controls">
             {showIndicators && (
               <div

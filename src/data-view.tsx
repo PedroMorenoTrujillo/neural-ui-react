@@ -83,13 +83,9 @@ export function DataView<T>({
           </div>
         )}
         {sort && (
-          <Select
-            staticLabel
-            size="sm"
-            clearable
-            {...sort}
-            className={cx('neu-data-view__sort', sort.className)}
-          />
+          <div className="neu-data-view__sort">
+            <Select size="sm" clearable {...sort} />
+          </div>
         )}
         {toolbar}
         {viewSwitcher && (

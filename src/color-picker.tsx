@@ -97,6 +97,12 @@ export function ColorPicker({
     [available, support] = useState(false),
     [sampleError, fail] = useState(false);
   const alpha = bound(opacity ?? localOpacity, 1);
+  const displayValue = showAlpha
+    ? value +
+      Math.round(alpha * 255)
+        .toString(16)
+        .padStart(2, '0')
+    : value;
   type Picker = new () => {
     open: (opts: { signal: AbortSignal }) => Promise<{ sRGBHex: string }>;
   };
@@ -193,7 +199,7 @@ export function ColorPicker({
       <button
         type="button"
         className="neu-cp__trigger"
-        aria-label={hideLabel ? label + ' ' + value : undefined}
+        aria-label={hideLabel ? label + ' ' + displayValue : undefined}
         aria-describedby={help}
         ref={trigger}
         aria-haspopup="dialog"
@@ -206,17 +212,14 @@ export function ColorPicker({
           className="neu-cp__swatch"
           style={
             {
-              '--neu-cp-color': showAlpha
-                ? value +
-                  Math.round(alpha * 255)
-                    .toString(16)
-                    .padStart(2, '0')
-                : value,
+              '--neu-cp-color': displayValue,
             } as CSSProperties
           }
         />
         {!hideLabel && label}{' '}
-        <span className="neu-cp__value-label neu-cp__hex-label">{value}</span>
+        <span className="neu-cp__value-label neu-cp__hex-label">
+          {displayValue}
+        </span>
       </button>
       <div hidden={!open || props.disabled} id={uid + '-picker'}>
         <div className="neu-cp__panel" role="dialog" aria-label={label}>

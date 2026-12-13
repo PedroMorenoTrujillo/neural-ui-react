@@ -1017,6 +1017,11 @@
         "type": "boolean"
       },
       {
+        "name": "verticalViewPortHeight",
+        "required": false,
+        "type": "string | number"
+      },
+      {
         "name": "circular",
         "required": false,
         "type": "boolean"
@@ -5877,6 +5882,11 @@
         "name": "initialText",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "minHeight",
+        "required": false,
+        "type": "Property.MinHeight<string | number>"
       },
       {
         "name": "hint",

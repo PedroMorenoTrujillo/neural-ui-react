@@ -35,6 +35,7 @@ export function InlineEditor({
           }}
         >
           <span className="neu-inline-editor__value">{value || label}</span>
+          <span aria-hidden="true">✎</span>
         </button>
       ) : (
         <form

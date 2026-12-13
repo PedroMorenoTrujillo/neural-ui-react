@@ -102,13 +102,7 @@ export function FilterBuilder({
           {title}
         </legend>
         {expression && (
-          <div
-            className={
-              depth
-                ? 'neu-filter-builder__group-header neu-filter-builder__operator'
-                : 'neu-filter-builder__operator'
-            }
-          >
+          <div className="neu-filter-builder__operator">
             <Select
               staticLabel
               className="neu-select--sm"
@@ -130,30 +124,34 @@ export function FilterBuilder({
               render(r, (next) => replace(i, next), depth + 1)
             ) : (
               <div className="neu-filter-builder__condition">
-                <Select
-                  staticLabel
-                  className="neu-select--sm"
-                  label={t('Campo', 'Field')}
-                  options={fields.map((value) => ({ value, label: value }))}
-                  value={r.field}
-                  onValueChange={(field) => replace(i, { ...r, field })}
-                />
-                <Select
-                  staticLabel
-                  className="neu-select--sm"
-                  label={t('Comparación', 'Comparison')}
-                  value={r.op}
-                  options={options({
-                    '=': t('Igual', 'Equals'),
-                    '>': t('Mayor que', 'Greater than'),
-                    '<': t('Menor que', 'Less than'),
-                    between: t('Entre', 'Between'),
-                    contains: t('Contiene', 'Contains'),
-                  })}
-                  onValueChange={(op) =>
-                    replace(i, { ...r, op: op as FilterRule['op'] })
-                  }
-                />
+                <div>
+                  <Select
+                    staticLabel
+                    className="neu-select--sm"
+                    label={t('Campo', 'Field')}
+                    options={fields.map((value) => ({ value, label: value }))}
+                    value={r.field}
+                    onValueChange={(field) => replace(i, { ...r, field })}
+                  />
+                </div>
+                <div>
+                  <Select
+                    staticLabel
+                    className="neu-select--sm"
+                    label={t('Comparación', 'Comparison')}
+                    value={r.op}
+                    options={options({
+                      '=': t('Igual', 'Equals'),
+                      '>': t('Mayor que', 'Greater than'),
+                      '<': t('Menor que', 'Less than'),
+                      between: t('Entre', 'Between'),
+                      contains: t('Contiene', 'Contains'),
+                    })}
+                    onValueChange={(op) =>
+                      replace(i, { ...r, op: op as FilterRule['op'] })
+                    }
+                  />
+                </div>
                 <Input
                   staticLabel
                   controlSize="sm"
@@ -186,13 +184,7 @@ export function FilterBuilder({
             </Button>
           </div>
         ))}
-        <div
-          className={
-            depth
-              ? 'neu-filter-builder__actions'
-              : 'neu-filter-builder__actions neu-filter-builder__footer'
-          }
-        >
+        <div className="neu-filter-builder__actions">
           <Button
             size="sm"
             tone="neutral"

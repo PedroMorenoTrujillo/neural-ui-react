@@ -2,6 +2,23 @@
 import { Select } from './select.js';
 import { useValue } from './use-value.js';
 import { clamp, type State } from './shared.js';
+function PageArrow({ previous = false }: { previous?: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points={previous ? '15 18 9 12 15 6' : '9 18 15 12 9 6'} />
+    </svg>
+  );
+}
 export function Pagination({
   label,
   pages,
@@ -64,7 +81,7 @@ export function Pagination({
         disabled={page <= 1}
         onClick={() => set(page - 1)}
       >
-        ‹
+        <PageArrow previous />
       </button>
       {numbers.flatMap((n, i) => [
         i > 0 && n - numbers[i - 1]! > 1 ? (
@@ -92,7 +109,7 @@ export function Pagination({
         disabled={page >= count}
         onClick={() => set(page + 1)}
       >
-        ›
+        <PageArrow />
       </button>
     </nav>
   );

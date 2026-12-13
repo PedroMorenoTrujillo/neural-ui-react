@@ -100,3 +100,7 @@
 
 .neu-pagination__size .neu-select__static-label{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
 .neu-pagination__size .neu-select {min-inline-size:0}
+
+.neu-pagination__btn--nav:dir(rtl) svg {
+  transform: scaleX(-1);
+}

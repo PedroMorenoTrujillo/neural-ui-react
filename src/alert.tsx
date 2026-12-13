@@ -34,9 +34,11 @@ export function Alert({
       >
         {tone === 'success'
           ? '✓'
-          : tone === 'warning' || tone === 'danger'
-            ? '!'
-            : 'i'}
+          : tone === 'danger'
+            ? '×'
+            : tone === 'warning'
+              ? '!'
+              : 'i'}
       </span>
       <div className="neu-alert__body">
         {title && <strong className="neu-alert__title">{title}</strong>}

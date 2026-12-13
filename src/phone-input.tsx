@@ -38,18 +38,20 @@ export function PhoneInput({
       <fieldset disabled={props.disabled}>
         <legend>{label}</legend>
         <div className="neu-phone-input__controls">
-          <Select
-            label={countryLabel}
-            name={props.readOnly ? undefined : countryName}
-            staticLabel
-            disabled={props.disabled || props.readOnly}
-            value={code}
-            options={countries.map(({ code, label, prefix }) => ({
-              value: code,
-              label: label + ' (' + prefix + ')',
-            }))}
-            onValueChange={choose}
-          />
+          <div>
+            <Select
+              label={countryLabel}
+              name={props.readOnly ? undefined : countryName}
+              staticLabel
+              disabled={props.disabled || props.readOnly}
+              value={code}
+              options={countries.map(({ code, label, prefix }) => ({
+                value: code,
+                label: label + ' (' + prefix + ')',
+              }))}
+              onValueChange={choose}
+            />
+          </div>
           {props.readOnly && countryName && (
             <input type="hidden" name={countryName} value={code} />
           )}
