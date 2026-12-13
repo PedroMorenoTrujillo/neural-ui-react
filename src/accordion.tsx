@@ -1,6 +1,5 @@
 'use client';
-import { useId, type ReactNode } from 'react';
-import { useValue } from './use-value.js';
+import { useId, useState, type ReactNode } from 'react';
 import { type State } from './shared.js';
 import { Icon } from './icons.js';
 export function Accordion({
@@ -16,8 +15,19 @@ export function Accordion({
   }[];
   multiple?: boolean;
 }) {
-  const base = useId(),
-    [active, set] = useValue<readonly string[]>(state, []);
+  const base = useId();
+  const [local, setLocal] = useState<readonly string[]>(
+    state.defaultValue ?? [],
+  );
+  const selected = state.value ?? local;
+  const active =
+    !multiple && selected.length > 1 ? selected.slice(0, 1) : selected;
+  // Switching to single mode also discards extra uncontrolled panels on return.
+  if (state.value === undefined && active !== local) setLocal(active);
+  function set(next: readonly string[]) {
+    if (state.value === undefined) setLocal(next);
+    state.onValueChange?.(next);
+  }
   return (
     <div className="neu-accordion neu-accordion--bordered">
       {items.map(({ id, title, content, disabled }) => {

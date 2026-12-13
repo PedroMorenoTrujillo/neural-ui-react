@@ -47,7 +47,7 @@ select.neu-listbox__options {
 .neu-stack textarea {
   resize: vertical;
 }
-.neu-stack [role='alert'] {
+:where(.neu-stack) [role='alert'] {
   color: var(--neu-error);
 }
 @media (prefers-reduced-motion: reduce) {

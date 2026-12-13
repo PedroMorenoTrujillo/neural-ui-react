@@ -1,7 +1,7 @@
 'use client';
 import { Icon } from './icons.js';
 import { Button } from './button.js';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 export type ToastItem = {
   id: string;
   message: ReactNode;
@@ -25,11 +25,15 @@ function Toast({
   const tone = item.tone ?? 'info',
     urgent = tone === 'danger',
     role = urgent ? 'alert' : 'status';
+  const dismiss = useRef(onDismiss);
+  useEffect(() => {
+    dismiss.current = onDismiss;
+  }, [onDismiss]);
   useEffect(() => {
     if (timeout <= 0 || focused || hover) return;
-    const id = setTimeout(() => onDismiss(item.id), timeout);
+    const id = setTimeout(() => dismiss.current(item.id), timeout);
     return () => clearTimeout(id);
-  }, [timeout, item.id, onDismiss, focused, hover]);
+  }, [timeout, item.id, focused, hover]);
   return (
     <div
       className={'neu-toast neu-toast--' + tone}

@@ -177,7 +177,13 @@ export function Calendar({
                 items = events.filter((x) => x.date === key);
               const limit = Math.max(0, maxVisibleEvents);
               const label =
-                dateTitle(d) +
+                (week
+                  ? d.getUTCDate() +
+                    ' ' +
+                    format(d, { month: 'short' }) +
+                    ', ' +
+                    format(d, { weekday: 'long' })
+                  : dateTitle(d)) +
                 ', ' +
                 items.length +
                 ' ' +
@@ -205,9 +211,9 @@ export function Calendar({
                     >
                       <span className="neu-calendar__day-number">
                         {d.getUTCDate()}
-                      </span>
+                      </span>{' '}
                       <span className="neu-calendar__week-date">
-                        {format(d, { month: 'short', day: 'numeric' })}
+                        {format(d, { month: 'short' })}
                       </span>
                     </button>
                   ) : (
