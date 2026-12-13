@@ -288,13 +288,147 @@
         "type": "string"
       },
       {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "variant",
+        "required": false,
+        "type": "\"outline\" | \"solid\""
+      },
+      {
+        "name": "fluid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "type",
+        "required": false,
+        "type": "\"search\" | \"text\" | \"email\" | \"tel\" | \"url\""
+      },
+      {
+        "name": "inputSize",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "delay",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "minQueryLength",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "autoHighlight",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "autoOptionFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "completeOnFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "dropdownMode",
+        "required": false,
+        "type": "\"blank\" | \"current\""
+      },
+      {
+        "name": "focusOnHover",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "selectOnFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showEmptyMessage",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "allowFreeText",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "searchMessage",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "selectionMessage",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "emptySelectionMessage",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "listLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "dataFirst",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "totalItems",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "virtualScrollItemSize",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "virtualScrollVisibleItems",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "virtualScrollBuffer",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "scrollHeight",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onLoadMore",
+        "required": false,
+        "type": "(() => void)"
+      },
+      {
         "name": "onSelect",
         "required": false,
         "type": "((suggestion: string) => void)"
       }
     ],
     "variants": [
-      "loading"
+      "loading",
+      "size",
+      "variant",
+      "type",
+      "dropdownMode"
     ]
   },
   {
@@ -327,7 +461,7 @@
       {
         "name": "size",
         "required": false,
-        "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\""
+        "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\""
       },
       {
         "name": "shape",
@@ -4330,6 +4464,111 @@
         "type": "readonly Option[]"
       },
       {
+        "name": "autoOptionFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "checkmark",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "focusOnHover",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "highlightOnSelect",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "listStyleClass",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "metaKeySelection",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "selectOnFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "striped",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "fluid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "dataFirst",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "totalItems",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "virtualScrollItemSize",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "virtualScrollViewportItems",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "virtualScrollBuffer",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "scrollHeight",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onLoadMore",
+        "required": false,
+        "type": "(() => void)"
+      },
+      {
+        "name": "filterLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "filterValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onFilterChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "noResultsLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onReorder",
+        "required": false,
+        "type": "((source: string, target: string) => void)"
+      },
+      {
         "name": "onActivate",
         "required": false,
         "type": "((values: string[]) => void)"
@@ -6512,6 +6751,156 @@
     ],
     "api": [
       {
+        "name": "open",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "defaultOpen",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onOpenChange",
+        "required": false,
+        "type": "((open: boolean) => void)"
+      },
+      {
+        "name": "filterValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultFilterValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onFilterChange",
+        "required": false,
+        "type": "((filter: string) => void)"
+      },
+      {
+        "name": "resetFilterOnHide",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "autoFocusFilter",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "autoOptionFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "focusOnHover",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "selectOnFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "checkmark",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showChips",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "autoComplete",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "autoFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "tabIndex",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "aria-label",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "aria-describedby",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "aria-labelledby",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "aria-invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "filterLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "clearAllLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "noResultsLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "scrollHeight",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "virtualScrollItemSize",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "virtualScrollVisibleItems",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "virtualScrollBuffer",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "dataFirst",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "totalItems",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onLoadMore",
+        "required": false,
+        "type": "(() => void)"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -6579,7 +6968,7 @@
       {
         "name": "variant",
         "required": false,
-        "type": "\"solid\" | \"outline\""
+        "type": "\"outline\" | \"solid\""
       },
       {
         "name": "fluid",
@@ -8585,6 +8974,11 @@
         "type": "\"sm\" | \"md\" | \"lg\""
       },
       {
+        "name": "autoComplete",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "disabled",
         "required": false,
         "type": "boolean"
@@ -8615,6 +9009,11 @@
         "type": "boolean"
       },
       {
+        "name": "autoFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "className",
         "required": false,
         "type": "string"
@@ -8623,6 +9022,41 @@
         "name": "id",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "tabIndex",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "aria-describedby",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "aria-invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "aria-label",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "aria-labelledby",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "open",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onOpenChange",
+        "required": false,
+        "type": "((open: boolean) => void)"
       },
       {
         "name": "onValueChange",
@@ -8645,9 +9079,114 @@
         "type": "string"
       },
       {
+        "name": "defaultOpen",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "filterValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultFilterValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onFilterChange",
+        "required": false,
+        "type": "((filter: string) => void)"
+      },
+      {
+        "name": "resetFilterOnHide",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "autoFocusFilter",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "autoOptionFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "focusOnHover",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "selectOnFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "checkmark",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showChips",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "filterLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "clearAllLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "noResultsLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "scrollHeight",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "virtualScrollItemSize",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "virtualScrollVisibleItems",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "virtualScrollBuffer",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "dataFirst",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "totalItems",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onLoadMore",
+        "required": false,
+        "type": "(() => void)"
+      },
+      {
         "name": "variant",
         "required": false,
-        "type": "\"solid\" | \"outline\""
+        "type": "\"outline\" | \"solid\""
       },
       {
         "name": "fluid",

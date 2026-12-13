@@ -71,6 +71,37 @@ export function NativeSelect({
 }
 
 type Fields = {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  filterValue?: string;
+  defaultFilterValue?: string;
+  onFilterChange?: (filter: string) => void;
+  resetFilterOnHide?: boolean;
+  autoFocusFilter?: boolean;
+  autoOptionFocus?: boolean;
+  focusOnHover?: boolean;
+  selectOnFocus?: boolean;
+  checkmark?: boolean;
+  showChips?: boolean;
+  autoComplete?: string;
+  autoFocus?: boolean;
+  tabIndex?: number;
+  'aria-label'?: string;
+  'aria-describedby'?: string;
+  'aria-labelledby'?: string;
+  'aria-invalid'?: boolean;
+  filterLabel?: string;
+  clearAllLabel?: string;
+  noResultsLabel?: string;
+  scrollHeight?: string;
+  virtualScrollItemSize?: number;
+  virtualScrollVisibleItems?: number;
+  virtualScrollBuffer?: number;
+  dataFirst?: number;
+  totalItems?: number;
+  onLoadMore?: () => void;
+
   label: string;
   options: readonly Option[];
   staticLabel?: boolean;
@@ -311,17 +342,36 @@ export function Select(props: SelectProps | MultiSelectProps) {
         },
     [],
   );
-  const [shown, show] = useState(false),
+  const [shown, show] = useValue<boolean>(
+      {
+        value: props.open,
+        defaultValue: props.defaultOpen,
+        onValueChange: props.onOpenChange,
+      },
+      false,
+    ),
     [active, move] = useState(-1),
     [above, flip] = useState(false),
-    [query, filter] = useState('');
+    [query, filter] = useValue<string>(
+      {
+        value: props.filterValue,
+        defaultValue: props.defaultFilterValue,
+        onValueChange: props.onFilterChange,
+      },
+      '',
+    );
+  const autoOptionFocus = props.autoOptionFocus ?? true;
+  useEffect(() => {
+    if (props.autoFocus && !disabled) control.current?.focus();
+  }, [props.autoFocus, disabled]);
   const selected = useMemo(() => new Set(values), [values]),
     items = useMemo(
       () => options.filter((o) => selected.has(o.value)),
       [options, selected],
     ),
     locked = !!(disabled || readOnly),
-    invalid = !!error || !!(required && !values.length),
+    invalid =
+      !!props['aria-invalid'] || !!error || !!(required && !values.length),
     open = shown && !locked;
   const term = searchable ? query.trim().toLocaleLowerCase() : '';
 
@@ -344,7 +394,11 @@ export function Select(props: SelectProps | MultiSelectProps) {
     return { entries, enabled, scoped, grouped };
   }, [options, term, loading]);
   const index =
-    entries[active] && !entries[active].disabled ? active : (enabled[0] ?? -1);
+    entries[active] && !entries[active].disabled
+      ? active
+      : autoOptionFocus
+        ? (enabled[0] ?? -1)
+        : -1;
   const [all, mixed] = useMemo(() => {
     let count = 0;
     for (const value of scoped) if (selected.has(value)) count++;
@@ -358,11 +412,14 @@ export function Select(props: SelectProps | MultiSelectProps) {
       open && virtual,
       open ? entries.length : 0,
       index,
+      props.virtualScrollVisibleItems,
+      props.virtualScrollItemSize,
+      props.virtualScrollBuffer,
     );
   const buffer = useRef({ text: '', time: 0 });
   function close(focus = false) {
     show(false);
-    filter('');
+    if (props.resetFilterOnHide !== false) filter('');
     if (focus) control.current?.focus();
   }
   function start(last = false) {
@@ -376,8 +433,26 @@ export function Select(props: SelectProps | MultiSelectProps) {
     const current = entries.findIndex(
       (o) => selected.has(o.value) && !o.disabled,
     );
-    move(current >= 0 ? current : ((last ? enabled.at(-1) : enabled[0]) ?? -1));
+    move(
+      current >= 0
+        ? current
+        : !autoOptionFocus
+          ? -1
+          : ((last ? enabled.at(-1) : enabled[0]) ?? -1),
+    );
     show(true);
+  }
+  function focusOption(i: number) {
+    move(i);
+    const option = entries[i];
+    if (
+      props.selectOnFocus &&
+      !multiple &&
+      option &&
+      !option.disabled &&
+      !selected.has(option.value)
+    )
+      set([option.value]);
   }
   function choose(o?: Option) {
     if (!o || o.disabled || locked) return;
@@ -393,8 +468,9 @@ export function Select(props: SelectProps | MultiSelectProps) {
     close(true);
   }
   useEffect(() => {
-    if (open && searchable) search.current?.focus({ preventScroll: true });
-  }, [open, searchable]);
+    if (open && searchable && props.autoFocusFilter !== false)
+      search.current?.focus({ preventScroll: true });
+  }, [open, searchable, props.autoFocusFilter]);
   useEffect(() => {
     if (open && !virtual)
       document
@@ -438,9 +514,11 @@ export function Select(props: SelectProps | MultiSelectProps) {
       case 'ArrowUp':
         if (!open) start(e.key === 'ArrowUp');
         else if (n)
-          move(
+          focusOption(
             enabled[
-              (enabled.indexOf(index) + (e.key === 'ArrowDown' ? 1 : -1) + n) %
+              ((index < 0 && e.key === 'ArrowUp' ? 0 : enabled.indexOf(index)) +
+                (e.key === 'ArrowDown' ? 1 : -1) +
+                n) %
                 n
             ]!,
           );
@@ -448,7 +526,7 @@ export function Select(props: SelectProps | MultiSelectProps) {
       case 'Home':
       case 'End':
         if (!open) start();
-        move((e.key === 'Home' ? enabled[0] : enabled.at(-1)) ?? -1);
+        focusOption((e.key === 'Home' ? enabled[0] : enabled.at(-1)) ?? -1);
         break;
       default: {
         if (e.key.length !== 1 || !n) return;
@@ -510,8 +588,11 @@ export function Select(props: SelectProps | MultiSelectProps) {
           id={field}
           ref={control}
           role="combobox"
-          aria-label={label}
-          aria-labelledby={staticLabel ? uid + '-label' : undefined}
+          aria-label={props['aria-label'] || label}
+          aria-labelledby={
+            props['aria-labelledby'] ||
+            (staticLabel && !props['aria-label'] ? uid + '-label' : undefined)
+          }
           aria-haspopup="listbox"
           aria-required={required}
           aria-invalid={invalid}
@@ -520,16 +601,23 @@ export function Select(props: SelectProps | MultiSelectProps) {
           aria-expanded={open}
           aria-controls={open ? panel : undefined}
           aria-describedby={
-            error ? field + '-error' : hint ? field + '-hint' : undefined
+            [
+              props['aria-describedby'],
+              error ? field + '-error' : hint ? field + '-hint' : undefined,
+            ]
+              .filter(Boolean)
+              .join(' ') || undefined
           }
           aria-activedescendant={descendant}
           className="neu-select__trigger"
-          tabIndex={disabled ? -1 : 0}
+          tabIndex={disabled ? -1 : (props.tabIndex ?? 0)}
           onClick={() => (open ? close(true) : start())}
         >
           {!staticLabel && <span className="neu-select__label">{label}</span>}
           <span className="neu-select__value">
-            {multiple && items.length > 0 ? (
+            {multiple && items.length > 0 && props.showChips === false ? (
+              items.map((o) => o.label).join(', ')
+            ) : multiple && items.length > 0 ? (
               <Chips
                 label={label}
                 items={items}
@@ -557,7 +645,9 @@ export function Select(props: SelectProps | MultiSelectProps) {
             <button
               type="button"
               className="neu-select__clear"
-              aria-label={clearLabel}
+              aria-label={
+                multiple ? (props.clearAllLabel ?? clearLabel) : clearLabel
+              }
               onClick={(e) => {
                 e.stopPropagation();
                 set([]);
@@ -612,7 +702,8 @@ export function Select(props: SelectProps | MultiSelectProps) {
                   aria-expanded="true"
                   aria-controls={panel}
                   aria-activedescendant={descendant}
-                  aria-label={searchPlaceholder}
+                  aria-label={props.filterLabel || searchPlaceholder}
+                  autoComplete={props.autoComplete}
                   value={query}
                   onChange={(e) => {
                     filter(e.target.value);
@@ -652,6 +743,23 @@ export function Select(props: SelectProps | MultiSelectProps) {
             )}
             <div
               {...win.viewport}
+              style={
+                props.scrollHeight && !virtual
+                  ? { maxHeight: props.scrollHeight }
+                  : win.viewport.style
+              }
+              onScroll={(e) => {
+                win.viewport.onScroll?.();
+                const target = e.currentTarget;
+                if (
+                  !loading &&
+                  target.scrollTop + target.clientHeight >=
+                    target.scrollHeight - 1 &&
+                  entries.length + (props.dataFirst ?? 0) <
+                    (props.totalItems ?? 0)
+                )
+                  props.onLoadMore?.();
+              }}
               role="listbox"
               aria-multiselectable={multiple || undefined}
               aria-label={label}
@@ -684,6 +792,11 @@ export function Select(props: SelectProps | MultiSelectProps) {
                       role="option"
                       aria-disabled={o.disabled}
                       aria-selected={checked}
+                      aria-posinset={i + 1 + (props.dataFirst ?? 0)}
+                      aria-setsize={Math.max(
+                        props.totalItems ?? 0,
+                        (props.dataFirst ?? 0) + entries.length,
+                      )}
                       className={cx(
                         'neu-select__option',
                         index === i && 'neu-select__option--active',
@@ -691,13 +804,18 @@ export function Select(props: SelectProps | MultiSelectProps) {
                         o.disabled && 'neu-select__option--disabled',
                       )}
                       onMouseMove={() => {
-                        if (!o.disabled) move(i);
+                        if (
+                          !o.disabled &&
+                          props.focusOnHover !== false &&
+                          index !== i
+                        )
+                          focusOption(i);
                       }}
                       onClick={() => choose(o)}
                     >
                       {multiple && <Mark checked={checked} />}
                       {o.label}
-                      {!multiple && checked && (
+                      {!multiple && props.checkmark !== false && checked && (
                         <svg
                           aria-hidden="true"
                           className="neu-select__check"
@@ -727,7 +845,11 @@ export function Select(props: SelectProps | MultiSelectProps) {
             </div>
             {!entries.length && !(loading && virtual) && (
               <div className="neu-select__empty" role="status">
-                {loading ? loadingLabel : emptyLabel}
+                {loading
+                  ? loadingLabel
+                  : term
+                    ? (props.noResultsLabel ?? emptyLabel)
+                    : emptyLabel}
               </div>
             )}
             {footer && <div className="neu-select__footer">{footer}</div>}

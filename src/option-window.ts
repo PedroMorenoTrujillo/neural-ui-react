@@ -6,12 +6,19 @@ export function useOptionWindow<T extends HTMLElement>(
   enabled: boolean,
   count: number,
   active: number,
-  page = 6,
-  height = 40,
+  rowsPerPage = 6,
+  rowHeight = 40,
+  buffer = 3,
 ) {
   const view = useRef<T>(null);
   const [firstRow, setFirstRow] = useState(0);
-  const overscan = 3;
+  const page = Number.isFinite(rowsPerPage)
+    ? Math.max(1, Math.trunc(rowsPerPage))
+    : 6;
+  const height = Number.isFinite(rowHeight) ? Math.max(1, rowHeight) : 40;
+  const overscan = Number.isFinite(buffer)
+    ? Math.max(0, Math.trunc(buffer))
+    : 3;
   const start = enabled
     ? Math.max(0, Math.min(count - page, firstRow) - overscan)
     : 0;

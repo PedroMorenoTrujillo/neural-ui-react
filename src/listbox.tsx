@@ -20,6 +20,27 @@ export type ListboxProps = Omit<
     React.ComponentProps<'div'>,
     'onKeyDown' | 'onFocus' | 'onBlur' | 'onClick' | 'onKeyUp'
   > & {
+    autoOptionFocus?: boolean;
+    checkmark?: boolean;
+    focusOnHover?: boolean;
+    highlightOnSelect?: boolean;
+    listStyleClass?: string;
+    metaKeySelection?: boolean;
+    selectOnFocus?: boolean;
+    striped?: boolean;
+    fluid?: boolean;
+    dataFirst?: number;
+    totalItems?: number;
+    virtualScrollItemSize?: number;
+    virtualScrollViewportItems?: number;
+    virtualScrollBuffer?: number;
+    scrollHeight?: string;
+    onLoadMore?: () => void;
+    filterLabel?: string;
+    filterValue?: string;
+    onFilterChange?: (value: string) => void;
+    noResultsLabel?: string;
+    onReorder?: (source: string, target: string) => void;
     onActivate?: (values: string[]) => void;
     onValueChange?: (values: string[]) => void;
     searchable?: boolean;
@@ -64,6 +85,27 @@ export function Listbox({
   virtualScroll,
   groupBy,
   onValueChange,
+  autoOptionFocus,
+  checkmark,
+  focusOnHover,
+  highlightOnSelect,
+  listStyleClass,
+  metaKeySelection,
+  selectOnFocus,
+  striped,
+  fluid,
+  dataFirst,
+  totalItems,
+  virtualScrollItemSize,
+  virtualScrollViewportItems,
+  virtualScrollBuffer,
+  scrollHeight,
+  onLoadMore,
+  filterLabel,
+  filterValue,
+  onFilterChange,
+  noResultsLabel,
+  onReorder,
   onActivate,
   onChange,
   onClick,
@@ -85,9 +127,15 @@ export function Listbox({
     box = useRef<HTMLDivElement>(null),
     root = useRef<HTMLDivElement>(null);
   const [chosen, select] = useState(() => values(defaultValue)),
-    [query, filter] = useState(''),
+    [localQuery, setQuery] = useState(''),
     [cursor, move] = useState(-1),
     [focused, focus] = useState(false);
+  const dragged = useRef<string>(undefined);
+  const query = filterValue ?? localQuery;
+  function filter(value: string) {
+    if (filterValue === undefined) setQuery(value);
+    onFilterChange?.(value);
+  }
   const selection = useMemo(
     () => (value === undefined ? chosen : values(value)),
     [value, chosen],
@@ -127,7 +175,9 @@ export function Listbox({
       ? cursor
       : first >= 0
         ? first
-        : (enabled[0] ?? -1);
+        : autoOptionFocus === false
+          ? -1
+          : (enabled[0] ?? -1);
   const nativeOptions = useMemo(
     () =>
       options.map((o) => (
@@ -149,7 +199,10 @@ export function Listbox({
     !!virtualScroll && !groupBy,
     visible.length,
     active,
-    Number.isFinite(size) ? Math.max(8, Math.ceil(size ?? 8)) : 8,
+    virtualScrollViewportItems ??
+      (Number.isFinite(size) ? Math.max(8, Math.ceil(size ?? 8)) : 8),
+    virtualScrollItemSize,
+    virtualScrollBuffer,
   );
   const buffer = useRef({ key: '', time: 0 });
   useEffect(() => {
@@ -179,12 +232,12 @@ export function Listbox({
     for (const option of el.options) option.selected = next.has(option.value);
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  function choose(i: number, toggle: boolean) {
+  function choose(i: number, toggle: boolean, exclusive = false) {
     const option = visible[i];
     if (!option || option.disabled || disabled) return;
     move(i);
-    if (multiple && !toggle) return;
-    const next = multiple ? new Set(selected) : new Set<string>();
+    if (!toggle && (multiple || selectOnFocus === false)) return;
+    const next = multiple && !exclusive ? new Set(selected) : new Set<string>();
     if (next.has(option.value)) next.delete(option.value);
     else next.add(option.value);
     commit(next);
@@ -192,7 +245,8 @@ export function Listbox({
   useEffect(() => {
     if (autoFocus) box.current?.focus();
   }, [autoFocus]);
-  const invalid = !!required && !selected.size && !disabled;
+  const invalid =
+    !!native['aria-invalid'] || (!!required && !selected.size && !disabled);
   const description =
     [described, hint && uid + '-hint'].filter(Boolean).join(' ') || undefined;
   return (
@@ -200,6 +254,8 @@ export function Listbox({
       ref={root}
       className={cx(
         'neu-listbox',
+        striped && 'neu-listbox--striped',
+        fluid && 'neu-listbox--fluid',
         disabled && 'neu-listbox--disabled',
         invalid && 'neu-listbox--invalid',
         className,
@@ -219,7 +275,7 @@ export function Listbox({
           <input
             type="search"
             className="neu-listbox__search"
-            aria-label={searchLabel}
+            aria-label={filterLabel || searchLabel}
             placeholder={searchLabel}
             disabled={disabled}
             value={query}
@@ -271,7 +327,17 @@ export function Listbox({
         id={field}
 
         role="listbox"
-        className="neu-listbox__options"
+        className={cx('neu-listbox__options', listStyleClass)}
+        onScroll={(e) => {
+          windowed.viewport.onScroll?.();
+          const target = e.currentTarget;
+          if (
+            !loading &&
+            target.scrollTop + target.clientHeight >= target.scrollHeight - 1 &&
+            options.length + (dataFirst ?? 0) < (totalItems ?? 0)
+          )
+            onLoadMore?.();
+        }}
         tabIndex={disabled ? -1 : (tabIndex ?? 0)}
         aria-label={ariaLabel}
         aria-labelledby={labelledBy ?? (ariaLabel ? undefined : uid + '-label')}
@@ -286,11 +352,13 @@ export function Listbox({
         style={{
           ...windowed.viewport.style,
           maxHeight:
-            size === undefined
+            windowed.viewport.style?.maxHeight ??
+            scrollHeight ??
+            (size === undefined
               ? '18rem'
               : 'calc(' +
                 Math.max(2, size) +
-                ' * (1lh + 1.25rem) + 0.75rem + 2px)',
+                ' * (1lh + 1.25rem) + 0.75rem + 2px)'),
         }}
         onClick={onClick}
         onKeyUp={onKeyUp}
@@ -304,6 +372,24 @@ export function Listbox({
         }}
         onKeyDown={(e) => {
           onKeyDown?.(e);
+          if (
+            onReorder &&
+            !e.defaultPrevented &&
+            e.altKey &&
+            !disabled &&
+            !readOnly &&
+            active >= 0 &&
+            (e.key === 'ArrowDown' || e.key === 'ArrowUp')
+          ) {
+            e.preventDefault();
+            const destination =
+              enabled[enabled.indexOf(active) + (e.key === 'ArrowUp' ? -1 : 1)];
+            if (destination !== undefined) {
+              onReorder(visible[active]!.value, visible[destination]!.value);
+              move(destination);
+            }
+            return;
+          }
           if (
             disabled ||
             e.defaultPrevented ||
@@ -327,7 +413,7 @@ export function Listbox({
               i = enabled[at + 1] ?? active;
               break;
             case 'ArrowUp':
-              i = enabled[at - 1] ?? active;
+              i = (at < 0 ? enabled.at(-1) : enabled[at - 1]) ?? active;
               break;
             case 'Enter':
             case ' ':
@@ -381,23 +467,77 @@ export function Listbox({
                 id={uid + '-' + i}
                 role="option"
                 aria-selected={checked}
-                aria-setsize={visible.length}
-                aria-posinset={i + 1}
+                aria-setsize={Math.max(
+                  totalItems ?? 0,
+                  visible.length + (dataFirst ?? 0),
+                )}
+                aria-posinset={i + 1 + (dataFirst ?? 0)}
                 aria-disabled={option.disabled}
                 style={windowed.style(i)}
                 className={cx(
                   'neu-listbox__option',
-                  checked && 'neu-listbox__option--selected',
+                  checked &&
+                    highlightOnSelect !== false &&
+                    'neu-listbox__option--selected',
                   focused && active === i && 'neu-listbox__option--active',
                   option.disabled && 'neu-listbox__option--disabled',
                 )}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => {
+                draggable={
+                  !!onReorder && !disabled && !readOnly && !option.disabled
+                }
+                onDragStart={(e) => {
+                  dragged.current = option.value;
+                  e.dataTransfer.setData('text/plain', option.label);
+                }}
+                onDragOver={(e) => {
+                  if (
+                    onReorder &&
+                    dragged.current !== undefined &&
+                    !option.disabled
+                  )
+                    e.preventDefault();
+                }}
+                onDragEnd={() => {
+                  dragged.current = undefined;
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (
+                    !disabled &&
+                    !readOnly &&
+                    !option.disabled &&
+                    dragged.current !== undefined &&
+                    dragged.current !== option.value
+                  )
+                    onReorder?.(dragged.current, option.value);
+                  dragged.current = undefined;
+                }}
+                onMouseMove={() => {
+                  if (
+                    focusOnHover &&
+                    !disabled &&
+                    !option.disabled &&
+                    i !== active
+                  ) {
+                    if (selectOnFocus) choose(i, false);
+                    else move(i);
+                  }
+                }}
+                onMouseDown={(e) => {
+                  if (!onReorder) e.preventDefault();
+                }}
+                onClick={(e) => {
                   if (!disabled) box.current?.focus();
-                  choose(i, true);
+                  choose(
+                    i,
+                    true,
+                    !!metaKeySelection && !e.metaKey && !e.ctrlKey,
+                  );
                 }}
               >
-                {checkbox && (
+                {(checkbox ||
+                  checkmark ||
+                  (highlightOnSelect === false && checked)) && (
                   <span
                     className="neu-listbox__indicator neu-listbox__indicator--checkbox"
                     aria-hidden="true"
@@ -425,7 +565,11 @@ export function Listbox({
           className={loading ? 'neu-listbox__loader' : 'neu-listbox__empty'}
           role="status"
         >
-          {loading ? loadingLabel : emptyLabel}
+          {loading
+            ? loadingLabel
+            : term
+              ? (noResultsLabel ?? emptyLabel)
+              : emptyLabel}
         </div>
       )}
       {footer != null && <div className="neu-listbox__footer">{footer}</div>}

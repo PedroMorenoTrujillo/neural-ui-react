@@ -32,6 +32,32 @@ export type AutocompleteProps = State<string> &
     dropdownLabel?: string;
     hint?: string;
     error?: string;
+    size?: 'sm' | 'md' | 'lg';
+    variant?: 'outline' | 'solid';
+    fluid?: boolean;
+    type?: 'text' | 'search' | 'email' | 'tel' | 'url';
+    inputSize?: number;
+    delay?: number;
+    minQueryLength?: number;
+    autoHighlight?: boolean;
+    autoOptionFocus?: boolean;
+    completeOnFocus?: boolean;
+    dropdownMode?: 'blank' | 'current';
+    focusOnHover?: boolean;
+    selectOnFocus?: boolean;
+    showEmptyMessage?: boolean;
+    allowFreeText?: boolean;
+    searchMessage?: string;
+    selectionMessage?: string;
+    emptySelectionMessage?: string;
+    listLabel?: string;
+    dataFirst?: number;
+    totalItems?: number;
+    virtualScrollItemSize?: number;
+    virtualScrollVisibleItems?: number;
+    virtualScrollBuffer?: number;
+    scrollHeight?: string;
+    onLoadMore?: () => void;
     onSelect?: (suggestion: string) => void;
   };
 export function Autocomplete({
@@ -54,6 +80,32 @@ export function Autocomplete({
   value,
   defaultValue,
   onValueChange,
+  size,
+  variant,
+  fluid,
+  type,
+  inputSize,
+  delay,
+  minQueryLength,
+  autoHighlight,
+  autoOptionFocus,
+  completeOnFocus,
+  dropdownMode,
+  focusOnHover,
+  selectOnFocus,
+  showEmptyMessage,
+  allowFreeText,
+  searchMessage,
+  selectionMessage,
+  emptySelectionMessage,
+  listLabel,
+  dataFirst,
+  totalItems,
+  virtualScrollItemSize,
+  virtualScrollVisibleItems,
+  virtualScrollBuffer,
+  scrollHeight,
+  onLoadMore,
   onSelect,
   disabled,
   readOnly,
@@ -74,7 +126,14 @@ export function Autocomplete({
     [all, unfilter] = useState(false),
     [cursor, move] = useState(-1);
   const composing = useRef(false);
-  const term = all ? '' : text.trim().toLocaleLowerCase();
+  const [delayed, setDelayed] = useState(text);
+  useEffect(() => {
+    if (!delay) return;
+    const timer = setTimeout(() => setDelayed(text), delay);
+    return () => clearTimeout(timer);
+  }, [text, delay]);
+  const ready = !delay || text === delayed;
+  const term = all ? '' : (delay ? delayed : text).trim().toLocaleLowerCase();
   const matches = useMemo(
     () =>
       loading
@@ -84,11 +143,27 @@ export function Autocomplete({
           : suggestions.filter((x) => x.toLocaleLowerCase().includes(term)),
     [suggestions, term, loading],
   );
-  const open = focus && shown && !disabled && !readOnly;
+  const open =
+    focus &&
+    shown &&
+    !disabled &&
+    !readOnly &&
+    (all || (ready && term.length >= (minQueryLength ?? 0))) &&
+    (!!loading || !!matches.length || showEmptyMessage !== false);
+  function focusOption(i: number) {
+    move(i);
+    if (selectOnFocus && matches[i] !== undefined && matches[i] !== text) {
+      unfilter(true);
+      set(matches[i]!);
+    }
+  }
   const windowed = useOptionWindow<HTMLUListElement>(
     open && virtualScroll && !groupBy,
     matches.length,
     cursor,
+    virtualScrollVisibleItems,
+    virtualScrollItemSize,
+    virtualScrollBuffer,
   );
   const active =
     open && cursor >= 0 && cursor < matches.length
@@ -107,6 +182,9 @@ export function Autocomplete({
     <div
       className={cx(
         'neu-autocomplete',
+        fluid && 'neu-autocomplete--fluid',
+        size && 'neu-autocomplete--' + size,
+        variant === 'solid' && 'neu-autocomplete--solid',
         !staticLabel && 'neu-autocomplete--floating',
         focus && 'neu-autocomplete--focused',
         !!text && 'neu-autocomplete--has-value',
@@ -129,7 +207,8 @@ export function Autocomplete({
       >
         <input
           {...input}
-          type="text"
+          type={type ?? 'text'}
+          size={inputSize}
           autoComplete={input.autoComplete ?? 'off'}
           role="combobox"
           aria-autocomplete="list"
@@ -149,9 +228,22 @@ export function Autocomplete({
           value={text}
           onFocus={(e) => {
             mark(true);
+            if (completeOnFocus) {
+              unfilter(false);
+              show(true);
+              move(autoOptionFocus ? 0 : -1);
+            }
             onFocus?.(e);
           }}
           onBlur={(e) => {
+            if (
+              allowFreeText === false &&
+              text &&
+              !suggestions.includes(text) &&
+              !readOnly &&
+              !disabled
+            )
+              set('');
             mark(false);
             show(false);
             onBlur?.(e);
@@ -171,7 +263,7 @@ export function Autocomplete({
             if (!e.defaultPrevented) {
               set(e.currentTarget.value);
               unfilter(false);
-              move(-1);
+              move(autoHighlight || autoOptionFocus ? 0 : -1);
               show(!composing.current);
             }
           }}
@@ -187,8 +279,8 @@ export function Autocomplete({
             } else if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
               e.preventDefault();
               show(true);
-              if (n)
-                move(
+              if (n && ready)
+                focusOption(
                   !open || cursor < 0
                     ? e.key === 'ArrowDown'
                       ? 0
@@ -240,8 +332,8 @@ export function Autocomplete({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               document.getElementById(field)?.focus();
-              move(-1);
-              unfilter(true);
+              move(autoOptionFocus ? 0 : -1);
+              unfilter(dropdownMode !== 'current');
               show(!open);
             }}
           >
@@ -270,9 +362,15 @@ export function Autocomplete({
           ? loading
             ? loadingLabel
             : matches.length
-              ? dropdownLabel + ' ' + matches.length
+              ? searchMessage
+                ? searchMessage.replace('{0}', String(matches.length))
+                : dropdownLabel + ' ' + matches.length
               : emptyLabel
-          : ''}
+          : suggestions.includes(text)
+            ? selectionMessage?.replace('{0}', '1')
+            : !text
+              ? emptySelectionMessage
+              : ''}
       </div>
       {open && (
         <div
@@ -290,9 +388,24 @@ export function Autocomplete({
           <ul
             className="neu-autocomplete__list"
             {...windowed.viewport}
+            style={
+              windowed.viewport.style ??
+              (scrollHeight ? { maxHeight: scrollHeight } : undefined)
+            }
+            onScroll={(e) => {
+              windowed.viewport.onScroll?.();
+              const target = e.currentTarget;
+              if (
+                !loading &&
+                target.scrollTop + target.clientHeight >=
+                  target.scrollHeight - 1 &&
+                suggestions.length + (dataFirst ?? 0) < (totalItems ?? 0)
+              )
+                onLoadMore?.();
+            }}
             aria-busy={loading || undefined}
             role="listbox"
-            aria-label={dropdownLabel}
+            aria-label={listLabel || dropdownLabel}
             id={panel}
           >
             {windowed.top > 0 && (
@@ -319,15 +432,21 @@ export function Autocomplete({
                   <li
                     role="option"
                     style={windowed.style(i)}
-                    aria-setsize={matches.length}
-                    aria-posinset={i + 1}
+                    aria-setsize={Math.max(
+                      totalItems ?? 0,
+                      matches.length + (dataFirst ?? 0),
+                    )}
+                    aria-posinset={i + 1 + (dataFirst ?? 0)}
                     id={panel + '-' + i}
                     aria-selected={cursor === i}
                     className={cx(
                       'neu-autocomplete__option',
                       cursor === i && 'neu-autocomplete__option--active',
                     )}
-                    onMouseMove={() => move(i)}
+                    onMouseMove={() => {
+                      if (focusOnHover !== false && cursor !== i)
+                        focusOption(i);
+                    }}
                     onClick={() => choose(x)}
                   >
                     {x}

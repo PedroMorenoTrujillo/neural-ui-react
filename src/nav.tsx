@@ -81,7 +81,11 @@ export function Nav({
         aria-current={active ? 'page' : undefined}
         aria-disabled={item.disabled || undefined}
         aria-label={
-          item.badge == null ? item.label : item.label + ', ' + item.badge
+          !collapsed
+            ? undefined
+            : item.badge == null
+              ? item.label
+              : item.label + ' ' + item.badge
         }
         title={collapsed ? item.label : undefined}
         className={
@@ -185,7 +189,11 @@ export function Nav({
               <summary
                 className="neu-nav__item neu-nav__item--parent"
                 aria-label={
-                  g.badge == null ? g.label : g.label + ', ' + g.badge
+                  !collapsed
+                    ? undefined
+                    : g.badge == null
+                      ? g.label
+                      : g.label + ' ' + g.badge
                 }
                 title={collapsed ? g.label : undefined}
               >
