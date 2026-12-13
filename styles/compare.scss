@@ -3,8 +3,8 @@
 .neu-compare__item > * { width: 100%; height: 100%; }
 .neu-compare__item[data-position='before'] { clip-path: inset(0 calc(100% - var(--neu-compare-percent)) 0 0); }
 .neu-compare__item[data-position='after'] { clip-path: inset(0 0 0 var(--neu-compare-percent)); }
-.neu-compare:dir(rtl) .neu-compare__item[data-position='before'] { clip-path: inset(0 0 0 calc(100% - var(--neu-compare-percent))); }
-.neu-compare:dir(rtl) .neu-compare__item[data-position='after'] { clip-path: inset(0 var(--neu-compare-percent) 0 0); }
+.neu-compare:dir(rtl):not(.neu-compare--vertical) .neu-compare__item[data-position='before'] { clip-path: inset(0 0 0 calc(100% - var(--neu-compare-percent))); }
+.neu-compare:dir(rtl):not(.neu-compare--vertical) .neu-compare__item[data-position='after'] { clip-path: inset(0 var(--neu-compare-percent) 0 0); }
 .neu-compare--vertical .neu-compare__item[data-position='before'] { clip-path: inset(0 0 calc(100% - var(--neu-compare-percent)) 0); }
 .neu-compare--vertical .neu-compare__item[data-position='after'] { clip-path: inset(var(--neu-compare-percent) 0 0 0); }
 .neu-compare__handle { position: absolute; z-index: 2; inset-inline-start: var(--neu-compare-percent); top: 50%; width: 2.5rem; height: 2.5rem; transform: translate(-50%, -50%); border: 2px solid var(--neu-primary-fg, #fff); border-radius: 50%; background: var(--neu-primary, #007aff); color: var(--neu-primary-fg, #fff); box-shadow: var(--neu-shadow, 0 4px 12px rgb(15 23 42 / .08)); cursor: ew-resize; }
@@ -22,3 +22,7 @@
 .neu-compare__handle:focus-within { box-shadow: var(--neu-focus-ring, 0 0 0 3px rgb(0 122 255 / .15)); }
 @media (pointer: coarse) { .neu-compare__handle { width: 2.75rem; height: 2.75rem; } }
 @media (forced-colors: active) { .neu-compare__handle:focus-within { outline: 2px solid Highlight; outline-offset: 2px; } }
+.neu-compare__indicator:has(> *)::before { content: none; }
+.neu-compare:dir(rtl) .neu-compare__handle::before { transform: translate(50%, -50%); }
+.neu-compare__handle:focus-within { outline: 2px solid var(--neu-primary-fg,#fff); outline-offset: 2px; }
+.neu-compare--disabled { touch-action: auto; }

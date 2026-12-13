@@ -1183,6 +1183,11 @@
     ],
     "api": [
       {
+        "name": "label",
+        "required": true,
+        "type": "string"
+      },
+      {
         "name": "value",
         "required": false,
         "type": "number"
@@ -1193,7 +1198,37 @@
         "type": "number"
       },
       {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "max",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "min",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "step",
+        "required": false,
+        "type": "number"
+      },
+      {
         "name": "onValueChange",
+        "required": false,
+        "type": "((value: number) => void)"
+      },
+      {
+        "name": "orientation",
+        "required": false,
+        "type": "\"horizontal\" | \"vertical\""
+      },
+      {
+        "name": "onValueChangeEnd",
         "required": false,
         "type": "((value: number) => void)"
       },
@@ -1208,17 +1243,40 @@
         "type": "ReactNode"
       },
       {
-        "name": "label",
-        "required": true,
-        "type": "string"
-      },
-      {
         "name": "height",
         "required": false,
-        "type": "number"
+        "type": "Property.Height<string | number>"
+      },
+      {
+        "name": "slideOnHover",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "components",
+        "required": false,
+        "type": "{ Item?: typeof CompareItem; Handle?: typeof CompareHandle; Indicator?: typeof CompareIndicator; }"
+      },
+      {
+        "name": "handle",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "indicator",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "className",
+        "required": false,
+        "type": "string"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled",
+      "orientation"
+    ]
   },
   {
     "slug": "compare-handle",
@@ -1251,9 +1309,52 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "min",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "max",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "step",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "orientation",
+        "required": false,
+        "type": "\"horizontal\" | \"vertical\""
+      },
+      {
+        "name": "embedded",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "children",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "onValueChangeEnd",
+        "required": false,
+        "type": "((value: number) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled",
+      "orientation"
+    ]
   },
   {
     "slug": "compare-indicator",
@@ -1265,14 +1366,9 @@
     "angular": [],
     "api": [
       {
-        "name": "value",
-        "required": true,
-        "type": "number"
-      },
-      {
-        "name": "label",
-        "required": true,
-        "type": "string"
+        "name": "embedded",
+        "required": false,
+        "type": "boolean"
       }
     ],
     "variants": []
@@ -1290,16 +1386,23 @@
     "api": [
       {
         "name": "background",
-        "required": true,
+        "required": false,
         "type": "string"
       },
       {
         "name": "children",
         "required": true,
         "type": "ReactNode"
+      },
+      {
+        "name": "position",
+        "required": false,
+        "type": "\"before\" | \"after\""
       }
     ],
-    "variants": []
+    "variants": [
+      "position"
+    ]
   },
   {
     "slug": "confirm-dialog",
@@ -3727,9 +3830,66 @@
         "name": "down",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "locked",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "selection",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "defaultSelection",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "onSelectionChange",
+        "required": false,
+        "type": "((value: readonly string[]) => void)"
+      },
+      {
+        "name": "filter",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "filterValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onFilterChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
+        "name": "filterPlaceholder",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "dragDrop",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "pagination",
@@ -4103,9 +4263,67 @@
         "name": "labels",
         "required": true,
         "type": "[string, string]"
+      },
+      {
+        "name": "locked",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "filter",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "filterPlaceholder",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "moveAllScope",
+        "required": false,
+        "type": "\"visible\" | \"all\""
+      },
+      {
+        "name": "dragDrop",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "up",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "down",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "transferLabels",
+        "required": false,
+        "type": "[string, string, string, string]"
+      },
+      {
+        "name": "onItemsChange",
+        "required": false,
+        "type": "((lists: { source: readonly string[]; target: readonly string[]; }) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "moveAllScope",
+      "disabled"
+    ]
   },
   {
     "slug": "popover",
@@ -6179,6 +6397,11 @@
         "type": "string"
       },
       {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
         "name": "staticLabel",
         "required": false,
         "type": "boolean"
@@ -6187,11 +6410,6 @@
         "name": "error",
         "required": false,
         "type": "string"
-      },
-      {
-        "name": "onValueChange",
-        "required": false,
-        "type": "((value: string) => void)"
       },
       {
         "name": "nodes",

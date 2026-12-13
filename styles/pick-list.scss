@@ -182,3 +182,16 @@
     justify-content: center;
   }
 }
+
+.neu-order-list__items { margin: 0; list-style: none; }
+.neu-order-list__option[aria-pressed='true'] { background: var(--neu-primary-alpha); border-color: var(--neu-primary); }
+.neu-pick-list__layout { inline-size: 100%; }
+.neu-pick-list__actions button, .neu-pick-list__item button:not(.neu-pick-list__option), .neu-order-list__item button:not(.neu-order-list__option) {
+  display: inline-grid; place-items: center; padding-inline: 0; min-inline-size: 1.875rem;
+  span { font-size: .875rem; line-height: 1; }
+}
+.neu-pick-list__actions button:dir(rtl) span { transform: scaleX(-1); }
+.neu-pick-list__drag-handle[draggable='true'], .neu-order-list__drag-handle[draggable='true'] { cursor: grab; }
+@media (pointer: coarse) {
+  .neu-pick-list__actions button, .neu-pick-list__item button:not(.neu-pick-list__option), .neu-order-list__item button:not(.neu-order-list__option) { min-inline-size: 2.75rem; }
+}

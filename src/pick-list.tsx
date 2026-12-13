@@ -1,36 +1,262 @@
 'use client';
+import { useRef, useState, useEffect } from 'react';
 import { useValue } from './use-value.js';
-import { type State } from './shared.js';
+import { cx, type State } from './shared.js';
+export type PickListProps = State<readonly string[]> & {
+  options: readonly string[];
+  labels: [string, string];
+  locked?: readonly string[];
+  filter?: boolean;
+  filterPlaceholder?: string;
+  emptyLabel?: string;
+  moveAllScope?: 'visible' | 'all';
+  dragDrop?: boolean;
+  disabled?: boolean;
+  up?: string;
+  down?: string;
+  transferLabels?: [string, string, string, string];
+  onItemsChange?: (lists: {
+    source: readonly string[];
+    target: readonly string[];
+  }) => void;
+};
+type Side = 0 | 1;
 export function PickList({
   options,
   labels,
+  locked = [],
+  filter = false,
+  filterPlaceholder = 'Search',
+  emptyLabel = 'No results',
+  moveAllScope = 'visible',
+  dragDrop = false,
+  disabled = false,
+  up = 'Up',
+  down = 'Down',
+  transferLabels = ['Add selected', 'Remove selected', 'Add all', 'Remove all'],
+  onItemsChange,
   ...state
-}: State<readonly string[]> & {
-  options: readonly string[];
-  labels: [string, string];
-}) {
+}: PickListProps) {
   const [items, set] = useValue<readonly string[]>(state, []);
-  return (
-    <div className="neu-row">
-      {labels.map((label, i) => (
-        <fieldset className="neu-pick-list__column" key={label}>
-          <legend>{label}</legend>
-          {options
-            .filter((s) => items.includes(s) === Boolean(i))
-            .map((s) => (
-              <button
+  const [sourceOrder, order] = useState<readonly string[]>([]);
+  const [marked, mark] = useState<readonly string[]>([]);
+  const [queries, search] = useState(['', '']);
+  const drag = useRef<{ side: Side; item: string } | null>(null);
+  const focus = useRef<{ side: Side; item: string } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const target = items.filter((s) => options.includes(s));
+  const source = Array.from(new Set([...sourceOrder, ...options])).filter(
+    (s) => options.includes(s) && !target.includes(s),
+  );
+  const lists = [source, target] as const;
+  function visible(side: Side) {
+    return lists[side].filter(
+      (s) =>
+        !filter ||
+        s
+          .toLocaleLowerCase()
+          .includes(queries[side]!.trim().toLocaleLowerCase()),
+    );
+  }
+  function update(a: readonly string[], b: readonly string[]) {
+    order(a);
+    if (b !== target) set(b);
+    onItemsChange?.({ source: a, target: b });
+  }
+  useEffect(() => {
+    const pending = focus.current;
+    if (!pending) return;
+    focus.current = null;
+    const column = root.current?.querySelectorAll<HTMLElement>(
+      '.neu-pick-list__column',
+    )[pending.side];
+    // Keep the search and ordering controls visible when the columns stack.
+    if (column && column.offsetHeight < window.innerHeight)
+      column.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const button = Array.from(
+      column?.querySelectorAll<HTMLButtonElement>('.neu-pick-list__option') ??
+        [],
+    ).find((el) => el.value === pending.item);
+    (
+      button ??
+      column?.querySelector<HTMLInputElement>('input') ??
+      column
+    )?.focus();
+  });
+  function move(side: Side, from: string, to: string) {
+    const shown = visible(side);
+    if (
+      disabled ||
+      from === to ||
+      locked.includes(from) ||
+      locked.includes(to) ||
+      !shown.includes(from) ||
+      !shown.includes(to)
+    )
+      return;
+    const ordered = shown.filter((s) => !locked.includes(s));
+    const dest = ordered.indexOf(to);
+    ordered.splice(ordered.indexOf(from), 1);
+    ordered.splice(dest, 0, from);
+    let i = 0;
+    const next = lists[side].map((s) =>
+      shown.includes(s) && !locked.includes(s) ? ordered[i++]! : s,
+    );
+    focus.current = { side, item: from };
+    if (side === 0) update(next, target);
+    else update(source, next);
+  }
+  function transfer(side: Side, selected: readonly string[]) {
+    const moved = lists[side].filter(
+      (s) => selected.includes(s) && !locked.includes(s),
+    );
+    if (disabled || !moved.length) return;
+    const rest = lists[side].filter((s) => !moved.includes(s));
+    focus.current = { side: side === 0 ? 1 : 0, item: moved[0]! };
+    mark(marked.filter((s) => !moved.includes(s)));
+    if (side === 0) update(rest, [...target, ...moved]);
+    else update([...source, ...moved], rest);
+  }
+  function column(side: Side) {
+    const shown = visible(side);
+    return (
+      <div
+        className="neu-pick-list__column"
+        role="group"
+        aria-label={labels[side]}
+        tabIndex={-1}
+        onDragOver={(e) => {
+          if (drag.current && drag.current.side !== side) e.preventDefault();
+        }}
+        onDrop={(e) => {
+          if (drag.current && drag.current.side !== side) {
+            e.preventDefault();
+            transfer(drag.current.side, [drag.current.item]);
+            drag.current = null;
+          }
+        }}
+      >
+        <h3>{labels[side]}</h3>
+        {filter && (
+          <input
+            type="search"
+            disabled={disabled}
+            className="neu-pick-list__filter"
+            placeholder={filterPlaceholder}
+            aria-label={filterPlaceholder + ' · ' + labels[side]}
+            value={queries[side]}
+            onChange={(e) =>
+              search(queries.map((q, i) => (side === i ? e.target.value : q)))
+            }
+          />
+        )}
+        <div className="neu-pick-list__list">
+          {!shown.length && <span role="status">{emptyLabel}</span>}
+          {shown.map((s, i) => {
+            const fixed = disabled || locked.includes(s),
+              selected = marked.includes(s);
+            return (
+              <div
+                className={cx(
+                  'neu-pick-list__item',
+                  dragDrop && 'neu-pick-list__item--draggable',
+                )}
                 key={s}
-                type="button"
-                className="neu-pick-list__option"
-                onClick={() =>
-                  set(i ? items.filter((x) => x !== s) : [...items, s])
-                }
+                onDragOver={(e) => {
+                  if (drag.current?.side === side && !fixed) e.preventDefault();
+                }}
+                onDrop={(e) => {
+                  if (drag.current?.side === side) {
+                    e.preventDefault();
+                    move(side, drag.current.item, s);
+                    drag.current = null;
+                  }
+                }}
               >
-                {s} {i ? '−' : '+'}
-              </button>
-            ))}
-        </fieldset>
-      ))}
+                {dragDrop && (
+                  <span
+                    aria-hidden="true"
+                    className="neu-pick-list__drag-handle"
+                    draggable={!fixed}
+                    onDragStart={(e) => {
+                      drag.current = { side, item: s };
+                      e.dataTransfer.setData('text/plain', s);
+                    }}
+                    onDragEnd={() => {
+                      drag.current = null;
+                    }}
+                  >
+                    ⠿
+                  </span>
+                )}
+                <button
+                  type="button"
+                  aria-pressed={selected}
+                  disabled={fixed}
+                  className={cx(
+                    'neu-pick-list__option',
+                    selected && 'is-selected',
+                  )}
+                  value={s}
+                  onClick={() =>
+                    mark(
+                      selected ? marked.filter((x) => x !== s) : [...marked, s],
+                    )
+                  }
+                >
+                  {s}
+                </button>
+                {[-1, 1].map((delta) => {
+                  const other = shown[i + delta];
+                  return (
+                    <button
+                      type="button"
+                      key={delta}
+                      disabled={
+                        fixed || other === undefined || locked.includes(other)
+                      }
+                      aria-label={(delta < 0 ? up : down) + ' ' + s}
+                      onClick={() => {
+                        if (other !== undefined) move(side, s, other);
+                      }}
+                    >
+                      <span aria-hidden="true">{delta < 0 ? '↑' : '↓'}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div ref={root} className="neu-pick-list__layout">
+      {column(0)}
+      <div className="neu-pick-list__actions">
+        {transferLabels.map((label, i) => {
+          const side = (i % 2) as Side,
+            all = i >= 2;
+          const candidates = (
+            all && moveAllScope === 'all' ? lists[side] : visible(side)
+          ).filter((s) => !locked.includes(s) && (all || marked.includes(s)));
+          return (
+            <button
+              type="button"
+              aria-label={label}
+              key={i}
+              disabled={disabled || !candidates.length}
+              onClick={() => transfer(side, candidates)}
+            >
+              <span aria-hidden="true">
+                {(side ? '←' : '→').repeat(all ? 2 : 1)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {column(1)}
     </div>
   );
 }

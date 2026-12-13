@@ -1,63 +1,156 @@
 'use client';
-import type { CSSProperties, ReactNode } from 'react';
+import {
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+  type PointerEvent,
+} from 'react';
 import { useValue } from './use-value.js';
-import { clamp, type State } from './shared.js';
+import { clamp, cx } from './shared.js';
+import { CompareHandle, type CompareHandleProps } from './compare-handle.js';
+import { CompareIndicator } from './compare-indicator.js';
+import { CompareItem } from './compare-item.js';
+export type CompareProps = Omit<CompareHandleProps, 'embedded' | 'children'> & {
+  before: ReactNode;
+  after: ReactNode;
+  height?: CSSProperties['height'];
+  slideOnHover?: boolean;
+  components?: {
+    Item?: typeof CompareItem;
+    Handle?: typeof CompareHandle;
+    Indicator?: typeof CompareIndicator;
+  };
+  handle?: ReactNode;
+  indicator?: ReactNode;
+  className?: string;
+};
 export function Compare({
   before,
   after,
   label,
   height = 220,
+  min = 0,
+  max = 100,
+  step = 1,
+  orientation = 'horizontal',
+  disabled = false,
+  slideOnHover = false,
+  components,
+  handle,
+  indicator,
+  className,
+  onValueChangeEnd,
   ...state
-}: State<number> & {
-  before: ReactNode;
-  after: ReactNode;
-  label: string;
-  height?: number;
-}) {
-  const [value, set] = useValue(state, 50),
-    pct = clamp(value);
+}: CompareProps) {
+  if (![min, max, step].every(Number.isFinite) || min >= max || step <= 0)
+    throw new RangeError('Compare requires min < max and a positive step');
+  const [value, set] = useValue(state, (min + max) / 2);
+  const {
+    Item = CompareItem,
+    Handle = CompareHandle,
+    Indicator = CompareIndicator,
+  } = components ?? {};
+  const vertical = orientation === 'vertical';
+  const snap = (n: number) =>
+    Number(
+      (
+        min +
+        Math.min(
+          Math.floor((max - min) / step + 1e-10),
+          Math.round((clamp(n, min, max) - min) / step),
+        ) *
+          step
+      ).toPrecision(14),
+    );
+  const current = snap(value);
+  const active = useRef<number | null>(null);
+  const last = useRef<number | null>(null);
+  function move(e: PointerEvent<HTMLDivElement>) {
+    const element = e.currentTarget,
+      rect = element.getBoundingClientRect();
+    const length = vertical ? rect.height : rect.width;
+    if (!length) return;
+    const offset = vertical
+      ? e.clientY - rect.top
+      : getComputedStyle(element).direction === 'rtl'
+        ? rect.right - e.clientX
+        : e.clientX - rect.left;
+    const next = snap(min + ((max - min) * offset) / length);
+    if (next !== (last.current ?? current)) set(next);
+    last.current = next;
+  }
+  function finish() {
+    const next = last.current;
+    active.current = null;
+    last.current = null;
+    if (!disabled && next !== null) onValueChangeEnd?.(next);
+  }
   return (
     <div
-      className="neu-compare"
+      className={cx(
+        'neu-compare',
+        vertical && 'neu-compare--vertical',
+        disabled && 'neu-compare--disabled',
+        className,
+      )}
       style={
         {
           width: '100%',
           height,
-          '--neu-compare-percent': pct + '%',
+          '--neu-compare-percent': (100 * (current - min)) / (max - min) + '%',
         } as CSSProperties
       }
       onPointerDown={(e) => {
+        if (disabled || !e.isPrimary || e.button !== 0) return;
+        active.current = e.pointerId;
         e.currentTarget.setPointerCapture(e.pointerId);
-        e.currentTarget.querySelector('input')?.focus();
+        e.currentTarget
+          .querySelector<HTMLInputElement>('.neu-compare__input')
+          ?.focus({ preventScroll: true });
+        move(e);
       }}
       onPointerMove={(e) => {
-        if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-        const rect = e.currentTarget.getBoundingClientRect(),
-          x =
-            getComputedStyle(e.currentTarget).direction === 'rtl'
-              ? rect.right - e.clientX
-              : e.clientX - rect.left;
-        set(clamp(Math.round((100 * x) / rect.width)));
+        if (
+          !disabled &&
+          (active.current === e.pointerId ||
+            (slideOnHover &&
+              active.current === null &&
+              e.pointerType === 'mouse' &&
+              e.buttons === 0))
+        )
+          move(e);
+      }}
+      onPointerUp={(e) => {
+        if (e.pointerId === active.current) finish();
+      }}
+      onPointerLeave={() => {
+        if (slideOnHover && active.current === null) finish();
+      }}
+      onLostPointerCapture={(e) => {
+        if (e.pointerId === active.current) finish();
+      }}
+      onPointerCancel={() => {
+        active.current = null;
+        last.current = null;
       }}
     >
-      <div className="neu-compare__item" data-position="before">
-        {before}
-      </div>
-      <div className="neu-compare__item" data-position="after">
-        {after}
-      </div>
-      <span className="neu-compare__indicator" />
-      <span className="neu-compare__handle">
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={pct}
-          aria-label={label}
-          className="neu-compare__input"
-          onChange={(e) => set(e.target.valueAsNumber)}
-        />
-      </span>
+      <Item position="before">{before}</Item>
+      <Item position="after">{after}</Item>
+      <Indicator embedded>{indicator}</Indicator>
+      <Handle
+        embedded
+        label={label}
+        min={min}
+        max={max}
+        step={step}
+        orientation={orientation}
+        disabled={disabled}
+        value={current}
+        onValueChange={set}
+        onValueChangeEnd={onValueChangeEnd}
+      >
+        {handle}
+      </Handle>
     </div>
   );
 }
