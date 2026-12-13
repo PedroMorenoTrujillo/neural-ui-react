@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react';
 export function BlockUI({
   blocked,
+  tone,
+  spinner = true,
   label,
   children,
 }: {
   blocked: boolean;
+  tone?: 'light' | 'dark';
+  spinner?: boolean;
   label: string;
   children: ReactNode;
 }) {
@@ -16,10 +20,16 @@ export function BlockUI({
       {blocked && (
         <div
           className="neu-block-ui__overlay"
+          data-tone={tone}
           style={{ position: 'absolute', inset: 0 }}
           role="status"
         >
-          <span className="neu-block-ui__message">{label}</span>
+          <div className="neu-block-ui__content">
+            {spinner && (
+              <span className="neu-block-ui__spinner" aria-hidden="true" />
+            )}
+            <span className="neu-block-ui__message">{label}</span>
+          </div>
         </div>
       )}
     </div>

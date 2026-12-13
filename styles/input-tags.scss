@@ -24,3 +24,5 @@
 .neu-input-tags__option:focus-visible { outline: 2px solid var(--neu-primary, #007aff); outline-offset: -2px; }
 .neu-input-tags__option:disabled { opacity: .5; cursor: not-allowed; }
 @media (forced-colors: active) { .neu-input-tags__control:focus-within, .neu-input-tags__option:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; } }
+
+.neu-input-tags__remove:focus-visible {outline:2px solid currentColor;outline-offset:1px;}

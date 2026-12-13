@@ -7,9 +7,9 @@ export function DetailItem({
   children: ReactNode;
 }) {
   return (
-    <div className="neu-row">
+    <div className="neu-detail-item">
       <dt>{label}</dt>
-      <dd style={{ margin: 0, fontWeight: 600 }}>{children}</dd>
+      <dd>{children}</dd>
     </div>
   );
 }

@@ -6,12 +6,16 @@ import {
 export function Listbox({
   size = 5,
   onActivate,
+  className,
   onKeyDown,
   ...props
 }: SelectProps & { onActivate?: (values: string[]) => void }) {
   return (
     <Select
       {...props}
+      className={['neu-listbox__native-options', className]
+        .filter(Boolean)
+        .join(' ')}
       onKeyDown={(e) => {
         onKeyDown?.(e);
         if (e.key === 'Enter' && !e.defaultPrevented && onActivate) {

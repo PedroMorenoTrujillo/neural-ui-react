@@ -106,3 +106,7 @@ html[data-theme='dark'] {
 @media (prefers-reduced-motion: reduce) {
   .neu-block-ui__spinner { animation: none; }
 }
+
+.neu-block-ui__overlay[data-tone='light']{background:rgb(255 255 255 / .92);.neu-block-ui__message{color:#111827}}
+.neu-block-ui__overlay[data-tone='dark']{background:rgb(0 0 0 / .72);.neu-block-ui__message{color:#fff}}
+html[data-theme='dark'] .neu-block-ui__overlay:not([data-tone]){background:var(--neu-block-ui-bg,rgba(3,7,18,.72))}

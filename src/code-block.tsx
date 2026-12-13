@@ -1,38 +1,77 @@
 'use client';
-import { useState } from 'react';
-export function CodeBlock({
-  code,
-  language,
-  copyLabel = 'Copy',
-  copiedLabel = 'Copied',
-}: {
+import { useState, useEffect } from 'react';
+import { Icon } from './icons.js';
+export type CodeBlockProps = {
   code: string;
   language: string;
   copyLabel?: string;
   copiedLabel?: string;
-}) {
-  const [copied, set] = useState('');
+  errorLabel?: string;
+  wrap?: boolean;
+  density?: 'compact' | 'comfortable';
+  copyable?: boolean;
+};
+export function CodeBlock({
+  code,
+  language,
+  copyLabel = 'Copy code',
+  copiedLabel = 'Copied',
+  errorLabel = 'Unable to copy',
+  wrap = true,
+  density,
+  copyable = true,
+}: CodeBlockProps) {
+  const [result, set] = useState<{ code: string; ok: boolean } | null>(null);
+  useEffect(() => {
+    if (!result) return;
+    const timer = setTimeout(() => set(null), 2500);
+    return () => clearTimeout(timer);
+  }, [result]);
+  const message =
+    result?.code === code ? (result.ok ? copiedLabel : errorLabel) : '';
   return (
-    <div className="neu-code-block">
-      <div
-        className="neu-code-block__header"
-        style={{ color: 'var(--neu-code-block-text,#d9e2ff)' }}
-      >
-        {language}
-        <button
-          type="button"
-          className="neu-code-block__copy"
-          onClick={() =>
-            navigator.clipboard.writeText(code).then(
-              () => set(code),
-              () => set(''),
-            )
-          }
-        >
-          {copied === code ? copiedLabel : copyLabel}
-        </button>
+    <div
+      className={[
+        'neu-code-block',
+        wrap && 'neu-code-block--wrap',
+        density && 'neu-code-block--density-' + density,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <div className="neu-code-block__header">
+        <span aria-hidden="true" className="neu-code-block__dots">
+          <span />
+          <span />
+          <span />
+        </span>
+        <span className="neu-code-block__lang">{language}</span>
+        {copyable && (
+          <button
+            type="button"
+            className="neu-code-block__copy"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(code);
+                set({ code, ok: true });
+              } catch {
+                set({ code, ok: false });
+              }
+            }}
+          >
+            <Icon name={message && result?.ok ? 'check' : 'copy'} size={12} />
+            {message || copyLabel}
+          </button>
+        )}
       </div>
-      <pre className="neu-code-block__pre" dir="ltr">
+      <span role="status" className="neu-code-block__status">
+        {message}
+      </span>
+      <pre
+        className="neu-code-block__pre"
+        dir="ltr"
+        tabIndex={wrap ? undefined : 0}
+      >
         <code
           className="neu-code-block__code"
           style={{

@@ -163,3 +163,7 @@
     outline-offset: 1px;
   }
 }
+
+.neu-chip__toggle {border:none;background:transparent;color:inherit;font:inherit;cursor:inherit;min-block-size:1.5rem;padding-block:.25rem;margin-block:-.25rem;padding-inline:.5rem;margin-inline:-.5rem;}
+.neu-chip:has(.neu-chip__toggle:focus-visible) {outline:2px solid var(--neu-primary);outline-offset:2px}
+.neu-chip__toggle:focus-visible {outline:none}

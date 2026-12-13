@@ -1,49 +1,145 @@
 'use client';
 import { useState, type ReactNode, type Key } from 'react';
-import { ToggleButtonGroup } from './toggle-button-group.js';
+import { useValue } from './use-value.js';
+import { Button } from './button.js';
+import { cx } from './shared.js';
+export type DataMode = 'list' | 'grid' | 'table';
 export function DataView<T>({
   items,
   getKey,
   renderItem,
+  label,
   toolbar,
   footer,
   labels = ['List', 'Grid'],
-  label,
+  mode,
+  defaultMode,
+  onModeChange,
+  loading,
+  emptyLabel = 'No results',
+  loadingLabel = 'Loading',
+  columns,
 }: {
   items: readonly T[];
   getKey: (item: T) => Key;
-  renderItem: (item: T) => ReactNode;
+  renderItem: (item: T, mode: DataMode) => ReactNode;
   label: string;
   toolbar?: ReactNode;
   footer?: ReactNode;
-  labels?: [string, string];
+  labels?: [string, string, string?];
+  mode?: DataMode;
+  defaultMode?: DataMode;
+  onModeChange?: (mode: DataMode) => void;
+  loading?: boolean;
+  emptyLabel?: string;
+  loadingLabel?: string;
+  columns?: readonly {
+    key: string;
+    label: string;
+    render: (item: T) => ReactNode;
+  }[];
 }) {
-  const [mode, set] = useState(0);
+  const [selected, set] = useValue<DataMode>(
+    { value: mode, defaultValue: defaultMode, onValueChange: onModeChange },
+    'list',
+  );
+  const modes = ['list', 'grid', 'table'] as const;
+  const [focused, roving] = useState<number>();
+  const index =
+    focused ??
+    Math.max(0, Math.min(modes.indexOf(selected), labels.length - 1));
   return (
-    <section className="neu-data-view neu-stack">
-      {toolbar}
-      <ToggleButtonGroup
-        label={label}
-        items={labels}
-        value={labels[mode]}
-        onValueChange={(s) => set(labels.indexOf(s))}
-      />
-      <ul
-        className="neu-data-view__items neu-stack"
-        style={{
-          padding: 0,
-          listStyle: 'none',
-          display: mode ? 'grid' : 'flex',
-          gridTemplateColumns: 'repeat(2,minmax(0,1fr))',
-        }}
-      >
-        {items.map((i) => (
-          <li className="neu-data-view__item" key={getKey(i)}>
-            {renderItem(i)}
-          </li>
-        ))}
-      </ul>
-      {footer}
+    <section
+      className={'neu-data-view neu-data-view--' + selected}
+      aria-label={label}
+      aria-busy={loading}
+    >
+      <div className="neu-data-view__toolbar">
+        {toolbar}
+        <div
+          role="group"
+          aria-label={label}
+          className="neu-data-view__modes"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) roving(undefined);
+          }}
+        >
+          {labels.map((title, i) => (
+            <Button
+              key={i}
+              size="sm"
+              tone="neutral"
+              variant="ghost"
+              aria-pressed={modes[i] === selected}
+              className={cx(
+                'neu-data-view__mode',
+                modes[i] === selected && 'neu-data-view__mode--active',
+              )}
+              tabIndex={i === index ? 0 : -1}
+              onFocus={() => roving(i)}
+              onClick={() => set(modes[i]!)}
+              onKeyDown={(e) => {
+                if (!['Home', 'End', 'ArrowLeft', 'ArrowRight'].includes(e.key))
+                  return;
+                e.preventDefault();
+                const rtl =
+                  getComputedStyle(e.currentTarget).direction === 'rtl';
+                const pos =
+                  e.key === 'Home'
+                    ? 0
+                    : e.key === 'End'
+                      ? labels.length - 1
+                      : (i +
+                          labels.length +
+                          ((e.key === 'ArrowRight') !== rtl ? 1 : -1)) %
+                        labels.length;
+                e.currentTarget.parentElement
+                  ?.querySelectorAll('button')
+                  [pos]?.focus();
+              }}
+            >
+              {title}
+            </Button>
+          ))}
+        </div>
+      </div>
+      {loading || !items.length ? (
+        <div role="status" className="neu-data-view__empty">
+          {loading ? loadingLabel : emptyLabel}
+        </div>
+      ) : selected === 'table' && columns?.length ? (
+        <div style={{ overflowX: 'auto' }}>
+          <table aria-label={label} className="neu-data-view__table">
+            <thead>
+              <tr>
+                {columns.map((c) => (
+                  <th key={c.key} scope="col">
+                    {c.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => (
+                <tr key={getKey(item)}>
+                  {columns.map((c) => (
+                    <td key={c.key}>{c.render(item)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <ul className="neu-data-view__items">
+          {items.map((item) => (
+            <li key={getKey(item)} className="neu-data-view__item">
+              {renderItem(item, selected)}
+            </li>
+          ))}
+        </ul>
+      )}
+      {footer && <div className="neu-data-view__pagination">{footer}</div>}
     </section>
   );
 }

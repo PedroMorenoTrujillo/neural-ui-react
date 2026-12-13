@@ -394,9 +394,39 @@
         "type": "string"
       },
       {
+        "name": "description",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "error",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "cameraError",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "openLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "stopLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "imageLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "allowImage",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "onScan",
@@ -425,6 +455,16 @@
         "type": "boolean"
       },
       {
+        "name": "tone",
+        "required": false,
+        "type": "\"light\" | \"dark\""
+      },
+      {
+        "name": "spinner",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -435,7 +475,9 @@
         "type": "ReactNode"
       }
     ],
-    "variants": []
+    "variants": [
+      "tone"
+    ]
   },
   {
     "slug": "bottom-sheet",
@@ -1016,6 +1058,31 @@
         "type": "boolean"
       },
       {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\""
+      },
+      {
+        "name": "selected",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "defaultSelected",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onSelectedChange",
+        "required": false,
+        "type": "((value: boolean) => void)"
+      },
+      {
+        "name": "selectable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "onRemove",
         "required": false,
         "type": "(() => void)"
@@ -1033,7 +1100,8 @@
     ],
     "variants": [
       "tone",
-      "disabled"
+      "disabled",
+      "size"
     ]
   },
   {
@@ -1074,9 +1142,31 @@
         "name": "copiedLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "errorLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "wrap",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "density",
+        "required": false,
+        "type": "\"compact\" | \"comfortable\""
+      },
+      {
+        "name": "copyable",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "density"
+    ]
   },
   {
     "slug": "color-picker",
@@ -1762,7 +1852,7 @@
       {
         "name": "renderItem",
         "required": true,
-        "type": "(item: T) => ReactNode"
+        "type": "(item: T, mode: DataMode) => ReactNode"
       },
       {
         "name": "label",
@@ -1782,10 +1872,47 @@
       {
         "name": "labels",
         "required": false,
-        "type": "[string, string]"
+        "type": "[string, string, (string | undefined)?]"
+      },
+      {
+        "name": "mode",
+        "required": false,
+        "type": "DataMode"
+      },
+      {
+        "name": "defaultMode",
+        "required": false,
+        "type": "DataMode"
+      },
+      {
+        "name": "onModeChange",
+        "required": false,
+        "type": "((mode: DataMode) => void)"
+      },
+      {
+        "name": "loading",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "loadingLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "columns",
+        "required": false,
+        "type": "readonly { key: string; label: string; render: (item: T) => ReactNode; }[]"
       }
     ],
-    "variants": []
+    "variants": [
+      "loading"
+    ]
   },
   {
     "slug": "date-input",
@@ -2039,6 +2166,11 @@
         "name": "columns",
         "required": false,
         "type": "number"
+      },
+      {
+        "name": "label",
+        "required": false,
+        "type": "string"
       }
     ],
     "variants": []
@@ -2187,6 +2319,31 @@
         "name": "vertical",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "magnify",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showLabels",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onItemFocus",
+        "required": false,
+        "type": "((item: DockItem) => void)"
+      },
+      {
+        "name": "onItemBlur",
+        "required": false,
+        "type": "((item: DockItem) => void)"
+      },
+      {
+        "name": "onItemClick",
+        "required": false,
+        "type": "((item: DockItem) => void)"
       }
     ],
     "variants": []
@@ -3162,9 +3319,31 @@
         "name": "suggestions",
         "required": false,
         "type": "readonly string[]"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "maxTags",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onPasteResult",
+        "required": false,
+        "type": "((result: { added: string[]; skipped: string[]; }) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "json-editor",
@@ -3203,6 +3382,16 @@
         "type": "string"
       },
       {
+        "name": "rows",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "error",
         "required": false,
         "type": "string"
@@ -3211,6 +3400,36 @@
         "name": "formatLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "applyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "cancelLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "documentLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "upLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "validate",
+        "required": false,
+        "type": "((document: unknown) => string | null)"
+      },
+      {
+        "name": "onCommit",
+        "required": false,
+        "type": "((document: unknown) => void)"
       }
     ],
     "variants": []
@@ -3521,9 +3740,46 @@
         "name": "names",
         "required": true,
         "type": "readonly string[]"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "rows",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "suggestionsLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onMention",
+        "required": false,
+        "type": "((name: string) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "menubar",
@@ -4786,12 +5042,50 @@
         "type": "string"
       },
       {
+        "name": "labels",
+        "required": false,
+        "type": "Partial<{ strong: string; em: string; u: string; ul: string; ol: string; link: string; table: string; clear: string; variables: string; cancel: string; url: string; }>"
+      },
+      {
+        "name": "variables",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "placeholder",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "onTextChange",
         "required": false,
         "type": "((text: string) => void)"
+      },
+      {
+        "name": "onHtmlChange",
+        "required": false,
+        "type": "((html: string) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "size",
+      "disabled"
+    ]
   },
   {
     "slug": "saved-views",
@@ -5488,9 +5782,63 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "open",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "defaultOpen",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onOpenChange",
+        "required": false,
+        "type": "((open: boolean) => void)"
+      },
+      {
+        "name": "direction",
+        "required": false,
+        "type": "\"up\" | \"down\" | \"left\" | \"right\" | \"up-left\" | \"up-right\" | \"down-left\" | \"down-right\""
+      },
+      {
+        "name": "type",
+        "required": false,
+        "type": "\"circle\" | \"linear\""
+      },
+      {
+        "name": "radius",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "mask",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "hideOnClickOutside",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "animation",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "direction",
+      "type",
+      "disabled"
+    ]
   },
   {
     "slug": "spinner",
@@ -5855,7 +6203,7 @@
       {
         "name": "density",
         "required": false,
-        "type": "\"normal\" | \"compact\" | \"relaxed\""
+        "type": "\"compact\" | \"normal\" | \"relaxed\""
       },
       {
         "name": "borders",

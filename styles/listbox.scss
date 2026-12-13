@@ -210,3 +210,7 @@ neu-listbox[hidden] {
     scroll-behavior: auto;
   }
 }
+
+.neu-listbox__native-options {width:100%;color:var(--neu-text);font:inherit;}
+.neu-listbox__native-options:invalid:not(:disabled) {border-color:var(--neu-error);}
+.neu-listbox__native-options option:disabled{color:var(--neu-text-muted);}

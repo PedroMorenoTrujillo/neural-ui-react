@@ -1,35 +1,97 @@
 'use client';
-import { useState, useRef, useId } from 'react';
+import { type CSSProperties, useRef, useId, useEffect } from 'react';
 import type { MenuItem } from './menu.js';
-import { Button } from './button.js';
+import { Icon } from './icons.js';
+import { useValue } from './use-value.js';
+
+export type SpeedDialProps = {
+  items: readonly MenuItem[];
+  label: string;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  direction?:
+    | 'up'
+    | 'down'
+    | 'left'
+    | 'right'
+    | 'up-left'
+    | 'up-right'
+    | 'down-left'
+    | 'down-right';
+  type?: 'linear' | 'circle';
+  radius?: number;
+  mask?: boolean;
+  disabled?: boolean;
+  hideOnClickOutside?: boolean;
+  animation?: boolean;
+};
 export function SpeedDial({
   items,
   label,
-}: {
-  items: readonly MenuItem[];
-  label: string;
-}) {
-  const [open, set] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null),
+  open: controlled,
+  defaultOpen,
+  onOpenChange,
+  direction = 'up',
+  type = 'linear',
+  radius = 88,
+  mask = false,
+  disabled,
+  hideOnClickOutside = true,
+  animation = true,
+}: SpeedDialProps) {
+  const [expanded, set] = useValue<boolean>(
+    {
+      value: controlled,
+      defaultValue: defaultOpen,
+      onValueChange: onOpenChange,
+    },
+    false,
+  );
+  const open = expanded && !disabled,
+    trigger = useRef<HTMLButtonElement>(null),
+    root = useRef<HTMLDivElement>(null),
     id = useId();
   function close() {
     set(false);
     trigger.current?.focus();
   }
+  useEffect(() => {
+    if (!open || !hideOnClickOutside) return;
+    function outside(e: PointerEvent) {
+      if (e.target instanceof Node && !root.current?.contains(e.target))
+        set(false);
+    }
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [open, hideOnClickOutside, set]);
   return (
     <div
-      className="neu-stack"
+      ref={root}
+      className={'neu-speed-dial neu-speed-dial--' + type}
+      data-direction={direction}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) set(false);
+        if (open && !e.currentTarget.contains(e.relatedTarget)) set(false);
       }}
       onKeyDown={(e) => {
         if (!open) return;
         if (e.key === 'Escape') {
           e.preventDefault();
+          e.stopPropagation();
           close();
           return;
         }
-        if (!['Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        if (
+          ![
+            'Home',
+            'End',
+            'ArrowUp',
+            'ArrowDown',
+            'ArrowRight',
+            'ArrowLeft',
+          ].includes(e.key)
+        )
+          return;
         e.preventDefault();
         const buttons = Array.from(
           e.currentTarget.querySelectorAll<HTMLButtonElement>(
@@ -38,45 +100,111 @@ export function SpeedDial({
         );
         const i = buttons.indexOf(e.target as HTMLButtonElement),
           n = buttons.length;
-        const next =
+        const forwards =
+          e.key === 'ArrowDown' ||
+          e.key ===
+            (getComputedStyle(e.currentTarget).direction === 'rtl'
+              ? 'ArrowLeft'
+              : 'ArrowRight');
+        buttons[
           e.key === 'Home'
             ? 0
             : e.key === 'End'
               ? n - 1
               : i < 0
-                ? e.key === 'ArrowDown'
+                ? forwards
                   ? 0
                   : n - 1
-                : (i + n + (e.key === 'ArrowDown' ? 1 : -1)) % n;
-        buttons[next]?.focus();
+                : (i + n + (forwards ? 1 : -1)) % n
+        ]?.focus();
       }}
     >
-      <Button
-        ref={trigger}
-        aria-controls={open ? id : undefined}
-        icon="add"
-        aria-expanded={open}
-        onClick={() => set(!open)}
-      >
-        {label}
-      </Button>
-      {open && (
-        <div role="group" id={id} aria-label={label} className="neu-stack">
-          {items.map((i) => (
-            <Button
-              variant="outline"
-              key={i.id}
-              disabled={i.disabled}
-              onClick={() => {
-                close();
-                i.onSelect();
-              }}
-            >
-              {i.label}
-            </Button>
-          ))}
-        </div>
+      {open && mask && (
+        <div
+          aria-hidden="true"
+          className="neu-speed-dial__mask"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            close();
+          }}
+        />
       )}
+      <div className="neu-speed-dial__root">
+        <button
+          className="neu-speed-dial__trigger"
+          type="button"
+          ref={trigger}
+          disabled={disabled}
+          aria-label={label}
+          aria-controls={id}
+          aria-expanded={open}
+          onClick={() => set(!open)}
+        >
+          <span
+            style={{
+              display: 'inline-flex',
+              transition: animation ? undefined : 'none',
+            }}
+            className={
+              'neu-speed-dial__trigger-icon' +
+              (open ? ' neu-speed-dial__trigger-icon--rotate' : '')
+            }
+          >
+            <Icon name="add" size={24} />
+          </span>
+        </button>
+        <div
+          role="group"
+          id={id}
+          aria-label={label}
+          inert={!open}
+          className="neu-speed-dial__list"
+        >
+          {items.map((item, i) => {
+            const a = (i * 2 * Math.PI) / items.length - Math.PI / 2;
+            return (
+              <div
+                key={item.id}
+                className={
+                  'neu-speed-dial__item' +
+                  (open ? ' neu-speed-dial__item--visible' : '')
+                }
+                style={
+                  {
+                    '--neu-speed-index': i,
+                    '--neu-speed-x': Math.round(radius * Math.cos(a)) + 'px',
+                    '--neu-speed-y': Math.round(radius * Math.sin(a)) + 'px',
+                    '--neu-speed-delay':
+                      (open ? i : items.length - i - 1) * 35 + 'ms',
+                    transition: animation ? undefined : 'none',
+                  } as CSSProperties
+                }
+              >
+                <button
+                  type="button"
+                  title={item.label}
+                  className="neu-speed-dial__action"
+                  disabled={item.disabled}
+                  onClick={() => {
+                    close();
+                    item.onSelect();
+                  }}
+                >
+                  <span aria-hidden="true">
+                    {item.icon ?? item.label.slice(0, 1)}
+                  </span>
+                  <span className="neu-speed-dial__label">{item.label}</span>
+                  {item.trailing && (
+                    <span className="neu-speed-dial__badge">
+                      {item.trailing}
+                    </span>
+                  )}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

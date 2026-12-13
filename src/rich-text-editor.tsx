@@ -1,91 +1,334 @@
 'use client';
-import { useRef } from 'react';
-export function RichTextEditor({
-  label,
-  initialText,
-  boldLabel = 'Bold',
-  italicLabel = 'Italic',
-  onTextChange,
-}: {
+import { useId, useRef, useState } from 'react';
+import { Button } from './button.js';
+const groups = [
+  ['strong', 'em', 'u'],
+  ['ul', 'ol'],
+  ['link', 'table'],
+  ['clear'],
+] as const;
+type Action = (typeof groups)[number][number];
+const labels = {
+  strong: 'Bold',
+  em: 'Italic',
+  u: 'Underline',
+  ul: 'Bulleted list',
+  ol: 'Numbered list',
+  link: 'Insert link',
+  table: 'Insert table',
+  clear: 'Clear formatting',
+  variables: 'Variables',
+  cancel: 'Cancel',
+  url: 'Link URL',
+};
+const glyph = {
+  strong: 'B',
+  em: 'I',
+  u: 'U',
+  ul: '•',
+  ol: '1.',
+  link: '↗',
+  table: '▧',
+  clear: '×',
+};
+export type RichTextEditorProps = {
   label: string;
   initialText?: string;
   boldLabel?: string;
   italicLabel?: string;
+  labels?: Partial<typeof labels>;
+  variables?: readonly string[];
+  size?: 'sm' | 'md' | 'lg';
+  readOnly?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
   onTextChange?: (text: string) => void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const last = useRef<Range | null>(null);
+  onHtmlChange?: (html: string) => void;
+};
+export function RichTextEditor({
+  label,
+  initialText,
+  boldLabel,
+  italicLabel,
+  labels: custom,
+  variables = [],
+  readOnly,
+  disabled,
+  size = 'md',
+  placeholder,
+  onTextChange,
+  onHtmlChange,
+}: RichTextEditorProps) {
+  const text = { ...labels, ...custom };
+  if (boldLabel) text.strong = boldLabel;
+  if (italicLabel) text.em = italicLabel;
+  const id = useId(),
+    ref = useRef<HTMLDivElement>(null),
+    last = useRef<Range | null>(null),
+    dialog = useRef<HTMLDialogElement>(null),
+    url = useRef<HTMLInputElement>(null);
+  const [focused, setFocused] = useState(false),
+    [active, setActive] = useState<Action>('strong');
+  const editable = !readOnly && !disabled;
   function remember() {
     const s = window.getSelection();
-    if (s?.rangeCount && ref.current?.contains(s.anchorNode))
-      last.current = s.isCollapsed ? null : s.getRangeAt(0).cloneRange();
+    if (
+      s?.rangeCount &&
+      ref.current?.contains(s.getRangeAt(0).commonAncestorContainer)
+    )
+      last.current = s.getRangeAt(0).cloneRange();
   }
-  function wrap(tag: 'strong' | 'em') {
-    const selection = window.getSelection();
-    if (!selection) return;
-    const range =
-      selection.rangeCount &&
-      !selection.isCollapsed &&
-      ref.current?.contains(selection.anchorNode)
-        ? selection.getRangeAt(0)
-        : last.current;
-    if (!range || range.collapsed) return;
-    if (!ref.current?.contains(range.commonAncestorContainer)) return;
-    const el = document.createElement(tag);
-    el.append(range.extractContents());
-    range.insertNode(el);
-    ref.current.focus();
-    selection.selectAllChildren(el);
+  function emit() {
+    const el = ref.current;
+    if (!el) return;
+    onTextChange?.(el.innerText);
+    onHtmlChange?.(el.innerHTML);
+  }
+  function perform(action: Action | 'insert', value = '') {
+    const el = ref.current,
+      sel = window.getSelection();
+    if (!el || !sel || !editable) return;
+    if (action === 'link' && !value) {
+      dialog.current?.showModal();
+      url.current?.focus();
+      return;
+    }
+    let r = last.current;
+    if (!r || !el.contains(r.commonAncestorContainer)) {
+      r = document.createRange();
+      r.selectNodeContents(el);
+      r.collapse(false);
+    }
+    const valueText = r.toString();
+    const content = document.createDocumentFragment();
+    if (action === 'insert' || action === 'clear') {
+      if (action === 'clear' && r.collapsed) r.selectNodeContents(el);
+      content.append(
+        document.createTextNode(action === 'insert' ? value : r.toString()),
+      );
+    } else if (action === 'table') {
+      const table = document.createElement('table');
+      for (let i = 0; i < 2; i++) {
+        const row = table.insertRow();
+        for (let j = 0; j < 2; j++) {
+          const cell = document.createElement(i ? 'td' : 'th');
+          if (!i) cell.setAttribute('scope', 'col');
+          if (!i && !j && valueText) cell.textContent = valueText;
+          else cell.append(document.createElement('br'));
+          row.append(cell);
+        }
+      }
+      content.append(table);
+    } else if (action === 'ol' || action === 'ul') {
+      const list = document.createElement(action);
+      for (const line of valueText.split(/\r?\n/)) {
+        const li = document.createElement('li');
+        if (line) li.textContent = line;
+        else li.append(document.createElement('br'));
+        list.append(li);
+      }
+      content.append(list);
+    } else {
+      const node = document.createElement(action === 'link' ? 'a' : action);
+      if (action === 'link') {
+        node.setAttribute('href', value);
+        node.textContent = valueText || value;
+      } else if (r.collapsed) {
+        node.append(document.createTextNode('\u200b'));
+      } else {
+        const fragment = r.extractContents();
+        for (const block of fragment.querySelectorAll('p,div'))
+          block.replaceWith(...block.childNodes);
+        node.append(fragment);
+      }
+      content.append(node);
+    }
+    const target = content.firstChild!;
+    r.deleteContents();
+    r.insertNode(content);
+    el.focus();
+    const next = document.createRange();
+    if (action === 'insert') {
+      next.setStartAfter(target);
+      next.collapse(true);
+    } else {
+      const inner =
+        target instanceof Element
+          ? (target.querySelector('li,th') ?? target)
+          : target;
+      next.selectNodeContents(inner);
+      if (!valueText) next.collapse(false);
+    }
+    sel.removeAllRanges();
+    sel.addRange(next);
     remember();
-    onTextChange?.(ref.current.innerText);
+    emit();
   }
   return (
-    <div className="neu-rich-text-editor__frame">
-      <div className="neu-rich-text-editor__toolbar">
-        {(
-          [
-            ['strong', boldLabel],
-            ['em', italicLabel],
-          ] as const
-        ).map(([tag, text]) => (
-          <button
-            key={tag}
-            type="button"
-            className="neu-button neu-button--neutral neu-button--ghost neu-button--sm"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => wrap(tag)}
-          >
-            {text}
-          </button>
-        ))}
-      </div>
+    <div
+      className={'neu-rich-text-editor-host neu-rich-text-editor-host--' + size}
+    >
       <div
-        className="neu-rich-text-editor__surface"
-        ref={ref}
-        onSelect={remember}
-        onBlur={remember}
-        contentEditable
-        suppressContentEditableWarning
-        role="textbox"
-        aria-multiline="true"
-        aria-label={label}
-        onPaste={(e) => {
-          e.preventDefault();
-          const sel = window.getSelection();
-          if (sel?.rangeCount) {
-            const r = sel.getRangeAt(0);
-            r.deleteContents();
-            const node = document.createTextNode(
-              e.clipboardData.getData('text/plain'),
-            );
-            r.insertNode(node);
-            sel.collapse(node, node.length);
-            onTextChange?.(e.currentTarget.innerText);
-          }
-        }}
-        onInput={(e) => onTextChange?.(e.currentTarget.innerText)}
+        className={
+          'neu-rich-text-editor' +
+          (disabled ? ' neu-rich-text-editor--disabled' : '')
+        }
       >
-        {initialText}
+        <span id={id} className="neu-rich-text-editor__label">
+          {label}
+        </span>
+        <div
+          className={
+            'neu-rich-text-editor__frame' +
+            (focused ? ' neu-rich-text-editor__frame--focused' : '')
+          }
+        >
+          {editable && (
+            <>
+              <div
+                className="neu-rich-text-editor__toolbar"
+                role="toolbar"
+                aria-labelledby={id}
+                onKeyDown={(e) => {
+                  if (
+                    !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)
+                  )
+                    return;
+                  e.preventDefault();
+                  const b = Array.from(
+                      e.currentTarget.querySelectorAll('button'),
+                    ),
+                    i = b.indexOf(e.target as HTMLButtonElement),
+                    step =
+                      e.key ===
+                      (getComputedStyle(e.currentTarget).direction === 'rtl'
+                        ? 'ArrowLeft'
+                        : 'ArrowRight')
+                        ? 1
+                        : -1;
+                  b[
+                    e.key === 'Home'
+                      ? 0
+                      : e.key === 'End'
+                        ? b.length - 1
+                        : (i + b.length + step) % b.length
+                  ]?.focus();
+                }}
+              >
+                {groups.map((group) => (
+                  <div
+                    key={group[0]}
+                    className="neu-rich-text-editor__toolbar-group"
+                  >
+                    {group.map((action) => (
+                      <Button
+                        key={action}
+                        className="neu-button--icon-only"
+                        aria-label={
+                          action === 'ol' ? '1. ' + text[action] : text[action]
+                        }
+                        title={text[action]}
+                        size="sm"
+                        tone="neutral"
+                        variant="ghost"
+                        tabIndex={active === action ? 0 : -1}
+                        onFocus={() => setActive(action)}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => perform(action)}
+                      >
+                        {glyph[action]}
+                      </Button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              {variables.length > 0 && (
+                <div className="neu-rich-text-editor__variables">
+                  <span className="neu-rich-text-editor__variables-label">
+                    {text.variables}
+                  </span>
+                  {variables.map((name) => (
+                    <button
+                      type="button"
+                      className="neu-rich-text-editor__variable"
+                      key={name}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => perform('insert', '{{' + name + '}}')}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <dialog
+                ref={dialog}
+                aria-label={text.link}
+                onClose={() => ref.current?.focus()}
+              >
+                <form
+                  className="neu-stack"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const href = url.current?.value;
+                    if (!href || !/^https?:\/\//i.test(href)) return;
+                    dialog.current?.close();
+                    perform('link', href);
+                    e.currentTarget.reset();
+                  }}
+                >
+                  <label>
+                    {text.url}
+                    <input
+                      ref={url}
+                      type="url"
+                      required
+                      pattern="https?://.+"
+                      placeholder="https://"
+                    />
+                  </label>
+                  <Button type="submit">{text.link}</Button>
+                  <Button
+                    tone="neutral"
+                    onClick={() => dialog.current?.close()}
+                  >
+                    {text.cancel}
+                  </Button>
+                </form>
+              </dialog>
+            </>
+          )}
+          <div
+            className="neu-rich-text-editor__surface"
+            ref={ref}
+            data-placeholder={placeholder}
+            onFocus={() => setFocused(true)}
+            onSelect={remember}
+            onBlur={() => {
+              remember();
+              setFocused(false);
+            }}
+            contentEditable={editable}
+            tabIndex={disabled ? -1 : 0}
+            suppressContentEditableWarning
+            role="textbox"
+            aria-multiline="true"
+            aria-labelledby={id}
+            aria-readonly={readOnly}
+            aria-disabled={disabled}
+            onPaste={(e) => {
+              e.preventDefault();
+              remember();
+              perform('insert', e.clipboardData.getData('text/plain'));
+            }}
+            onDrop={(e) => e.preventDefault()}
+            onInput={() => {
+              remember();
+              emit();
+            }}
+          >
+            {initialText && <p>{initialText}</p>}
+          </div>
+        </div>
       </div>
     </div>
   );

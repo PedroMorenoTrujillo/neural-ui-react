@@ -5,6 +5,7 @@
 @use 'avatar-group';
 @use 'avatar';
 @use 'badge';
+@use 'barcode-scanner';
 @use 'base';
 @use 'block-ui';
 @use 'breadcrumb';
@@ -21,6 +22,8 @@
 @use 'dashboard-grid';
 @use 'data-view';
 @use 'date-input';
+@use 'detail-item';
+@use 'detail-list';
 @use 'dialog';
 @use 'dock';
 @use 'empty-state';
@@ -35,9 +38,11 @@
 @use 'input-otp';
 @use 'input-tags';
 @use 'input';
+@use 'json-editor';
 @use 'kanban';
 @use 'knob';
 @use 'listbox';
+@use 'mention';
 @use 'menu';
 @use 'meter-group';
 @use 'nav';
@@ -59,6 +64,7 @@
 @use 'select';
 @use 'skeleton';
 @use 'slider';
+@use 'speed-dial';
 @use 'spinner';
 @use 'split-button';
 @use 'splitter';

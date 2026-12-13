@@ -5,22 +5,43 @@ export type DockItem = {
   icon: ReactNode;
   disabled?: boolean;
   hidden?: boolean;
+  badge?: ReactNode;
+  badgeLabel?: string;
+  active?: boolean;
 } & ({ href: string } | { onSelect: () => void });
 export function Dock({
   label,
   links,
   vertical = false,
+  magnify = false,
+  showLabels = false,
+  onItemFocus,
+  onItemBlur,
+  onItemClick,
 }: {
   label: string;
   links: readonly DockItem[];
   vertical?: boolean;
+  magnify?: boolean;
+  showLabels?: boolean;
+  onItemFocus?: (item: DockItem) => void;
+  onItemBlur?: (item: DockItem) => void;
+  onItemClick?: (item: DockItem) => void;
 }) {
+  const [hover, setHover] = useState(-2);
   const [selected, set] = useState<string>();
   const visible = links.filter((x) => !x.hidden),
     enabled = visible.filter((x) => !x.disabled),
     active = enabled.find((x) => x.label === selected) ?? enabled[0];
   return (
-    <nav className="neu-dock" aria-label={label}>
+    <nav
+      className={
+        'neu-dock' +
+        (vertical ? ' neu-dock--left' : '') +
+        (magnify ? ' neu-dock--magnify' : '')
+      }
+      aria-label={label}
+    >
       <div className="neu-dock__container">
         <div
           role="toolbar"
@@ -53,27 +74,77 @@ export function Dock({
             ]?.focus();
           }}
         >
-          {visible.map((x) => {
+          {visible.map((x, i) => {
             const props = {
-              'aria-label': x.label,
-              className: 'neu-dock__action',
-              onFocus: () => set(x.label),
+              className:
+                'neu-dock__action' +
+                (x.active ? ' neu-dock__action--active' : '') +
+                (x.disabled ? ' neu-dock__action--disabled' : ''),
+              'aria-current': x.active ? true : undefined,
+              onFocus: () => {
+                set(x.label);
+                onItemFocus?.(x);
+              },
+              onBlur: () => onItemBlur?.(x),
+              onClick: () => {
+                onItemClick?.(x);
+                if ('onSelect' in x) x.onSelect();
+              },
               tabIndex: active === x ? 0 : -1,
             };
-            return 'href' in x && !x.disabled ? (
-              <a key={x.label} {...props} href={x.href}>
+            const contents = (
+              <>
                 {x.icon}
-              </a>
-            ) : (
-              <button
+                <span
+                  className={
+                    showLabels ? 'neu-dock__label' : 'neu-dock__hidden'
+                  }
+                >
+                  {x.label}
+                </span>
+                {x.badge != null && (
+                  <span className="neu-dock__badge">
+                    {x.badgeLabel ? (
+                      <>
+                        <span aria-hidden="true">{x.badge}</span>
+                        <span className="neu-dock__hidden">{x.badgeLabel}</span>
+                      </>
+                    ) : (
+                      x.badge
+                    )}
+                  </span>
+                )}
+              </>
+            );
+            return (
+              <div
                 key={x.label}
-                {...props}
-                type="button"
-                disabled={x.disabled}
-                onClick={'onSelect' in x ? x.onSelect : undefined}
+                className={
+                  'neu-dock__item' +
+                  (i === hover
+                    ? ' neu-dock__item--hovered'
+                    : Math.abs(i - hover) === 1
+                      ? ' neu-dock__item--neighbor'
+                      : '')
+                }
+                onMouseEnter={() => setHover(i)}
+                onMouseLeave={() => setHover(-2)}
               >
-                {x.icon}
-              </button>
+                {'href' in x && !x.disabled ? (
+                  <a key={x.label} {...props} href={x.href}>
+                    {contents}
+                  </a>
+                ) : (
+                  <button
+                    key={x.label}
+                    {...props}
+                    type="button"
+                    disabled={x.disabled}
+                  >
+                    {contents}
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>
