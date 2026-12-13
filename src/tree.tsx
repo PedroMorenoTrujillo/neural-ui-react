@@ -14,6 +14,8 @@ export type TreeProps = {
   expandLabel?: string;
   collapseLabel?: string;
   virtualScroll?: boolean;
+  itemSize?: number;
+  visibleRows?: number;
   onMove?: (move: TreeMove) => void;
   moveLabel?: string;
   pendingKeys?: readonly string[];
@@ -35,6 +37,8 @@ export function Tree({
   expandLabel = 'Expand',
   collapseLabel = 'Collapse',
   virtualScroll = false,
+  itemSize = 40,
+  visibleRows = 6,
   onMove,
   moveLabel = 'Move',
   pendingKeys = [],
@@ -107,6 +111,8 @@ export function Tree({
     virtual,
     rows.length,
     current ? (indices.get(current) ?? -1) : -1,
+    Number.isFinite(visibleRows) ? Math.max(1, Math.floor(visibleRows)) : 6,
+    Number.isFinite(itemSize) && itemSize > 0 ? itemSize : 40,
   );
   const [dragged, drag] = useState<Branch>();
   const requested = useRef<string | null>(null);

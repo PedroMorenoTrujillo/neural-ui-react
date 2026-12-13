@@ -7,11 +7,11 @@ export function useOptionWindow<T extends HTMLElement>(
   count: number,
   active: number,
   page = 6,
+  height = 40,
 ) {
   const view = useRef<T>(null);
   const [firstRow, setFirstRow] = useState(0);
-  const height = 40,
-    overscan = 3;
+  const overscan = 3;
   const start = enabled
     ? Math.max(0, Math.min(count - page, firstRow) - overscan)
     : 0;
@@ -26,7 +26,7 @@ export function useOptionWindow<T extends HTMLElement>(
     else if (top + height > el.scrollTop + el.clientHeight)
       el.scrollTop = top + height - el.clientHeight;
     setFirstRow(Math.floor(el.scrollTop / height));
-  }, [active, count, enabled]);
+  }, [active, count, enabled, height, page]);
   const rows = Array.from(
     { length: Math.max(0, end - start) },
     (_, i) => start + i,

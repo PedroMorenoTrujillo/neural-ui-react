@@ -8189,6 +8189,16 @@
         "type": "boolean"
       },
       {
+        "name": "itemSize",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "visibleRows",
+        "required": false,
+        "type": "number"
+      },
+      {
         "name": "onMove",
         "required": false,
         "type": "((move: TreeMove) => void)"
@@ -8864,6 +8874,11 @@
         "name": "rowHeight",
         "required": true,
         "type": "number"
+      },
+      {
+        "name": "getRowHeight",
+        "required": false,
+        "type": "((item: T, index: number) => number)"
       },
       {
         "name": "height",

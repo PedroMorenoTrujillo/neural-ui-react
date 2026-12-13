@@ -100,6 +100,15 @@
     outline-offset: 2px;
   }
 
+  // A virtual row already reserves its full block size, including touch targets.
+  .neu-tree-table2__viewport--virtual tbody tr[data-row-index] > :is(th, td) {
+    padding-block: 0;
+  }
+  .neu-tree-table2__viewport--virtual:is([data-borders='rows'], [data-borders='cells']) :is(thead tr:last-child, tbody tr[data-row-index]) > :is(th, td) {
+    border-block-end: 0;
+    box-shadow: inset 0 -1px var(--neu-border, currentColor);
+  }
+
   .neu-tree-table2__virtual-spacer {
     pointer-events: none;
   }
