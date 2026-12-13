@@ -1,7 +1,7 @@
 'use client';
 import { useTableWindow } from './table-window.js';
 import { Checkbox } from './checkbox.js';
-import { Fragment, useId, useMemo, useState } from 'react';
+import { Fragment, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 export type TableColumn<Row> = {
   id: string;
@@ -10,6 +10,8 @@ export type TableColumn<Row> = {
   cell: (row: Row) => ReactNode;
   filterInput?: ReactNode;
   editor?: (row: Row) => ReactNode;
+  width?: number;
+  pinned?: boolean;
   compare?: (left: Row, right: Row) => number;
 };
 export type TableSort = {
@@ -23,6 +25,8 @@ export type TableSelection<Row> = {
   onChange?: (keys: readonly TableKey[]) => void;
   label: (row: Row) => string;
   selectPageLabel: string;
+  selectOnRowClick?: boolean;
+  range?: boolean;
   isDisabled?: (row: Row) => boolean;
 };
 export type TableExpansion<Row> = {
@@ -62,6 +66,16 @@ export type TableProps<Row> = {
   responsive?: 'contained-scroll' | 'stacked';
   showCaption?: boolean;
   pageSize?: number;
+  paginationPosition?: 'top' | 'bottom' | 'both';
+  renderPageJump?: (
+    page: number,
+    total: number,
+    go: (page: number) => void,
+  ) => ReactNode;
+  announceChanges?: boolean;
+  navigation?: 'native' | 'rows' | 'cells';
+  wrapNavigation?: boolean;
+  onSortClear?: () => void;
   sort?: TableSort | null;
   defaultSort?: TableSort | null;
   onSortChange?: (sort: TableSort) => void;
@@ -100,6 +114,12 @@ export function Table<Row>({
   stickyHeader,
   showCaption = true,
   pageSize = 10,
+  renderPageJump,
+  paginationPosition = 'bottom',
+  announceChanges = true,
+  navigation = 'native',
+  wrapNavigation = false,
+  onSortClear,
   selection,
   expansion,
   filter,
@@ -152,6 +172,22 @@ export function Table<Row>({
     const values = Array.from(next);
     if (!selection?.selected) pick(values);
     selection?.onChange?.(values);
+  }
+  const anchor = useRef<TableKey | undefined>(undefined);
+  function selectRow(key: TableKey, checked: boolean, shift: boolean) {
+    const from =
+      anchor.current === undefined ? -1 : selectable.indexOf(anchor.current);
+    const to = selectable.indexOf(key);
+    if (to < 0) return;
+    if (shift && selection?.range && from >= 0) {
+      choose(
+        selectable.slice(Math.min(from, to), Math.max(from, to) + 1),
+        checked,
+      );
+    } else {
+      anchor.current = key;
+      choose([key], checked);
+    }
   }
   function toggle(key: TableKey) {
     const next = new Set(expanded);
@@ -215,6 +251,16 @@ export function Table<Row>({
   const all = selectable.length > 0 && selectable.every((k) => selected.has(k));
   const mixed = !all && selectable.some((k) => selected.has(k));
   function changeSort(column: string) {
+    if (
+      onSortClear &&
+      current?.column === column &&
+      current.direction === 'descending'
+    ) {
+      if (sort === undefined) setSortLocal(null);
+      onSortClear();
+      setPage(0);
+      return;
+    }
     const value: TableSort = {
       column,
       direction:
@@ -226,6 +272,120 @@ export function Table<Row>({
     onSortChange?.(value);
     setPage(0);
   }
+  const pager = (position: 'top' | 'bottom') =>
+    !loading &&
+    totalPages > 1 && (
+      <nav
+        className="neu-table2__pagination"
+        aria-label={labels?.pagination ?? 'Pagination'}
+      >
+        <button
+          type="button"
+          disabled={active === 0}
+          onClick={() => setPage(active - 1)}
+        >
+          {labels?.previous ?? 'Previous'}
+        </button>
+        <span
+          aria-live={
+            announceChanges &&
+            (position === 'bottom' || paginationPosition === 'top')
+              ? 'polite'
+              : 'off'
+          }
+        >
+          {labels?.range?.(
+            first + 1,
+            Math.min(first + visible.length, count),
+            count,
+          ) ??
+            [first + 1, Math.min(first + visible.length, count)].join('–') +
+              ' / ' +
+              count}
+        </span>
+        <button
+          type="button"
+          disabled={active + 1 === totalPages}
+          onClick={() => setPage(active + 1)}
+        >
+          {labels?.next ?? 'Next'}
+        </button>
+        {renderPageJump?.(active, totalPages, (n) =>
+          setPage(Math.max(0, Math.min(totalPages - 1, Math.trunc(n)))),
+        )}
+      </nav>
+    );
+  const [roving, setRoving] = useState<[number, number]>([0, 0]);
+  const activeRow =
+    roving[0] >= win.start && roving[0] < win.end ? roving[0] : win.start;
+  const activeCol = Math.min(roving[1], columns.length - 1);
+  function navigate(e: React.KeyboardEvent<HTMLTableSectionElement>) {
+    if (navigation === 'native' || e.altKey || e.metaKey || e.ctrlKey) return;
+    const target = e.target as HTMLElement;
+    if (!target.matches('[data-neu-row],[data-neu-cell]')) return;
+    const row = target.closest<HTMLElement>('[data-neu-row]')!;
+    const index = Number(row.dataset.neuRow);
+    const col = Number(target.dataset.neuCell ?? 0);
+    if ((e.key === ' ' || e.key === 'Enter') && selection) {
+      e.preventDefault();
+      const id = getRowId(visible[index]!);
+      selectRow(id, !selected.has(id), e.shiftKey);
+      return;
+    }
+    const rtl = getComputedStyle(target).direction === 'rtl';
+    const dx =
+      e.key === 'ArrowRight'
+        ? rtl
+          ? -1
+          : 1
+        : e.key === 'ArrowLeft'
+          ? rtl
+            ? 1
+            : -1
+          : 0;
+    const dy = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (
+      !dy &&
+      !(navigation === 'cells' && dx) &&
+      e.key !== 'Home' &&
+      e.key !== 'End'
+    )
+      return;
+    e.preventDefault();
+    const bound = (i: number, n: number) =>
+      wrapNavigation ? (i + n) % n : Math.min(Math.max(0, i), n - 1);
+    const y =
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? visible.length - 1
+          : bound(index + dy, visible.length);
+    const x = bound(col + dx, Math.max(1, columns.length));
+    const body = e.currentTarget;
+    const selector =
+      '[data-neu-row="' +
+      y +
+      '"]' +
+      (navigation === 'cells' ? ' [data-neu-cell="' + x + '"]' : '');
+    const destination = body.querySelector<HTMLElement>(selector);
+    if (destination) destination.focus();
+    else if (windowed) {
+      win.jump(y);
+      requestAnimationFrame(() => {
+        if (
+          document.activeElement === target ||
+          document.activeElement === document.body
+        )
+          body.querySelector<HTMLElement>(selector)?.focus();
+      });
+    }
+  }
+  const columnProps = (column: TableColumn<Row>) => ({
+    'data-neu-pinned': column.pinned || undefined,
+    style: column.width
+      ? { minWidth: column.width, width: column.width }
+      : undefined,
+  });
   return (
     <div className="neu-react-table neu-table2">
       {(toolbar != null || searchControl != null) && (
@@ -239,6 +399,7 @@ export function Table<Row>({
       {filterBuilder != null && (
         <div className="neu-table2__builder-host">{filterBuilder}</div>
       )}
+      {paginationPosition !== 'bottom' && pager('top')}
       {hidden.length > 0 && onShowColumn && (
         <div
           className="neu-table2__hidden-columns"
@@ -303,6 +464,7 @@ export function Table<Row>({
               )}
               {columns.map((column) => (
                 <th
+                  {...columnProps(column)}
                   key={column.id}
                   scope="col"
                   aria-sort={
@@ -390,7 +552,7 @@ export function Table<Row>({
                   />
                 )}
                 {columns.map((c) => (
-                  <th key={c.id} scope="col">
+                  <th {...columnProps(c)} key={c.id} scope="col">
                     {c.filterInput != null && (
                       <div className="neu-table2__row-filter">
                         {c.filterInput}
@@ -404,7 +566,7 @@ export function Table<Row>({
               </tr>
             )}
           </thead>
-          <tbody>
+          <tbody onKeyDown={navigate}>
             {!loading &&
               win.spacer('before', 'neu-table2__virtual-spacer', span)}
             {loading || !ordered.length ? (
@@ -443,6 +605,35 @@ export function Table<Row>({
                       </tr>
                     )}
                     <tr
+                      data-neu-row={index}
+                      tabIndex={
+                        navigation === 'rows'
+                          ? index === activeRow
+                            ? 0
+                            : -1
+                          : undefined
+                      }
+                      onFocus={
+                        navigation === 'rows'
+                          ? (e) => {
+                              if (e.target === e.currentTarget)
+                                setRoving([index, 0]);
+                            }
+                          : undefined
+                      }
+                      onClick={
+                        selection?.selectOnRowClick
+                          ? (e) => {
+                              if (
+                                (e.target as HTMLElement).closest(
+                                  'button,a,input,label,textarea,select,[contenteditable],[data-neu-selection-stop]',
+                                )
+                              )
+                                return;
+                              selectRow(key, !selected.has(key), e.shiftKey);
+                            }
+                          : undefined
+                      }
                       style={win.style}
                       aria-rowindex={
                         windowed ? index + (filters ? 3 : 2) : undefined
@@ -455,7 +646,14 @@ export function Table<Row>({
                             aria-label={selection.label(row)}
                             disabled={selection.isDisabled?.(row)}
                             checked={selected.has(key)}
-                            onChange={(e) => choose([key], e.target.checked)}
+                            onChange={(e) =>
+                              selectRow(
+                                key,
+                                e.target.checked,
+                                'shiftKey' in e.nativeEvent &&
+                                  !!e.nativeEvent.shiftKey,
+                              )
+                            }
                           />
                         </td>
                       )}
@@ -475,10 +673,29 @@ export function Table<Row>({
                           </button>
                         </td>
                       )}
-                      {columns.map((c) => {
+                      {columns.map((c, col) => {
                         const Cell = c.rowHeader ? 'th' : 'td';
                         return (
                           <Cell
+                            {...columnProps(c)}
+                            data-neu-cell={
+                              navigation === 'cells' ? col : undefined
+                            }
+                            tabIndex={
+                              navigation === 'cells'
+                                ? index === activeRow && col === activeCol
+                                  ? 0
+                                  : -1
+                                : undefined
+                            }
+                            onFocus={
+                              navigation === 'cells'
+                                ? (e) => {
+                                    if (e.target === e.currentTarget)
+                                      setRoving([index, col]);
+                                  }
+                                : undefined
+                            }
                             scope={c.rowHeader ? 'row' : undefined}
                             key={c.id}
                             data-column-header={
@@ -530,37 +747,7 @@ export function Table<Row>({
           </tbody>
         </table>
       </div>
-      {!loading && totalPages > 1 && (
-        <nav
-          className="neu-table2__pagination"
-          aria-label={labels?.pagination ?? 'Pagination'}
-        >
-          <button
-            type="button"
-            disabled={active === 0}
-            onClick={() => setPage(active - 1)}
-          >
-            {labels?.previous ?? 'Previous'}
-          </button>
-          <span aria-live="polite">
-            {labels?.range?.(
-              first + 1,
-              Math.min(first + visible.length, count),
-              count,
-            ) ??
-              [first + 1, Math.min(first + visible.length, count)].join('–') +
-                ' / ' +
-                count}
-          </span>
-          <button
-            type="button"
-            disabled={active + 1 === totalPages}
-            onClick={() => setPage(active + 1)}
-          >
-            {labels?.next ?? 'Next'}
-          </button>
-        </nav>
-      )}
+      {paginationPosition !== 'top' && pager('bottom')}
     </div>
   );
 }

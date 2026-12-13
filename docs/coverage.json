@@ -7370,6 +7370,36 @@
         "type": "number"
       },
       {
+        "name": "paginationPosition",
+        "required": false,
+        "type": "\"bottom\" | \"both\" | \"top\""
+      },
+      {
+        "name": "renderPageJump",
+        "required": false,
+        "type": "((page: number, total: number, go: (page: number) => void) => ReactNode)"
+      },
+      {
+        "name": "announceChanges",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "navigation",
+        "required": false,
+        "type": "\"rows\" | \"cells\" | \"native\""
+      },
+      {
+        "name": "wrapNavigation",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onSortClear",
+        "required": false,
+        "type": "(() => void)"
+      },
+      {
         "name": "sort",
         "required": false,
         "type": "TableSort | null"
@@ -7399,6 +7429,8 @@
       "density",
       "borders",
       "responsive",
+      "paginationPosition",
+      "navigation",
       "loading"
     ]
   },

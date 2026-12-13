@@ -294,3 +294,21 @@
   outline: 2px solid var(--neu-border-focus);
   outline-offset: 2px;
 }
+
+.neu-react-table [data-neu-pinned] {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--neu-surface);
+  z-index: 1;
+  box-shadow: 0 0 0 1px var(--neu-border);
+}
+.neu-react-table :is([data-neu-row], [data-neu-cell]):focus-visible {
+  outline-offset: -2px;
+}
+.neu-react-table .neu-table2__pagination {
+  flex-wrap: wrap;
+  gap: var(--neu-space-2);
+}
+.neu-react-table .neu-table2__pagination .neu-input-host {
+  max-inline-size: 8rem;
+}
