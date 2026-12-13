@@ -60,7 +60,12 @@ function Toast({
       <div className="neu-toast__body">
         <div role={item.action ? role : undefined}>
           {item.title && <p className="neu-toast__title">{item.title}</p>}
-          <div className="neu-toast__message">{item.message}</div>
+          {typeof item.message === 'string' ||
+          typeof item.message === 'number' ? (
+            <p className="neu-toast__message">{item.message}</p>
+          ) : (
+            <div className="neu-toast__message">{item.message}</div>
+          )}
         </div>
         {item.action && (
           <Button

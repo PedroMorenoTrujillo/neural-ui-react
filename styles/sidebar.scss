@@ -232,7 +232,7 @@ dialog.neu-sidebar-frame {
   border: 0;
   margin: 0;
   background: transparent;
-  color: var(--neu-text);
+  color: inherit;
   font: inherit;
 }
 dialog.neu-sidebar-frame::backdrop {

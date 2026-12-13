@@ -10,6 +10,7 @@ import {
   Select,
   CodeBlock,
   Listbox,
+  ToastContainer,
 } from '../dist/index.js';
 const read = (x) =>
   JSON.parse(readFileSync(new URL(x, import.meta.url), 'utf8'));
@@ -131,4 +132,22 @@ test('refreshing a listbox keeps loaded options available and announces busy sta
     }),
   );
   assert.match(empty, /Cargando/);
+});
+
+test('toast text uses paragraphs without nesting block content in a paragraph', () => {
+  const toast = (message) =>
+    renderToString(
+      h(ToastContainer, {
+        items: [{ id: 'notice', title: 'Workspace', message }],
+        onDismiss: () => {},
+      }),
+    );
+  assert.match(
+    toast('Saved'),
+    /<p class="neu-toast__title">Workspace<\/p><p class="neu-toast__message">Saved<\/p>/,
+  );
+  assert.match(
+    toast(h('div', null, 'Details')),
+    /<div class="neu-toast__message"><div>Details<\/div><\/div>/,
+  );
 });
