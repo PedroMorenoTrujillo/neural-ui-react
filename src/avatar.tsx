@@ -2,6 +2,7 @@
 import { useState } from 'react';
 export function Avatar({
   name,
+  alt,
   src,
   size = 'md',
   shape = 'circle',
@@ -10,6 +11,7 @@ export function Avatar({
   color,
 }: {
   name: string;
+  alt?: string;
   src?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   shape?: 'circle' | 'square';
@@ -21,7 +23,9 @@ export function Avatar({
   return (
     <span
       role="img"
-      aria-label={[name, statusLabel ?? status].filter(Boolean).join(', ')}
+      aria-label={[alt || name, statusLabel ?? status]
+        .filter(Boolean)
+        .join(', ')}
       className="neu-avatar-host"
     >
       <span

@@ -5,6 +5,7 @@ import { Icon } from './icons.js';
 export function Accordion({
   items,
   multiple,
+  bordered = true,
   ...state
 }: State<readonly string[]> & {
   items: readonly {
@@ -14,6 +15,7 @@ export function Accordion({
     disabled?: boolean;
   }[];
   multiple?: boolean;
+  bordered?: boolean;
 }) {
   const base = useId();
   const [local, setLocal] = useState<readonly string[]>(
@@ -29,7 +31,9 @@ export function Accordion({
     state.onValueChange?.(next);
   }
   return (
-    <div className="neu-accordion neu-accordion--bordered">
+    <div
+      className={'neu-accordion' + (bordered ? ' neu-accordion--bordered' : '')}
+    >
       {items.map(({ id, title, content, disabled }) => {
         const open = active.includes(id);
         return (

@@ -7,8 +7,9 @@ export type ViewerSettings = {
   zoom: number;
   degrees: number;
   flipped: boolean;
+  flippedY?: boolean;
 };
-const reset = { zoom: 1, degrees: 0, flipped: false };
+const reset: ViewerSettings = { zoom: 1, degrees: 0, flipped: false };
 export function ImageViewer({
   src,
   alt,
@@ -20,7 +21,19 @@ export function ImageViewer({
   onTransform,
   labels,
   onIndexChange,
+  startIndex = 0,
+  circular = true,
+  maxZoom = 4,
+  showCounter = true,
+  showItemNavigators = true,
+  previewLabel,
 }: ViewerImage & {
+  startIndex?: number;
+  circular?: boolean;
+  maxZoom?: number;
+  showCounter?: boolean;
+  showItemNavigators?: boolean;
+  previewLabel?: string;
   closeLabel?: string;
   additional?: readonly ViewerImage[];
   trigger?: ReactNode;
@@ -30,6 +43,12 @@ export function ImageViewer({
   onIndexChange?: (index: number) => void;
   labels?: {
     rotate: string;
+    rotateLeft?: string;
+    flipVertical?: string;
+    download?: string;
+    toolbar?: string;
+    zoomIn?: string;
+    zoomOut?: string;
     flip: string;
     reset: string;
     previous: string;
@@ -42,19 +61,23 @@ export function ImageViewer({
   const slides = [{ src, alt }, ...additional],
     current = slides[index] ?? slides[0]!,
     { zoom, degrees, flipped } = settings;
+  const max = Number.isFinite(maxZoom) ? Math.max(1, maxZoom) : 4;
   function change(s: ViewerSettings) {
     apply(s);
     onTransform?.(s);
   }
   function navigate(n: number) {
-    const target = (n + slides.length) % slides.length;
+    const target = circular
+      ? (n + slides.length) % slides.length
+      : Math.max(0, Math.min(slides.length - 1, n));
+    if (target === index) return;
     change(reset);
     move(target);
     onIndexChange?.(target);
   }
   function toggle(value: boolean) {
     if (value) {
-      move(0);
+      move(Math.max(0, Math.min(slides.length - 1, startIndex)));
       change(reset);
     }
     set(value);
@@ -81,6 +104,11 @@ export function ImageViewer({
       <button
         type="button"
         aria-haspopup="dialog"
+        aria-label={
+          previewLabel
+            ? previewLabel + ' · ' + (slides[startIndex]?.alt ?? alt)
+            : undefined
+        }
         className={triggerClassName ?? 'neu-action'}
         onClick={() => toggle(true)}
       >
@@ -94,10 +122,100 @@ export function ImageViewer({
       >
         <div className="neu-iv__overlay">
           <div className="neu-iv__toolbar">
-            <span className="neu-iv__counter">
-              {index + 1} / {slides.length}
-            </span>
-            <div className="neu-iv__toolbar-actions">
+            {showCounter && (
+              <span className="neu-iv__counter">
+                {index + 1} / {slides.length}
+              </span>
+            )}
+            <div
+              className="neu-iv__toolbar-actions"
+              role={labels?.toolbar ? 'group' : undefined}
+              aria-label={labels?.toolbar}
+            >
+              {labels?.zoomOut && (
+                <button
+                  type="button"
+                  className="neu-iv__btn"
+                  aria-label={labels.zoomOut}
+                  disabled={zoom <= 1}
+                  onClick={() =>
+                    change({ ...settings, zoom: Math.max(1, zoom - 0.25) })
+                  }
+                >
+                  <Icon name="minus" />
+                </button>
+              )}
+              {labels?.zoomIn && (
+                <button
+                  type="button"
+                  className="neu-iv__btn"
+                  aria-label={labels.zoomIn}
+                  disabled={zoom >= max}
+                  onClick={() =>
+                    change({ ...settings, zoom: Math.min(max, zoom + 0.25) })
+                  }
+                >
+                  <Icon name="add" />
+                </button>
+              )}
+              {labels?.rotateLeft && (
+                <button
+                  type="button"
+                  className="neu-iv__btn"
+                  aria-label={labels.rotateLeft}
+                  onClick={() =>
+                    change({ ...settings, degrees: (degrees + 270) % 360 })
+                  }
+                >
+                  <span style={{ transform: 'scaleX(-1)' }}>
+                    <Icon name="rotate" />
+                  </span>
+                </button>
+              )}
+              {labels?.flipVertical && (
+                <button
+                  type="button"
+                  className="neu-iv__btn"
+                  aria-label={labels.flipVertical}
+                  aria-pressed={!!settings.flippedY}
+                  onClick={() =>
+                    change({ ...settings, flippedY: !settings.flippedY })
+                  }
+                >
+                  <span style={{ transform: 'rotate(90deg)' }}>
+                    <Icon name="flip" />
+                  </span>
+                </button>
+              )}
+              {labels?.download && (
+                <button
+                  type="button"
+                  className="neu-iv__btn"
+                  aria-label={labels.download}
+                  onClick={() => {
+                    const file = document.createElement('a');
+                    file.href = current.src;
+                    file.download = '';
+                    if (
+                      file.origin === location.origin ||
+                      file.protocol === 'blob:' ||
+                      file.protocol === 'data:'
+                    )
+                      file.click();
+                    else if (
+                      file.protocol === 'https:' ||
+                      file.protocol === 'http:'
+                    ) {
+                      file.removeAttribute('download');
+                      file.target = '_blank';
+                      file.rel = 'noopener noreferrer';
+                      file.click();
+                    }
+                  }}
+                >
+                  <Icon name="download" />
+                </button>
+              )}
               <button
                 className="neu-iv__btn"
                 type="button"
@@ -149,6 +267,8 @@ export function ImageViewer({
                   zoom +
                   ') scaleX(' +
                   (flipped ? -1 : 1) +
+                  ') scaleY(' +
+                  (settings.flippedY ? -1 : 1) +
                   ')',
               }}
             />
@@ -161,7 +281,7 @@ export function ImageViewer({
             <input
               type="range"
               min={1}
-              max={4}
+              max={max}
               step={0.25}
               value={zoom}
               onChange={(e) =>
@@ -169,12 +289,13 @@ export function ImageViewer({
               }
             />
           </label>
-          {slides.length > 1 && (
+          {showItemNavigators && slides.length > 1 && (
             <>
               <button
                 type="button"
                 className="neu-iv__arrow neu-iv__arrow--prev"
                 aria-label={labels?.previous ?? 'Previous'}
+                disabled={!circular && index === 0}
                 onClick={() => navigate(index - 1)}
               >
                 <Icon name="previous" />
@@ -183,6 +304,7 @@ export function ImageViewer({
                 type="button"
                 className="neu-iv__arrow neu-iv__arrow--next"
                 aria-label={labels?.next ?? 'Next'}
+                disabled={!circular && index === slides.length - 1}
                 onClick={() => navigate(index + 1)}
               >
                 <Icon name="next" />

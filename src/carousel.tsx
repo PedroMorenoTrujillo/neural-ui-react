@@ -1,11 +1,15 @@
 'use client';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './icons.js';
 import { useValue } from './use-value.js';
 import { clamp, type State } from './shared.js';
 export function Carousel({
   slides,
   label,
+  numVisible = 1,
+  numScroll = 1,
+  indicatorLabel,
+  responsive = false,
   previous = 'Previous',
   next = 'Next',
   vertical = false,
@@ -20,6 +24,10 @@ export function Carousel({
   ...state
 }: State<number> & {
   slides: readonly ReactNode[];
+  numVisible?: number;
+  numScroll?: number;
+  indicatorLabel?: string;
+  responsive?: boolean;
   label: string;
   previous?: string;
   next?: string;
@@ -34,11 +42,38 @@ export function Carousel({
   playLabel?: string;
 }) {
   const [value, set] = useValue(state, 0);
-  const count = slides.length;
+  const [compact, resize] = useState(false);
+  useEffect(() => {
+    if (!responsive || !window.matchMedia) return;
+    const media = window.matchMedia('(max-width: 640px)');
+    const sync = () => resize(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, [responsive]);
+  const visible =
+    (responsive && compact) || !Number.isFinite(numVisible)
+      ? 1
+      : Math.max(1, Math.min(slides.length, Math.floor(numVisible)));
+  const stride = Number.isFinite(numScroll)
+    ? clamp(Math.trunc(numScroll), 1, visible)
+    : 1;
+  const count = slides.length
+    ? 1 + Math.ceil((slides.length - visible) / stride)
+    : 0;
   const [paused, pause] = useState(false),
     [hover, point] = useState(false),
     [reduce, preferReduced] = useState(false);
   const index = clamp(Math.trunc(value), 0, Math.max(0, count - 1));
+  const lastCorrection = useRef<number | null>(null);
+  useEffect(() => {
+    if (!count || index === value) lastCorrection.current = null;
+    else if (lastCorrection.current !== index) {
+      lastCorrection.current = index;
+      set(index);
+    }
+  }, [count, index, value, set]);
+  const first = Math.max(0, Math.min(index * stride, slides.length - visible));
   const autoplay = autoplayInterval > 0 && count > 1;
   useEffect(() => {
     if (!autoplay || !window.matchMedia) return;
@@ -142,10 +177,22 @@ export function Carousel({
             aria-live={running ? 'off' : 'polite'}
             aria-atomic="true"
           >
-            <div className="neu-carousel__track">
-              <div className="neu-carousel__item" key={index}>
-                {slides[index]}
-              </div>
+            <div
+              className="neu-carousel__track"
+              style={
+                visible > 1
+                  ? {
+                      gridTemplateColumns:
+                        'repeat(' + visible + ',minmax(0,1fr))',
+                    }
+                  : undefined
+              }
+            >
+              {slides.slice(first, first + visible).map((slide, i) => (
+                <div className="neu-carousel__item" key={first + i}>
+                  {slide}
+                </div>
+              ))}
             </div>
           </div>
           {nav(false)}
@@ -156,9 +203,9 @@ export function Carousel({
               <div
                 className="neu-carousel__indicators"
                 role="group"
-                aria-label={label}
+                aria-label={indicatorLabel || label}
               >
-                {slides.map((_, i) => (
+                {Array.from({ length: count }, (_, i) => (
                   <button
                     type="button"
                     key={i}
@@ -167,7 +214,9 @@ export function Carousel({
                     }
                     aria-pressed={index === i}
                     aria-current={index === i ? 'true' : undefined}
-                    aria-label={label + ' ' + (i + 1) + ' / ' + count}
+                    aria-label={
+                      (indicatorLabel || label) + ' ' + (i + 1) + ' / ' + count
+                    }
                     onClick={() => move(i)}
                   >
                     <span aria-hidden="true" />

@@ -4,6 +4,8 @@ import { useValue } from './use-value.js';
 import type { State } from './shared.js';
 export function DashboardGrid({
   children,
+  columns,
+  widePanel,
   minWidth = 200,
   moveLabels,
   titles,
@@ -11,6 +13,8 @@ export function DashboardGrid({
 }: State<readonly number[]> & {
   children: ReactNode;
   minWidth?: number;
+  columns?: number;
+  widePanel?: number;
   moveLabels?: readonly string[];
   titles?: readonly string[];
 }) {
@@ -43,8 +47,9 @@ export function DashboardGrid({
       style={{
         display: 'grid',
         width: '100%',
-        gridTemplateColumns:
-          'repeat(auto-fit,minmax(min(100%,' + minWidth + 'px),1fr))',
+        gridTemplateColumns: columns
+          ? 'repeat(' + Math.max(1, Math.floor(columns)) + ',minmax(0,1fr))'
+          : 'repeat(auto-fit,minmax(min(100%,' + minWidth + 'px),1fr))',
       }}
     >
       {!moveLabels
@@ -54,7 +59,12 @@ export function DashboardGrid({
               key={id}
               className="neu-dg__tile"
               role="listitem"
-              style={{ position: 'relative' }}
+              style={{
+                position: 'relative',
+                minWidth: 0,
+                overflowWrap: 'anywhere',
+                gridColumn: id === widePanel ? '1/-1' : undefined,
+              }}
               onDragOver={(e) => {
                 if (grabbed.current !== null) e.preventDefault();
               }}

@@ -4,12 +4,14 @@ import { Popover } from './popover.js';
 export function ConfirmPopup({
   label,
   question,
+  title,
   accept = 'Yes',
   cancel = 'No',
   onConfirm,
 }: {
   label: string;
   question: string;
+  title?: string;
   accept?: string;
   cancel?: string;
   onConfirm: () => void;
@@ -18,6 +20,7 @@ export function ConfirmPopup({
     <Popover label={label} confirmation>
       {(close) => (
         <>
+          {title && <strong>{title}</strong>}
           <p>{question}</p>
           <div className="neu-confirm-popup__actions">
             <Button

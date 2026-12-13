@@ -64,6 +64,8 @@ neu-listbox[hidden] {
 
 .neu-listbox__options {
   display: block;
+  // The keyboard target remains available when filtering removes every option.
+  min-block-size: var(--neu-listbox-item-size, 2.5rem);
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--neu-border, #d1d5db);

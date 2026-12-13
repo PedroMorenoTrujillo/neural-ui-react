@@ -9,6 +9,8 @@ export function Alert({
   onDismiss,
   closeLabel = 'Close',
   outline = false,
+  showIcon = true,
+  icon,
 }: {
   children: ReactNode;
   title?: ReactNode;
@@ -16,30 +18,37 @@ export function Alert({
   onDismiss?: () => void;
   closeLabel?: string;
   outline?: boolean;
+  showIcon?: boolean;
+  icon?: ReactNode;
 }) {
   return (
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
       className={
-        'neu-alert neu-alert--with-icon neu-alert--' +
+        'neu-alert ' +
+        (showIcon ? 'neu-alert--with-icon ' : '') +
+        'neu-alert--' +
         tone +
         (title ? ' neu-alert--with-title' : '') +
         (outline ? ' neu-alert--outline' : ' neu-alert--soft')
       }
     >
-      <span
-        aria-hidden="true"
-        className="neu-alert__icon"
-        style={{ inlineSize: '1.1em' }}
-      >
-        {tone === 'success'
-          ? '✓'
-          : tone === 'danger'
-            ? '×'
-            : tone === 'warning'
-              ? '!'
-              : 'i'}
-      </span>
+      {showIcon && (
+        <span
+          aria-hidden="true"
+          className="neu-alert__icon"
+          style={{ inlineSize: '1.1em' }}
+        >
+          {icon ??
+            (tone === 'success'
+              ? '✓'
+              : tone === 'danger'
+                ? '×'
+                : tone === 'warning'
+                  ? '!'
+                  : 'i')}
+        </span>
+      )}
       <div className="neu-alert__body">
         {title && <strong className="neu-alert__title">{title}</strong>}
         <div className="neu-alert__content">{children}</div>

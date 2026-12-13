@@ -40,6 +40,11 @@
         "name": "multiple",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "bordered",
+        "required": false,
+        "type": "boolean"
       }
     ],
     "variants": [
@@ -93,6 +98,16 @@
         "name": "outline",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "showIcon",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "icon",
+        "required": false,
+        "type": "ReactNode"
       }
     ],
     "variants": [
@@ -454,6 +469,11 @@
         "type": "string"
       },
       {
+        "name": "alt",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "src",
         "required": false,
         "type": "string"
@@ -517,10 +537,21 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\""
+      },
+      {
+        "name": "aria-labelledby",
+        "required": false,
+        "type": "string"
       }
     ],
     "variants": [
-      "people"
+      "people",
+      "size"
     ]
   },
   {
@@ -805,7 +836,7 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly { label: string; href: string; }[]"
+        "type": "readonly { label: string; href?: string; icon?: ReactNode; external?: boolean; }[]"
       },
       {
         "name": "label",
@@ -902,6 +933,11 @@
       {
         "name": "label",
         "required": true,
+        "type": "string"
+      },
+      {
+        "name": "aria-labelledby",
+        "required": false,
         "type": "string"
       },
       {
@@ -1129,6 +1165,26 @@
         "name": "slides",
         "required": true,
         "type": "readonly ReactNode[]"
+      },
+      {
+        "name": "numVisible",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "numScroll",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "indicatorLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "responsive",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "label",
@@ -1462,6 +1518,21 @@
       },
       {
         "name": "copyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "lang",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "copyAriaLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "copiedAriaLabel",
         "required": false,
         "type": "string"
       },
@@ -2035,6 +2106,11 @@
         "type": "string"
       },
       {
+        "name": "title",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "accept",
         "required": false,
         "type": "string"
@@ -2167,6 +2243,16 @@
       },
       {
         "name": "minWidth",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "columns",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "widePanel",
         "required": false,
         "type": "number"
       },
@@ -3364,7 +3450,7 @@
       {
         "name": "labels",
         "required": false,
-        "type": "{ rotate: string; flip: string; reset: string; previous: string; next: string; }"
+        "type": "{ rotate: string; rotateLeft?: string; flipVertical?: string; download?: string; toolbar?: string; zoomIn?: string; zoomOut?: string; flip: string; reset: string; previous: string; next: string; }"
       },
       {
         "name": "onTransform",
@@ -3382,6 +3468,56 @@
         "type": "boolean"
       },
       {
+        "name": "showThumbnails",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showCounter",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showItemNavigators",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "previewEnabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "circular",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "maxZoom",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "imageLoading",
+        "required": false,
+        "type": "\"lazy\" | \"eager\""
+      },
+      {
+        "name": "previewLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "thumbnailLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "ariaLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "thumbnailsAtStart",
         "required": false,
         "type": "boolean"
@@ -3392,7 +3528,9 @@
         "type": "((img: ViewerImage) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "imageLoading"
+    ]
   },
   {
     "slug": "image-cropper",
@@ -3469,6 +3607,36 @@
         "type": "string"
       },
       {
+        "name": "startIndex",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "circular",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "maxZoom",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "showCounter",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showItemNavigators",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "previewLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "closeLabel",
         "required": false,
         "type": "string"
@@ -3506,7 +3674,7 @@
       {
         "name": "labels",
         "required": false,
-        "type": "{ rotate: string; flip: string; reset: string; previous: string; next: string; }"
+        "type": "{ rotate: string; rotateLeft?: string; flipVertical?: string; download?: string; toolbar?: string; zoomIn?: string; zoomOut?: string; flip: string; reset: string; previous: string; next: string; }"
       }
     ],
     "variants": []
@@ -9520,6 +9688,81 @@
     ],
     "api": [
       {
+        "name": "inputId",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "requiredLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "maxFiles",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "allowDuplicates",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "clearLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "listLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "retryAriaLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "progressLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "pickerDescription",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "rejectionLabels",
+        "required": false,
+        "type": "Partial<Record<\"type\" | \"size\" | \"duplicate\" | \"count\", string>>"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -9626,6 +9869,8 @@
       }
     ],
     "variants": [
+      "size",
+      "rejectionLabels",
       "multiple",
       "disabled"
     ]

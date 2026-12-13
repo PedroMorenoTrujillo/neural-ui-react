@@ -5,6 +5,23 @@ import { Icon } from './icons.js';
 import { cx, clamp } from './shared.js';
 import { useValue } from './use-value.js';
 export type UploaderProps = {
+  inputId?: string;
+  requiredLabel?: string;
+  size?: 'sm' | 'md' | 'lg';
+  maxFiles?: number;
+  allowDuplicates?: boolean;
+  readOnly?: boolean;
+  required?: boolean;
+  invalid?: boolean;
+  error?: string;
+  clearLabel?: string;
+  listLabel?: string;
+  retryAriaLabel?: string;
+  progressLabel?: string;
+  pickerDescription?: string;
+  rejectionLabels?: Partial<
+    Record<'duplicate' | 'size' | 'count' | 'type', string>
+  >;
   label: string;
   dropzone?: boolean;
   accept?: string;
@@ -52,10 +69,25 @@ export function acceptsFile(
 }
 export function Uploader({
   label,
+  requiredLabel = 'Required',
+  inputId,
+  size,
+  maxFiles,
+  allowDuplicates,
+  readOnly,
+  required,
+  invalid,
+  error,
+  clearLabel,
+  listLabel,
+  retryAriaLabel,
+  progressLabel,
+  pickerDescription,
+  rejectionLabels,
   dropzone = true,
   accept,
   multiple = false,
-  disabled = false,
+  disabled: inactive = false,
   maxBytes,
   files: controlled,
   defaultFiles,
@@ -82,16 +114,49 @@ export function Uploader({
   const field = useRef<HTMLInputElement>(null),
     button = useRef<HTMLButtonElement>(null),
     id = useId();
+  const disabled = inactive || readOnly;
+  const inputID = inputId || id + '-input';
+  const hasError = !!(invalid || error || rejected.length);
+  const descriptionIds =
+    [
+      dropzone && id + '-description',
+      !dropzone && pickerDescription && id + '-picker',
+      hint && id + '-hint',
+      (error || rejected.length > 0) && id + '-error',
+      required && id + '-required',
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined;
   function select(input: File[]) {
     if (disabled || !input.length) return;
     const valid: File[] = [],
       invalid: File[] = [];
+    const messages: string[] = [];
+    const existing = multiple ? files : [];
     for (const file of input) {
-      if ((multiple || !valid.length) && acceptsFile(file, accept, maxBytes))
-        valid.push(file);
-      else invalid.push(file);
+      const reason = !acceptsFile(file, accept)
+        ? 'type'
+        : file.size > (maxBytes ?? Infinity)
+          ? 'size'
+          : allowDuplicates === false &&
+              [...existing, ...valid].some(
+                (f) =>
+                  f.name === file.name &&
+                  f.size === file.size &&
+                  f.lastModified === file.lastModified,
+              )
+            ? 'duplicate'
+            : (!multiple && valid.length > 0) ||
+                existing.length + valid.length >= (maxFiles ?? Infinity)
+              ? 'count'
+              : null;
+      if (reason) {
+        invalid.push(file);
+        const message = rejectionLabels?.[reason];
+        messages.push(message ? message + ' ' + file.name : file.name);
+      } else valid.push(file);
     }
-    reject(invalid.map((f) => f.name));
+    reject(messages);
     if (invalid.length) onReject?.(invalid);
     if (valid.length) change(multiple ? [...files, ...valid] : valid);
   }
@@ -99,9 +164,11 @@ export function Uploader({
     if (!disabled) field.current?.click();
   }
   return (
-    <div className="neu-uploader-host">
+    <div
+      className={cx('neu-uploader-host', size && 'neu-uploader-host--' + size)}
+    >
       {label && (
-        <label htmlFor={id + '-input'} id={id} className="neu-uploader__label">
+        <label htmlFor={inputID} id={id} className="neu-uploader__label">
           {label}
         </label>
       )}
@@ -109,14 +176,11 @@ export function Uploader({
         aria-label={label ? undefined : chooseLabel}
         hidden={!dropzone}
         tabIndex={-1}
-        id={id + '-input'}
+        id={inputID}
         className="neu-uploader__native-input"
-        aria-describedby={
-          [dropzone && id + '-description', hint && id + '-hint']
-            .filter(Boolean)
-            .join(' ') || undefined
-        }
-        aria-invalid={!!rejected.length}
+        aria-describedby={descriptionIds}
+        aria-invalid={hasError}
+        aria-required={required}
         ref={field}
         type="file"
 
@@ -138,7 +202,7 @@ export function Uploader({
           disabled && 'neu-uploader--disabled',
           !!files.length && 'neu-uploader--has-files',
           drag && 'neu-uploader--drag-over',
-          !!rejected.length && 'neu-uploader--error',
+          hasError && 'neu-uploader--error',
         )}
       >
         {dropzone && (
@@ -146,10 +210,11 @@ export function Uploader({
             <div
               className="neu-uploader__dropzone"
               role="button"
-              aria-labelledby={[id + '-copy', label && id]
-                .filter(Boolean)
-                .join(' ')}
-              aria-describedby={hint ? id + '-hint' : undefined}
+              aria-describedby={
+                [label && id, required && id + '-required']
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
               aria-disabled={disabled || undefined}
               tabIndex={disabled ? -1 : 0}
               onKeyDown={(e) => {
@@ -176,9 +241,9 @@ export function Uploader({
               <div className="neu-uploader__empty-icon" aria-hidden="true">
                 <Icon name="upload" size={24} />
               </div>
-              <div id={id + '-copy'} className="neu-uploader__copy">
+              <div className="neu-uploader__copy">
                 {headline && headline !== chooseLabel && (
-                  <p className="neu-uploader__headline">{headline}</p>
+                  <p className="neu-uploader__headline">{headline} </p>
                 )}
                 <p
                   id={id + '-description'}
@@ -194,11 +259,7 @@ export function Uploader({
                 className="neu-uploader__picker-trigger"
                 ref={button}
                 disabled={disabled}
-                aria-describedby={
-                  [dropzone && id + '-description', hint && id + '-hint']
-                    .filter(Boolean)
-                    .join(' ') || undefined
-                }
+                aria-describedby={descriptionIds}
                 onClick={choose}
               >
                 {chooseLabel}
@@ -214,25 +275,36 @@ export function Uploader({
             icon="upload"
             ref={button}
             disabled={disabled}
-            aria-describedby={hint ? id + '-hint' : undefined}
+            aria-describedby={descriptionIds}
             onClick={choose}
           >
             {chooseLabel}
           </Button>
         )}
+        {!dropzone && pickerDescription && (
+          <p id={id + '-picker'} className="neu-uploader__description">
+            {pickerDescription}
+          </p>
+        )}
+        {required && <span id={id + '-required'}>{requiredLabel}</span>}
         {hint && (
           <p className="neu-uploader__hint" id={id + '-hint'}>
             {hint}
           </p>
         )}
-        {rejected.length > 0 && (
-          <div role="alert" className="neu-uploader__error">
-            {rejectedLabel}: {rejected.join(', ')}
+        {(error || rejected.length > 0) && (
+          <div id={id + '-error'} role="alert" className="neu-uploader__error">
+            {error}
+            {rejected.length > 0 && rejectedLabel + ': ' + rejected.join(', ')}
           </div>
         )}
         {progress != null && !!files.length && (
           <div className="neu-uploader__progress">
-            <progress value={clamp(progress)} max={100} aria-label={label} />
+            <progress
+              value={clamp(progress)}
+              max={100}
+              aria-label={progressLabel || label}
+            />
           </div>
         )}
         {!!files.length && (
@@ -240,7 +312,7 @@ export function Uploader({
             <div className="neu-uploader__summary" role="status">
               <span>{summary?.(files) ?? label + ' · ' + files.length}</span>
             </div>
-            <ul className="neu-uploader__list" aria-label={label}>
+            <ul className="neu-uploader__list" aria-label={listLabel || label}>
               {files.map((file, i) => (
                 <li
                   className={
@@ -262,7 +334,9 @@ export function Uploader({
                       type="button"
                       className="neu-uploader__retry"
                       disabled={disabled}
-                      aria-label={retryLabel + ' ' + file.name}
+                      aria-label={
+                        (retryAriaLabel || retryLabel) + ' ' + file.name
+                      }
                       onClick={(e) => {
                         e.currentTarget.parentElement
                           ?.querySelector<HTMLButtonElement>(
@@ -291,6 +365,20 @@ export function Uploader({
                 </li>
               ))}
             </ul>
+            {clearLabel && (
+              <Button
+                size="sm"
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  reject([]);
+                  change([]);
+                  button.current?.focus();
+                }}
+              >
+                {clearLabel}
+              </Button>
+            )}
           </>
         )}
       </div>

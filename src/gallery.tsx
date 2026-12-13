@@ -13,6 +13,16 @@ export function Gallery({
   onOpenChange,
   onTransform,
   onImageError,
+  showThumbnails = true,
+  showCounter = true,
+  showItemNavigators = true,
+  previewEnabled = true,
+  circular = true,
+  maxZoom,
+  imageLoading,
+  previewLabel,
+  thumbnailLabel,
+  ariaLabel,
   ...state
 }: State<number> &
   Pick<
@@ -21,6 +31,16 @@ export function Gallery({
   > & {
     images: readonly (ViewerImage & { caption?: string })[];
     contain?: boolean;
+    showThumbnails?: boolean;
+    showCounter?: boolean;
+    showItemNavigators?: boolean;
+    previewEnabled?: boolean;
+    circular?: boolean;
+    maxZoom?: number;
+    imageLoading?: 'lazy' | 'eager';
+    previewLabel?: string;
+    thumbnailLabel?: string;
+    ariaLabel?: string;
     thumbnailsAtStart?: boolean;
     onImageError?: (img: ViewerImage) => void;
   }) {
@@ -32,11 +52,14 @@ export function Gallery({
     img = images[index]!,
     origin = preview ?? index;
   function move(n: number) {
-    set((n + count) % count);
+    set(circular ? (n + count) % count : clamp(n, 0, count - 1));
   }
   return (
     <div
       className="neu-gallery-host"
+      role={ariaLabel ? 'group' : undefined}
+      aria-label={ariaLabel}
+      tabIndex={previewEnabled ? undefined : 0}
       onKeyDown={(e) => {
         const target = e.target as HTMLElement;
         if (
@@ -51,13 +74,14 @@ export function Gallery({
             ? 0
             : e.key === 'End'
               ? count - 1
-              : (index + count + ((e.key === 'ArrowLeft') === rtl ? 1 : -1)) %
-                count;
+              : index + ((e.key === 'ArrowLeft') === rtl ? 1 : -1);
         move(next);
         if (target.closest('.neu-gallery__thumbnails'))
           e.currentTarget
             .querySelectorAll<HTMLButtonElement>('.neu-gallery__thumbnail')
-            [next]?.focus();
+            [
+              circular ? (next + count) % count : clamp(next, 0, count - 1)
+            ]?.focus();
       }}
     >
       <div
@@ -67,38 +91,60 @@ export function Gallery({
         }
       >
         <div className="neu-gallery__stage">
-          <ImageViewer
-            {...(images[origin] ?? img)}
-            additional={[
-              ...images.slice(origin + 1),
-              ...images.slice(0, origin),
-            ]}
-            closeLabel={closeLabel}
-            labels={labels}
-            onTransform={onTransform}
-            onOpenChange={(open) => {
-              display(open ? index : undefined);
-              onOpenChange?.(open);
-            }}
-            onIndexChange={(offset) => move(origin + offset)}
-            triggerClassName="neu-gallery__preview"
-            trigger={
-              <img
-                className={
-                  'neu-gallery__image' +
-                  (contain ? ' neu-gallery__image--contain' : '')
-                }
-                src={img.src}
-                alt={img.alt}
-                onError={() => onImageError?.(img)}
-              />
-            }
-          />
-          {count > 1 &&
+          {previewEnabled ? (
+            <ImageViewer
+              {...images[0]!}
+              additional={images.slice(1)}
+              startIndex={origin}
+              circular={circular}
+              maxZoom={maxZoom}
+              showCounter={showCounter}
+              showItemNavigators={showItemNavigators}
+              previewLabel={previewLabel}
+              closeLabel={closeLabel}
+              labels={labels}
+              onTransform={onTransform}
+              onOpenChange={(open) => {
+                display(open ? index : undefined);
+                onOpenChange?.(open);
+              }}
+              onIndexChange={move}
+              triggerClassName="neu-gallery__preview"
+              trigger={
+                <img
+                  className={
+                    'neu-gallery__image' +
+                    (contain ? ' neu-gallery__image--contain' : '')
+                  }
+                  src={img.src}
+                  loading={imageLoading}
+                  alt={img.alt}
+                  onError={() => onImageError?.(img)}
+                />
+              }
+            />
+          ) : (
+            <img
+              src={img.src}
+              alt={img.alt}
+              loading={imageLoading}
+              className={
+                'neu-gallery__image' +
+                (contain ? ' neu-gallery__image--contain' : '')
+              }
+              onError={() => onImageError?.(img)}
+            />
+          )}
+          {showItemNavigators &&
+            count > 1 &&
             (['prev', 'next'] as const).map((s) => (
               <button
                 type="button"
                 key={s}
+                disabled={
+                  !circular &&
+                  (s === 'prev' ? index === 0 : index === count - 1)
+                }
                 className={'neu-gallery__nav neu-gallery__nav--' + s}
                 aria-label={
                   s === 'prev'
@@ -111,35 +157,41 @@ export function Gallery({
               </button>
             ))}
           <div className="neu-gallery__meta" style={{ pointerEvents: 'none' }}>
-            <span className="neu-gallery__stage-counter" aria-live="polite">
-              {index + 1} / {count}
-            </span>
+            {showCounter && (
+              <span className="neu-gallery__stage-counter" aria-live="polite">
+                {index + 1} / {count}
+              </span>
+            )}
             {img.caption && (
               <p className="neu-gallery__caption">{img.caption}</p>
             )}
           </div>
         </div>
-        <div
-          className={
-            'neu-gallery__thumbnails' +
-            (thumbnailsAtStart ? ' neu-gallery__thumbnails--start' : '')
-          }
-        >
-          {images.map((x, i) => (
-            <button
-              type="button"
-              key={i}
-              className={
-                'neu-gallery__thumbnail' +
-                (index === i ? ' neu-gallery__thumbnail--active' : '')
-              }
-              aria-pressed={i === index}
-              onClick={() => move(i)}
-            >
-              <img alt={x.alt} src={x.src} />
-            </button>
-          ))}
-        </div>
+        {showThumbnails && (
+          <div
+            role={thumbnailLabel ? 'group' : undefined}
+            aria-label={thumbnailLabel}
+            className={
+              'neu-gallery__thumbnails' +
+              (thumbnailsAtStart ? ' neu-gallery__thumbnails--start' : '')
+            }
+          >
+            {images.map((x, i) => (
+              <button
+                type="button"
+                key={i}
+                className={
+                  'neu-gallery__thumbnail' +
+                  (index === i ? ' neu-gallery__thumbnail--active' : '')
+                }
+                aria-pressed={i === index}
+                onClick={() => move(i)}
+              >
+                <img alt={x.alt} loading={imageLoading} src={x.src} />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -5,6 +5,9 @@ export type CodeBlockProps = {
   code: string;
   language: string;
   copyLabel?: string;
+  lang?: string;
+  copyAriaLabel?: string;
+  copiedAriaLabel?: string;
   copiedLabel?: string;
   errorLabel?: string;
   wrap?: boolean;
@@ -14,6 +17,9 @@ export type CodeBlockProps = {
 export function CodeBlock({
   code,
   language,
+  lang,
+  copyAriaLabel,
+  copiedAriaLabel,
   copyLabel = 'Copy code',
   copiedLabel = 'Copied',
   errorLabel = 'Unable to copy',
@@ -29,8 +35,15 @@ export function CodeBlock({
   }, [result]);
   const message =
     result?.code === code ? (result.ok ? copiedLabel : errorLabel) : '';
+  const visible = message || copyLabel;
+  const name = message
+    ? result?.ok
+      ? copiedAriaLabel
+      : undefined
+    : copyAriaLabel;
   return (
     <div
+      lang={lang}
       className={[
         'neu-code-block',
         wrap && 'neu-code-block--wrap',
@@ -52,6 +65,11 @@ export function CodeBlock({
           <button
             type="button"
             className="neu-code-block__copy"
+            aria-label={
+              name && !name.toLowerCase().includes(visible.toLowerCase())
+                ? visible + ' · ' + name
+                : name || undefined
+            }
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(code);
@@ -62,7 +80,7 @@ export function CodeBlock({
             }}
           >
             <Icon name={message && result?.ok ? 'check' : 'copy'} size={12} />
-            {message || copyLabel}
+            {visible}
           </button>
         )}
       </div>
