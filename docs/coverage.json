@@ -1760,6 +1760,11 @@
         "type": "((value: number) => void)"
       },
       {
+        "name": "labelledBy",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "orientation",
         "required": false,
         "type": "\"horizontal\" | \"vertical\""
@@ -1845,6 +1850,11 @@
       {
         "name": "label",
         "required": true,
+        "type": "string"
+      },
+      {
+        "name": "labelledBy",
+        "required": false,
         "type": "string"
       },
       {
@@ -3216,6 +3226,11 @@
         "type": "((value: string) => void)"
       },
       {
+        "name": "clearable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -3274,6 +3289,11 @@
         "name": "onValueChange",
         "required": false,
         "type": "((value: readonly FilterRule[]) => void)"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "fields",
@@ -6934,6 +6954,11 @@
         "type": "string"
       },
       {
+        "name": "icon",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "target",
         "required": false,
         "type": "string"
@@ -7994,6 +8019,16 @@
         "type": "readonly string[]"
       },
       {
+        "name": "completed",
+        "required": false,
+        "type": "readonly number[]"
+      },
+      {
+        "name": "disabledSteps",
+        "required": false,
+        "type": "readonly number[]"
+      },
+      {
         "name": "renderStep",
         "required": false,
         "type": "((index: number) => ReactNode)"
@@ -8488,6 +8523,11 @@
       {
         "name": "label",
         "required": true,
+        "type": "string"
+      },
+      {
+        "name": "inputLabel",
+        "required": false,
         "type": "string"
       },
       {

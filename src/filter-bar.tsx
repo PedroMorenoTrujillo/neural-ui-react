@@ -4,12 +4,14 @@ import { useValue } from './use-value.js';
 import { type State } from './shared.js';
 export function FilterBar({
   label,
+  clearable = true,
   searchable = true,
   onClear,
   clear = 'Clear',
   filters = [],
   ...state
 }: State<string> & {
+  clearable?: boolean;
   label: string;
   searchable?: boolean;
   onClear?: () => void;
@@ -44,17 +46,21 @@ export function FilterBar({
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          className="neu-filter-bar__clear"
-          onClick={() => {
-            if (onClear) onClear();
-            else
-              filters.filter((f) => f.active).forEach((f) => f.onChange(false));
-          }}
-        >
-          {clear}
-        </button>
+        {clearable && (
+          <button
+            type="button"
+            className="neu-filter-bar__clear"
+            onClick={() => {
+              if (onClear) onClear();
+              else
+                filters
+                  .filter((f) => f.active)
+                  .forEach((f) => f.onChange(false));
+            }}
+          >
+            {clear}
+          </button>
+        )}
       </div>
     );
   return (
@@ -65,14 +71,16 @@ export function FilterBar({
         value={v}
         onChange={(e) => set(e.target.value)}
       />
-      <button
-        type="button"
-        className="neu-action"
-        disabled={!v}
-        onClick={() => set('')}
-      >
-        {clear}
-      </button>
+      {clearable && (
+        <button
+          type="button"
+          className="neu-action"
+          disabled={!v}
+          onClick={() => set('')}
+        >
+          {clear}
+        </button>
+      )}
       {filters.map((f) => (
         <button
           type="button"

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 export function Terminal({
   label,
+  inputLabel,
   onCommand,
   prompt = '>',
   welcome,
@@ -9,6 +10,7 @@ export function Terminal({
   readOnly = false,
 }: {
   label: string;
+  inputLabel?: string;
   prompt?: string;
   welcome?: string;
   disabled?: boolean;
@@ -63,7 +65,7 @@ export function Terminal({
           autoComplete="off"
           disabled={disabled}
           readOnly={readOnly}
-          aria-label={label}
+          aria-label={inputLabel || label}
           value={text}
           onChange={(e) => {
             edit(e.target.value);

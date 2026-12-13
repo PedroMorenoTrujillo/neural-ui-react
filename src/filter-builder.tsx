@@ -41,6 +41,7 @@ export function matchesFilter(
   );
 }
 export type FilterBuilderProps = State<readonly FilterRule[]> & {
+  readOnly?: boolean;
   fields: readonly string[];
   add?: string;
   remove?: string;
@@ -51,6 +52,7 @@ export type FilterBuilderProps = State<readonly FilterRule[]> & {
   maxDepth?: number;
 };
 export function FilterBuilder({
+  readOnly,
   fields,
   add,
   remove,
@@ -95,7 +97,10 @@ export function FilterBuilder({
         rules: group.rules.map((r, j) => (i === j ? item : r)),
       });
     return (
-      <fieldset className={depth ? 'neu-filter-builder__nested' : undefined}>
+      <fieldset
+        disabled={readOnly}
+        className={depth ? 'neu-filter-builder__nested' : undefined}
+      >
         <legend
           className={depth ? 'neu-filter-builder__group-title' : undefined}
         >

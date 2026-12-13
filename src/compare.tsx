@@ -28,6 +28,7 @@ export function Compare({
   before,
   after,
   label,
+  labelledBy,
   height = 220,
   min = 0,
   max = 100,
@@ -138,6 +139,7 @@ export function Compare({
       <Item position="after">{after}</Item>
       <Indicator embedded>{indicator}</Indicator>
       <Handle
+        labelledBy={labelledBy}
         embedded
         label={label}
         min={min}

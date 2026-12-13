@@ -4,6 +4,7 @@ import { clamp, type State } from './shared.js';
 import type { ReactNode } from 'react';
 export type CompareHandleProps = State<number> & {
   label: string;
+  labelledBy?: string;
   min?: number;
   max?: number;
   step?: number;
@@ -15,6 +16,7 @@ export type CompareHandleProps = State<number> & {
 };
 export function CompareHandle({
   label,
+  labelledBy,
   min = 0,
   max = 100,
   step = 1,
@@ -33,6 +35,7 @@ export function CompareHandle({
       max={max}
       step={step}
       disabled={disabled}
+      aria-labelledby={labelledBy}
       aria-label={label}
       aria-orientation={orientation}
       className={embedded ? 'neu-compare__input' : undefined}

@@ -243,6 +243,7 @@ export function RangeSlider({
           ))}
         <span className="neu-slider__label" id={uid + '-label'}>
           {label}
+          {required && ' *'}
         </span>
         {showValue && (
           <span className="neu-slider__value">
