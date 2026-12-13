@@ -1,6 +1,6 @@
 'use client';
-import { useId, type ComponentPropsWithRef } from 'react';
-import { clamp } from './shared.js';
+import { useId, useRef, type ComponentPropsWithRef } from 'react';
+import { clamp, cx } from './shared.js';
 import { useValue } from './use-value.js';
 export type SliderProps = Omit<
   ComponentPropsWithRef<'input'>,
@@ -10,6 +10,8 @@ export type SliderProps = Omit<
   value?: number;
   defaultValue?: number;
   showTicks?: boolean;
+  orientation?: 'horizontal' | 'vertical';
+  showValue?: boolean;
   unit?: string;
   hint?: string;
   error?: string;
@@ -18,6 +20,8 @@ export type SliderProps = Omit<
 export function Slider({
   label,
   showTicks = false,
+  orientation = 'horizontal',
+  showValue = true,
   unit = '',
   value,
   defaultValue,
@@ -42,24 +46,48 @@ export function Slider({
   );
   return (
     <div
-      className={'neu-slider' + (props.disabled ? ' neu-slider--disabled' : '')}
+      className={cx(
+        'neu-slider',
+        props.disabled && 'neu-slider--disabled',
+        props.readOnly && 'neu-slider--readonly',
+        !!error && 'neu-slider--invalid',
+        orientation === 'vertical' && 'neu-slider--vertical',
+      )}
     >
       <div className="neu-slider__header">
         <label htmlFor={field} className="neu-slider__label">
           {label}
         </label>
-        <span className="neu-slider__value">
-          {v}
-          {unit}
-        </span>
+        {showValue && (
+          <span className="neu-slider__value">
+            {v}
+            {unit}
+          </span>
+        )}
       </div>
       <div className="neu-slider__track-wrap">
         <div className="neu-slider__track">
-          <div className="neu-slider__fill" style={{ width: percent + '%' }} />
+          <div
+            className="neu-slider__fill"
+            style={
+              orientation === 'vertical'
+                ? { bottom: 0, height: percent + '%' }
+                : { left: 0, width: percent + '%' }
+            }
+          />
         </div>
         <input
           {...props}
           type="range"
+          aria-readonly={props.readOnly || undefined}
+          aria-orientation={orientation}
+          onPointerDown={(e) => {
+            props.onPointerDown?.(e);
+            if (props.readOnly) {
+              e.preventDefault();
+              e.currentTarget.focus();
+            }
+          }}
           min={min}
           max={max}
           className={['neu-slider__input', className].filter(Boolean).join(' ')}
@@ -67,6 +95,10 @@ export function Slider({
           aria-valuetext={unit ? v + unit : undefined}
           onKeyDown={(e) => {
             props.onKeyDown?.(e);
+            if (props.readOnly && /^(Arrow|Home|End|Page)/.test(e.key)) {
+              e.preventDefault();
+              return;
+            }
             if (!e.defaultPrevented && ['PageUp', 'PageDown'].includes(e.key)) {
               e.preventDefault();
               const input = e.currentTarget;
@@ -85,6 +117,7 @@ export function Slider({
           aria-invalid={!!error}
           aria-describedby={error || hint ? uid + 'help' : undefined}
           onChange={(e) => {
+            if (props.readOnly) return;
             set(e.target.valueAsNumber);
             onChange?.(e);
           }}
@@ -101,11 +134,14 @@ export type RangeSliderProps = {
   lowerLabel: string;
   upperLabel: string;
   showTicks?: boolean;
+  orientation?: 'horizontal' | 'vertical';
+  showValue?: boolean;
   unit?: string;
   min?: number;
   max?: number;
   step?: number;
   disabled?: boolean;
+  readOnly?: boolean;
   value?: readonly [number, number];
   defaultValue?: readonly [number, number];
   onValueChange?: (value: readonly [number, number]) => void;
@@ -118,72 +154,141 @@ export function RangeSlider({
   max = 100,
   step = 1,
   showTicks = false,
+  orientation = 'horizontal',
+  showValue = true,
   unit = '',
   disabled,
+  readOnly,
   ...state
 }: RangeSliderProps) {
   const [range, set] = useValue<readonly [number, number]>(state, [min, max]);
   const start = clamp(range[0], min, max),
     end = clamp(range[1], start, max);
   const percent = (n: number) => clamp(((n - min) * 100) / (max - min));
+  const vertical = orientation === 'vertical';
+  const uid = useId();
+  const dragging = useRef<{ pointer: number; thumb: number } | null>(null);
+  const increment = Number.isFinite(step) && step > 0 ? step : 1;
+  function update(thumb: number, raw: number) {
+    if (disabled || readOnly) return;
+    const low = thumb ? start : min,
+      high = thumb ? max : end;
+    const snapped = Number(
+      (min + Math.round((raw - min) / increment) * increment).toPrecision(14),
+    );
+    const next =
+      raw <= low ? low : raw >= high ? high : clamp(snapped, low, high);
+    if (next !== (thumb ? end : start))
+      set(thumb ? [start, next] : [next, end]);
+  }
+  function position(e: React.PointerEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = vertical
+      ? (rect.bottom - e.clientY) / rect.height
+      : (e.clientX - rect.left) / rect.width;
+    return min + clamp(ratio, 0, 1) * (max - min);
+  }
+  function release(e: React.PointerEvent<HTMLDivElement>) {
+    if (dragging.current?.pointer === e.pointerId) dragging.current = null;
+  }
   return (
     <div
       role="group"
       aria-label={label}
-      className={'neu-slider' + (disabled ? ' neu-slider--disabled' : '')}
+      className={cx(
+        'neu-slider',
+        disabled && 'neu-slider--disabled',
+        readOnly && 'neu-slider--readonly',
+        vertical && 'neu-slider--vertical',
+      )}
     >
       <div className="neu-slider__header">
-        <span className="neu-slider__label">{label}</span>
-        <span className="neu-slider__value">
-          {start}
-          {unit} – {end}
-          {unit}
+        <span className="neu-slider__label" id={uid + '-label'}>
+          {label}
         </span>
+        {showValue && (
+          <span className="neu-slider__value">
+            {start}
+            {unit} – {end}
+            {unit}
+          </span>
+        )}
       </div>
-      <div className="neu-slider__track-wrap neu-slider__range">
+      <div
+        className="neu-slider__track-wrap"
+        onPointerDown={(e) => {
+          if (disabled || !e.isPrimary || e.button !== 0) return;
+          const n = position(e),
+            buttons = e.currentTarget.querySelectorAll('button'),
+            hit = (e.target as Element).closest('button');
+          const thumb = hit
+            ? Number(hit === buttons[1])
+            : Number(n > (start + end) / 2);
+          buttons[thumb]?.focus({ preventScroll: true });
+          if (readOnly) return;
+          e.preventDefault();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          dragging.current = { pointer: e.pointerId, thumb };
+          if (!hit) update(thumb, n);
+        }}
+        onPointerMove={(e) => {
+          const drag = dragging.current;
+          if (drag?.pointer === e.pointerId) update(drag.thumb, position(e));
+        }}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onLostPointerCapture={release}
+      >
         <div className="neu-slider__track">
           <div
             className="neu-slider__fill"
-            style={{
-              insetInlineStart: percent(start) + '%',
-              width: percent(end) - percent(start) + '%',
-            }}
+            style={
+              vertical
+                ? {
+                    bottom: percent(start) + '%',
+                    height: percent(end) - percent(start) + '%',
+                  }
+                : {
+                    left: percent(start) + '%',
+                    width: percent(end) - percent(start) + '%',
+                  }
+            }
           />
         </div>
         {[start, end].map((n, index) => (
-          <input
-            type="range"
-            className="neu-slider__input"
+          <button
+            type="button"
+            className="neu-slider__range-thumb"
+            role="slider"
             key={index}
-            aria-valuetext={unit ? n + unit : undefined}
-            onKeyDown={(e) => {
-              if (['PageUp', 'PageDown'].includes(e.key)) {
-                e.preventDefault();
-                const next = clamp(
-                  n + (e.key === 'PageUp' ? 10 : -10) * step,
-                  min,
-                  max,
-                );
-                set(
-                  index
-                    ? [start, Math.max(next, start)]
-                    : [Math.min(next, end), end],
-                );
-              }
-            }}
-            aria-label={index ? upperLabel : lowerLabel}
-            value={n}
-            min={min}
-            max={max}
-            step={step}
+            id={uid + '-' + index}
             disabled={disabled}
-            onChange={(e) => {
-              const next = e.target.valueAsNumber;
-              set(
-                index
-                  ? [start, Math.max(next, start)]
-                  : [Math.min(next, end), end],
-              );
+            aria-label={index ? upperLabel : lowerLabel}
+            aria-orientation={orientation}
+            aria-valuenow={n}
+            aria-valuemin={index ? start : min}
+            aria-valuemax={index ? max : end}
+            aria-valuetext={unit ? n + unit : undefined}
+            aria-readonly={readOnly || undefined}
+            style={
+              vertical
+                ? { bottom: percent(n) + '%' }
+                : { left: percent(n) + '%' }
+            }
+            onKeyDown={(e) => {
+              const keys: Record<string, number> = {
+                ArrowDown: n - increment,
+                ArrowLeft: n - increment,
+                ArrowRight: n + increment,
+                ArrowUp: n + increment,
+                Home: min,
+                End: max,
+                PageDown: n - 10 * increment,
+                PageUp: n + 10 * increment,
+              };
+              if (!Object.hasOwn(keys, e.key)) return;
+              e.preventDefault();
+              update(index, keys[e.key]!);
             }}
           />
         ))}

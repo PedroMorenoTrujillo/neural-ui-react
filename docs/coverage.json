@@ -6352,6 +6352,16 @@
         "type": "boolean"
       },
       {
+        "name": "orientation",
+        "required": false,
+        "type": "\"horizontal\" | \"vertical\""
+      },
+      {
+        "name": "showValue",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "unit",
         "required": false,
         "type": "string"
@@ -6372,7 +6382,9 @@
         "type": "((value: number) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "orientation"
+    ]
   },
   {
     "slug": "speed-dial",

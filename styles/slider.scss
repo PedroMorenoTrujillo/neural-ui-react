@@ -235,11 +235,3 @@ html[data-theme='dark'] {
   font-size: var(--neu-text-xs);
   color: var(--neu-text-disabled);
 }
-
-.neu-slider__range {
-  min-height: $hit-size;
-  .neu-slider__input {position:absolute;inset:0 auto auto calc(-1 * $thumb-size / 2);width:calc(100% + $thumb-size);pointer-events:none}
-  .neu-slider__input:focus-visible {z-index:2}
-  .neu-slider__input::-webkit-slider-thumb {pointer-events:auto}
-  .neu-slider__input::-moz-range-thumb {pointer-events:auto}
-}
