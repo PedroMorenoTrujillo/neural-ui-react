@@ -1,16 +1,40 @@
 export function TimelineGrid({
   periods,
   rows,
+  label,
+  selected,
+  onSelect,
 }: {
+  label?: string;
+  selected?: string;
+  onSelect?: (label: string) => void;
   periods: readonly string[];
   rows: readonly { label: string; start: number; end: number }[];
 }) {
   return (
-    <div className="neu-timeline-grid" style={{ width: '100%' }}>
+    <div
+      className="neu-timeline-grid"
+      role={label ? 'region' : undefined}
+      aria-label={label}
+      tabIndex={label ? 0 : undefined}
+      style={{ overflow: 'auto', width: '100%' }}
+    >
       {rows.map((r) => (
         <div key={r.label} className="neu-stack">
           <strong className="neu-timeline-grid__row-label">
-            {r.label} · {periods[r.start]} – {periods[r.end]}
+            {onSelect ? (
+              <button
+                type="button"
+                className="neu-action"
+                aria-pressed={selected === r.label}
+                onClick={() => onSelect(r.label)}
+              >
+                {r.label}
+              </button>
+            ) : (
+              r.label
+            )}{' '}
+            · {periods[r.start]} – {periods[r.end]}
           </strong>
           <div
             style={{

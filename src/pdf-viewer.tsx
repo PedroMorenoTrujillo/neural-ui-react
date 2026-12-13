@@ -11,6 +11,9 @@ export function PdfViewer({
     throw Error('Use an HTTP, blob or relative PDF URL');
   return (
     <div className="neu-stack" style={{ width: '100%' }}>
+      <a href={src} download>
+        {title}
+      </a>
       <object
         type="application/pdf"
         aria-label={title}
@@ -20,9 +23,6 @@ export function PdfViewer({
       >
         {title}
       </object>
-      <a href={src} download>
-        {title}
-      </a>
     </div>
   );
 }

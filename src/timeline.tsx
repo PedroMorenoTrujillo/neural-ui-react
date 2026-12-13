@@ -5,7 +5,7 @@ export function Timeline({
     id: string;
     title: string;
     time: string;
-    description?: string;
+    description?: import('react').ReactNode;
   }[];
 }) {
   return (

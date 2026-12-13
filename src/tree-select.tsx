@@ -1,7 +1,4 @@
-import {
-  NativeSelect as Select,
-  type NativeSelectProps as SelectProps,
-} from './select.js';
+import { Select, type SelectProps } from './select.js';
 export type Branch = {
   label: string;
   value: string;

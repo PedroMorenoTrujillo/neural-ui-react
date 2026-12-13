@@ -1,4 +1,5 @@
 'use client';
+import { Select } from './select.js';
 import { useValue } from './use-value.js';
 import { clamp, type State } from './shared.js';
 export function Pagination({
@@ -6,10 +7,17 @@ export function Pagination({
   pages,
   previous = 'Previous',
   next = 'Next',
+  pageSize,
   ...state
 }: State<number> & {
   label: string;
   pages: number;
+  pageSize?: {
+    label: string;
+    value: number;
+    options: readonly number[];
+    onChange: (size: number) => void;
+  };
   previous?: string;
   next?: string;
 }) {
@@ -58,6 +66,20 @@ export function Pagination({
       >
         ›
       </button>
+      {pageSize && (
+        <Select
+          label={pageSize.label}
+          value={String(pageSize.value)}
+          options={pageSize.options.map((n) => ({
+            label: String(n),
+            value: String(n),
+          }))}
+          onValueChange={(v) => {
+            pageSize.onChange(Number(v));
+            set(1);
+          }}
+        />
+      )}
     </nav>
   );
 }

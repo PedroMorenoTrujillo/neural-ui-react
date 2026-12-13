@@ -1,34 +1,33 @@
+'use client';
+import { Menu, type MenuEntry, type MenuProps } from './menu.js';
 export type MenuBranch =
   | { label: string; href: string }
   | { label: string; items: readonly MenuBranch[] };
-function Levels({ items }: { items: readonly MenuBranch[] }) {
-  return (
-    <ul>
-      {items.map((i) => (
-        <li key={i.label}>
-          {'href' in i ? (
-            <a href={i.href}>{i.label}</a>
-          ) : (
-            <details>
-              <summary>{i.label}</summary>
-              <Levels items={i.items} />
-            </details>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
+function entries(branches: readonly (MenuBranch | MenuEntry)[]): MenuEntry[] {
+  return branches.map((b, i) => {
+    if ('id' in b) return b;
+    const id = String(i);
+    return 'items' in b
+      ? { id, label: b.label, items: entries(b.items) }
+      : { id, ...b };
+  });
 }
 export function TieredMenu({
-  label,
   items,
+  label,
+  onGroupChange,
 }: {
+  items: readonly (MenuBranch | MenuEntry)[];
   label: string;
-  items: readonly MenuBranch[];
+  onGroupChange?: MenuProps['onGroupChange'];
 }) {
   return (
-    <nav aria-label={label}>
-      <Levels items={items} />
+    <nav aria-label={label} className="neu-tiered-menu">
+      <Menu
+        label={label}
+        items={entries(items)}
+        onGroupChange={onGroupChange}
+      />
     </nav>
   );
 }

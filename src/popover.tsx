@@ -3,8 +3,10 @@ import { useId, useRef, useEffect, useState, type ReactNode } from 'react';
 export function Popover({
   label,
   children,
+  openOnFocus = false,
 }: {
   label: string;
+  openOnFocus?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
   const id = useId(),
@@ -12,8 +14,8 @@ export function Popover({
     anchor = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null);
   function close() {
-    set(false);
     trigger.current?.focus();
+    set(false);
   }
   useEffect(() => {
     if (!open) return;
@@ -40,7 +42,10 @@ export function Popover({
         type="button"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        onClick={() => set(!open)}
+        onFocus={() => {
+          if (openOnFocus) set(true);
+        }}
+        onClick={() => set(openOnFocus || !open)}
       >
         {label}
       </button>

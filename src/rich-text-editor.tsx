@@ -14,15 +14,29 @@ export function RichTextEditor({
   onTextChange?: (text: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const last = useRef<Range | null>(null);
+  function remember() {
+    const s = window.getSelection();
+    if (s?.rangeCount && ref.current?.contains(s.anchorNode))
+      last.current = s.isCollapsed ? null : s.getRangeAt(0).cloneRange();
+  }
   function wrap(tag: 'strong' | 'em') {
     const selection = window.getSelection();
-    if (!selection?.rangeCount || selection.isCollapsed) return;
-    const range = selection.getRangeAt(0);
+    if (!selection) return;
+    const range =
+      selection.rangeCount &&
+      !selection.isCollapsed &&
+      ref.current?.contains(selection.anchorNode)
+        ? selection.getRangeAt(0)
+        : last.current;
+    if (!range || range.collapsed) return;
     if (!ref.current?.contains(range.commonAncestorContainer)) return;
     const el = document.createElement(tag);
     el.append(range.extractContents());
     range.insertNode(el);
+    ref.current.focus();
     selection.selectAllChildren(el);
+    remember();
     onTextChange?.(ref.current.innerText);
   }
   return (
@@ -48,6 +62,8 @@ export function RichTextEditor({
       <div
         className="neu-rich-text-editor__surface"
         ref={ref}
+        onSelect={remember}
+        onBlur={remember}
         contentEditable
         suppressContentEditableWarning
         role="textbox"

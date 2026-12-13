@@ -800,6 +800,26 @@
         "name": "next",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "vertical",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "circular",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showIndicators",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showNavigators",
+        "required": false,
+        "type": "boolean"
       }
     ],
     "variants": []
@@ -1377,12 +1397,17 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly MenuItem[]"
+        "type": "readonly MenuEntry[]"
       },
       {
         "name": "horizontal",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "onGroupChange",
+        "required": false,
+        "type": "((id?: string) => void)"
       },
       {
         "name": "onClose",
@@ -1406,6 +1431,21 @@
     ],
     "api": [
       {
+        "name": "value",
+        "required": false,
+        "type": "readonly number[]"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "readonly number[]"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: readonly number[]) => void)"
+      },
+      {
         "name": "children",
         "required": true,
         "type": "ReactNode"
@@ -1414,6 +1454,11 @@
         "name": "minWidth",
         "required": false,
         "type": "number"
+      },
+      {
+        "name": "moveLabels",
+        "required": false,
+        "type": "readonly string[]"
       }
     ],
     "variants": []
@@ -1518,6 +1563,16 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "toolbar",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
       },
       {
         "name": "labels",
@@ -1715,6 +1770,11 @@
         "type": "string"
       },
       {
+        "name": "locale",
+        "required": false,
+        "type": "\"es\" | \"en\""
+      },
+      {
         "name": "min",
         "required": false,
         "type": "string"
@@ -1725,7 +1785,9 @@
         "type": "string"
       }
     ],
-    "variants": []
+    "variants": [
+      "locale"
+    ]
   },
   {
     "slug": "detail-item",
@@ -1914,7 +1976,12 @@
       {
         "name": "links",
         "required": true,
-        "type": "readonly { label: string; href: string; icon: ReactNode; }[]"
+        "type": "readonly DockItem[]"
+      },
+      {
+        "name": "vertical",
+        "required": false,
+        "type": "boolean"
       }
     ],
     "variants": []
@@ -1980,6 +2047,16 @@
         "name": "legend",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "collapsible",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "defaultCollapsed",
+        "required": false,
+        "type": "boolean"
       }
     ],
     "variants": []
@@ -2057,6 +2134,11 @@
         "name": "clear",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "filters",
+        "required": false,
+        "type": "readonly { label: string; active: boolean; onChange: (active: boolean) => void; }[]"
       }
     ],
     "variants": []
@@ -2223,14 +2305,59 @@
     ],
     "api": [
       {
-        "name": "images",
-        "required": true,
-        "type": "readonly { src: string; alt: string; }[]"
+        "name": "value",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: number) => void)"
+      },
+      {
+        "name": "onOpenChange",
+        "required": false,
+        "type": "((open: boolean) => void)"
       },
       {
         "name": "closeLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "labels",
+        "required": false,
+        "type": "{ rotate: string; flip: string; reset: string; previous: string; next: string; }"
+      },
+      {
+        "name": "onTransform",
+        "required": false,
+        "type": "((settings: ViewerSettings) => void)"
+      },
+      {
+        "name": "images",
+        "required": true,
+        "type": "readonly ViewerImage[]"
+      },
+      {
+        "name": "contain",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "thumbnailsAtStart",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onImageError",
+        "required": false,
+        "type": "((img: ViewerImage) => void)"
       }
     ],
     "variants": []
@@ -2306,6 +2433,41 @@
         "name": "closeLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "additional",
+        "required": false,
+        "type": "readonly ViewerImage[]"
+      },
+      {
+        "name": "trigger",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "triggerClassName",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onOpenChange",
+        "required": false,
+        "type": "((open: boolean) => void)"
+      },
+      {
+        "name": "onTransform",
+        "required": false,
+        "type": "((settings: ViewerSettings) => void)"
+      },
+      {
+        "name": "onIndexChange",
+        "required": false,
+        "type": "((index: number) => void)"
+      },
+      {
+        "name": "labels",
+        "required": false,
+        "type": "{ rotate: string; flip: string; reset: string; previous: string; next: string; }"
       }
     ],
     "variants": []
@@ -2374,6 +2536,11 @@
         "name": "cancel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "multiline",
+        "required": false,
+        "type": "boolean"
       }
     ],
     "variants": []
@@ -2719,6 +2886,11 @@
         "name": "removeLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "suggestions",
+        "required": false,
+        "type": "readonly string[]"
       }
     ],
     "variants": []
@@ -2807,6 +2979,31 @@
         "name": "columns",
         "required": true,
         "type": "readonly string[]"
+      },
+      {
+        "name": "moveLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "columnWidth",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "showSelect",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "limits",
+        "required": false,
+        "type": "Readonly<Record<string, number>>"
+      },
+      {
+        "name": "colors",
+        "required": false,
+        "type": "Readonly<Record<string, string>>"
       }
     ],
     "variants": []
@@ -2964,6 +3161,11 @@
         "name": "options",
         "required": true,
         "type": "readonly Option[]"
+      },
+      {
+        "name": "onActivate",
+        "required": false,
+        "type": "((values: string[]) => void)"
       }
     ],
     "variants": []
@@ -3073,7 +3275,12 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly MenuItem[]"
+        "type": "readonly MenuEntry[]"
+      },
+      {
+        "name": "onGroupChange",
+        "required": false,
+        "type": "((id?: string) => void)"
       },
       {
         "name": "onClose",
@@ -3106,7 +3313,7 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly MenuItem[]"
+        "type": "readonly MenuEntry[]"
       },
       {
         "name": "horizontal",
@@ -3114,9 +3321,24 @@
         "type": "boolean"
       },
       {
+        "name": "onGroupChange",
+        "required": false,
+        "type": "((id?: string) => void)"
+      },
+      {
         "name": "onClose",
         "required": false,
         "type": "(() => void)"
+      },
+      {
+        "name": "onOpenChange",
+        "required": false,
+        "type": "((open: boolean) => void)"
+      },
+      {
+        "name": "showChevron",
+        "required": false,
+        "type": "boolean"
       }
     ],
     "variants": []
@@ -3145,12 +3367,17 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly MenuItem[]"
+        "type": "readonly MenuEntry[]"
       },
       {
         "name": "horizontal",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "onGroupChange",
+        "required": false,
+        "type": "((id?: string) => void)"
       },
       {
         "name": "onClose",
@@ -3220,6 +3447,16 @@
         "name": "current",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "groups",
+        "required": false,
+        "type": "readonly { label: string; links: readonly NavLink[]; }[]"
+      },
+      {
+        "name": "collapsed",
+        "required": false,
+        "type": "boolean"
       }
     ],
     "variants": []
@@ -3423,6 +3660,11 @@
         "name": "pages",
         "required": true,
         "type": "number"
+      },
+      {
+        "name": "pageSize",
+        "required": false,
+        "type": "{ label: string; value: number; options: readonly number[]; onChange: (size: number) => void; }"
       },
       {
         "name": "previous",
@@ -3760,6 +4002,11 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "openOnFocus",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "children",
@@ -5276,14 +5523,19 @@
     ],
     "api": [
       {
+        "name": "items",
+        "required": true,
+        "type": "readonly (MenuEntry | MenuBranch)[]"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
       },
       {
-        "name": "items",
-        "required": true,
-        "type": "readonly MenuBranch[]"
+        "name": "onGroupChange",
+        "required": false,
+        "type": "((id?: string) => void)"
       }
     ],
     "variants": []
@@ -5306,7 +5558,7 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly { id: string; title: string; time: string; description?: string; }[]"
+        "type": "readonly { id: string; title: string; time: string; description?: ReactNode; }[]"
       }
     ],
     "variants": []
@@ -5330,6 +5582,21 @@
       "slotClick"
     ],
     "api": [
+      {
+        "name": "label",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "selected",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onSelect",
+        "required": false,
+        "type": "((label: string) => void)"
+      },
       {
         "name": "periods",
         "required": true,
@@ -5656,12 +5923,74 @@
         "type": "string"
       },
       {
+        "name": "value",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultValue",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "name",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "placeholder",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "className",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "id",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "staticLabel",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "error",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "onValueChange",
+        "required": false,
+        "type": "((value: string) => void)"
+      },
+      {
         "name": "nodes",
         "required": true,
         "type": "readonly Branch[]"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "tree-table",
@@ -5809,6 +6138,11 @@
         "name": "onFiles",
         "required": true,
         "type": "(files: File[]) => void"
+      },
+      {
+        "name": "removeLabel",
+        "required": false,
+        "type": "string"
       }
     ],
     "variants": [

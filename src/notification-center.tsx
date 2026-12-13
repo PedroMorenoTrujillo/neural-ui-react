@@ -9,7 +9,15 @@ export function NotificationCenter({
   onRead: (id: string) => void;
 }) {
   return (
-    <details className="neu-surface">
+    <details
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && e.currentTarget.open) {
+          e.currentTarget.open = false;
+          e.currentTarget.querySelector('summary')?.focus();
+        }
+      }}
+      className="neu-surface"
+    >
       <summary>
         {label} ({items.filter((i) => !i.read).length})
       </summary>

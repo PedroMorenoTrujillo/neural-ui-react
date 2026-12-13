@@ -6,8 +6,14 @@ export function InlineEditor({
   label,
   save = 'Save',
   cancel = 'Cancel',
+  multiline = false,
   ...state
-}: State<string> & { label: string; save?: string; cancel?: string }) {
+}: State<string> & {
+  label: string;
+  save?: string;
+  cancel?: string;
+  multiline?: boolean;
+}) {
   const restore = useRef(false);
   const [value, set] = useValue(state, ''),
     [draft, edit] = useState<string | null>(null);
@@ -37,16 +43,31 @@ export function InlineEditor({
         edit(null);
       }}
       onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing) return;
+        if (e.key === 'Enter' && multiline && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          e.currentTarget.requestSubmit();
+        }
         if (e.key === 'Escape') edit(null);
       }}
     >
-      <input
-        className="neu-inline-editor__field"
-        autoFocus
-        aria-label={label}
-        value={draft}
-        onChange={(e) => edit(e.target.value)}
-      />
+      {multiline ? (
+        <textarea
+          className="neu-inline-editor__field"
+          autoFocus
+          aria-label={label}
+          value={draft}
+          onChange={(e) => edit(e.target.value)}
+        />
+      ) : (
+        <input
+          className="neu-inline-editor__field"
+          autoFocus
+          aria-label={label}
+          value={draft}
+          onChange={(e) => edit(e.target.value)}
+        />
+      )}
       <button className="neu-button neu-button--sm neu-button--brand neu-button--solid">
         {save}
       </button>

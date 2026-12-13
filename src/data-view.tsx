@@ -5,6 +5,8 @@ export function DataView<T>({
   items,
   getKey,
   renderItem,
+  toolbar,
+  footer,
   labels = ['List', 'Grid'],
   label,
 }: {
@@ -12,11 +14,14 @@ export function DataView<T>({
   getKey: (item: T) => Key;
   renderItem: (item: T) => ReactNode;
   label: string;
+  toolbar?: ReactNode;
+  footer?: ReactNode;
   labels?: [string, string];
 }) {
   const [mode, set] = useState(0);
   return (
     <section className="neu-data-view neu-stack">
+      {toolbar}
       <ToggleButtonGroup
         label={label}
         items={labels}
@@ -38,6 +43,7 @@ export function DataView<T>({
           </li>
         ))}
       </ul>
+      {footer}
     </section>
   );
 }

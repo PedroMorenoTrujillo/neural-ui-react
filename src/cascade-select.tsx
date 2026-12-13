@@ -1,5 +1,5 @@
 'use client';
-import { NativeSelect as Select, type Option } from './select.js';
+import { Select, type Option } from './select.js';
 import { useValue } from './use-value.js';
 import { type State } from './shared.js';
 export function CascadeSelect({
@@ -20,8 +20,7 @@ export function CascadeSelect({
         label={labels[0]}
         value={group}
         options={groups}
-        onChange={(e) => {
-          const key = e.target.value;
+        onValueChange={(key) => {
           set([
             key,
             groups.find((g) => g.value === key)?.options[0]?.value ?? '',
@@ -32,7 +31,7 @@ export function CascadeSelect({
         label={labels[1]}
         value={value}
         options={groups.find((g) => g.value === group)?.options ?? []}
-        onChange={(e) => set([group, e.target.value])}
+        onValueChange={(key) => set([group, key])}
       />
     </div>
   );

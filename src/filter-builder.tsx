@@ -1,4 +1,5 @@
 'use client';
+import { Select } from './select.js';
 import { useValue } from './use-value.js';
 import { type State } from './shared.js';
 export type FilterRule = { field: string; op: '=' | '>' | '<'; value: string };
@@ -20,28 +21,21 @@ export function FilterBuilder({
           set(rules.map((x, j) => (i === j ? { ...x, ...v } : x)));
         return (
           <div className="neu-row" key={i}>
-            <select
-              className="neu-control"
-              aria-label={fields.join(', ')}
+            <Select
+              label={fields.join(', ')}
               value={r.field}
-              onChange={(e) => change({ field: e.target.value })}
-            >
-              {fields.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-            <select
-              className="neu-control"
-              aria-label="= > <"
+              options={fields.map((value) => ({ value, label: value }))}
+              onValueChange={(field) => change({ field })}
+            />
+            <Select
+              label="= > <"
               value={r.op}
-              onChange={(e) =>
-                change({ op: e.target.value as FilterRule['op'] })
-              }
-            >
-              {['=', '>', '<'].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
+              options={['=', '>', '<'].map((value) => ({
+                value,
+                label: value,
+              }))}
+              onValueChange={(op) => change({ op: op as FilterRule['op'] })}
+            />
             <input
               type="number"
               className="neu-control"

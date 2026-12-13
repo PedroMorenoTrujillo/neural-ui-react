@@ -2,16 +2,32 @@
 import { useRef, useState, useEffect, useId } from 'react';
 import { Menu, type MenuProps } from './menu.js';
 import { Icon } from './icons.js';
-export function MenuButton({ items, label, onClose }: MenuProps) {
+export function MenuButton({
+  items,
+  label,
+  onClose,
+  onOpenChange,
+  showChevron = true,
+}: MenuProps & {
+  onOpenChange?: (open: boolean) => void;
+  showChevron?: boolean;
+}) {
   const last = useRef(false);
   const id = useId(),
-    [open, set] = useState(false),
+    [open, update] = useState(false),
     trigger = useRef<HTMLButtonElement>(null),
     panel = useRef<HTMLDivElement>(null);
+  function set(value: boolean) {
+    if (value !== open) {
+      update(value);
+      onOpenChange?.(value);
+    }
+  }
   useEffect(() => {
     if (open) {
-      const enabled =
-        panel.current?.querySelectorAll<HTMLButtonElement>('button:enabled');
+      const enabled = panel.current?.querySelectorAll<HTMLElement>(
+        '[role=menuitem]:not(:disabled)',
+      );
       if (enabled?.length)
         enabled[last.current ? enabled.length - 1 : 0]?.focus();
     }
@@ -23,6 +39,7 @@ export function MenuButton({ items, label, onClose }: MenuProps) {
   }
   return (
     <div
+      className="neu-menu-button"
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) set(false);
       }}
@@ -47,7 +64,7 @@ export function MenuButton({ items, label, onClose }: MenuProps) {
         }}
       >
         {label}
-        <Icon name="down" />
+        {showChevron && <Icon name="down" />}
       </button>
       {open && (
         <div ref={panel} id={id} className="neu-menu-button__panel">

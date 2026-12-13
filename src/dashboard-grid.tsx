@@ -1,11 +1,37 @@
-import type { ReactNode } from 'react';
+'use client';
+import { Children, useRef, useState, type ReactNode } from 'react';
+import { useValue } from './use-value.js';
+import type { State } from './shared.js';
 export function DashboardGrid({
   children,
   minWidth = 200,
-}: {
+  moveLabels,
+  ...state
+}: State<readonly number[]> & {
   children: ReactNode;
   minWidth?: number;
+  moveLabels?: readonly string[];
 }) {
+  const nodes = Children.toArray(children),
+    all = nodes.map((_, i) => i);
+  const [saved, set] = useValue<readonly number[]>(state, all),
+    [draft, edit] = useState<readonly number[]>(),
+    grabbed = useRef<number | null>(null);
+  const order = [...new Set([...(draft ?? saved), ...all])].filter((i) =>
+    all.includes(i),
+  );
+  function move(from: number, to: number) {
+    if (from === to || to < 0 || to >= order.length) return;
+    const next = order.slice();
+    next.splice(to, 0, next.splice(from, 1)[0]!);
+    if (grabbed.current !== null) edit(next);
+    else set(next);
+  }
+  function end(save: boolean) {
+    if (save && draft) set(draft);
+    grabbed.current = null;
+    edit(undefined);
+  }
   return (
     <div
       className="neu-dg__grid"
@@ -16,7 +42,49 @@ export function DashboardGrid({
           'repeat(auto-fit,minmax(min(100%,' + minWidth + 'px),1fr))',
       }}
     >
-      {children}
+      {!moveLabels
+        ? children
+        : order.map((id, i) => (
+            <div key={id} className="neu-stack">
+              <button
+                type="button"
+                className="neu-action"
+                aria-pressed={draft !== undefined && grabbed.current === id}
+                onClick={() => {
+                  if (draft) end(true);
+                  else {
+                    grabbed.current = id;
+                    edit(order);
+                  }
+                }}
+                onBlur={() => {
+                  if (grabbed.current === id) end(false);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    end(false);
+                    return;
+                  }
+                  const rtl =
+                    getComputedStyle(e.currentTarget).direction === 'rtl';
+                  const delta: Record<string, number> = {
+                    ArrowLeft: rtl ? 1 : -1,
+                    ArrowRight: rtl ? -1 : 1,
+                    ArrowUp: -1,
+                    ArrowDown: 1,
+                  };
+                  const d = delta[e.key];
+                  if (d) {
+                    e.preventDefault();
+                    move(i, i + d);
+                  }
+                }}
+              >
+                {moveLabels[id] ?? id + 1} · {i + 1}/{order.length}
+              </button>
+              {nodes[id]}
+            </div>
+          ))}
     </div>
   );
 }
