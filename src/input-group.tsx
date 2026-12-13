@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 export function InputGroup({
+  size = 'md',
   label,
   start,
   attached = false,
   end,
   children,
 }: {
+  size?: 'md' | 'sm' | 'lg';
   label: string;
   attached?: boolean;
   start?: ReactNode;
@@ -17,7 +19,8 @@ export function InputGroup({
       role="group"
       aria-label={label}
       className={
-        'neu-input-group neu-input-group--md' +
+        'neu-input-group neu-input-group--' +
+        size +
         (attached ? ' neu-input-group--attached' : '')
       }
     >

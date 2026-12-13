@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import type { Tone } from './shared.js';
 export function Tag({
+  ariaLabel,
   children,
   tone = 'neutral',
   rounded = false,
   solid = false,
   icon,
 }: {
+  ariaLabel?: string;
   children: ReactNode;
   icon?: ReactNode;
   tone?: Exclude<Tone, 'brand'>;
@@ -15,6 +17,8 @@ export function Tag({
 }) {
   return (
     <span
+      role={ariaLabel ? 'group' : undefined}
+      aria-label={ariaLabel || undefined}
       className={
         'neu-tag neu-tag--' +
         tone +

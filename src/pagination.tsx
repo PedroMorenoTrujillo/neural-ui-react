@@ -21,6 +21,7 @@ function PageArrow({ previous = false }: { previous?: boolean }) {
 }
 export function Pagination({
   label,
+  visiblePages,
   pages,
   previous = 'Previous',
   next = 'Next',
@@ -28,6 +29,7 @@ export function Pagination({
   ...state
 }: State<number> & {
   label: string;
+  visiblePages?: number;
   pages: number;
   pageSize?: {
     label: string;
@@ -41,18 +43,28 @@ export function Pagination({
   const [v, set] = useValue(state, 1),
     count = Math.max(1, Math.trunc(pages)),
     page = clamp(v, 1, count);
-  const numbers = Array.from(
-    new Set([
-      1,
-      ...Array.from(
-        { length: Math.min(count, 4) },
-        (_, i) => Math.min(Math.max(1, count - 3), Math.max(1, page - 1)) + i,
-      ),
-      count,
-    ]),
-  )
-    .filter((n) => n > 0 && n <= count)
-    .sort((a, b) => a - b);
+  const limit =
+    visiblePages === undefined || !Number.isFinite(visiblePages)
+      ? undefined
+      : clamp(Math.trunc(visiblePages), 1, Math.min(count, 100));
+  const start = limit
+    ? clamp(page - Math.floor(limit / 2), 1, count - limit + 1)
+    : 1;
+  const numbers = limit
+    ? Array.from({ length: limit }, (_, i) => start + i)
+    : Array.from(
+        new Set([
+          1,
+          ...Array.from(
+            { length: Math.min(count, 4) },
+            (_, i) =>
+              Math.min(Math.max(1, count - 3), Math.max(1, page - 1)) + i,
+          ),
+          count,
+        ]),
+      )
+        .filter((n) => n > 0 && n <= count)
+        .sort((a, b) => a - b);
   return (
     <nav className="neu-pagination" aria-label={label}>
       {pageSize && (

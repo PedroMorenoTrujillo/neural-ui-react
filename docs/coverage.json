@@ -3030,6 +3030,26 @@
     ],
     "api": [
       {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "tone",
+        "required": false,
+        "type": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\""
+      },
+      {
+        "name": "density",
+        "required": false,
+        "type": "\"compact\" | \"normal\" | \"relaxed\""
+      },
+      {
+        "name": "iconSize",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "title",
         "required": true,
         "type": "string"
@@ -3050,7 +3070,11 @@
         "type": "ReactNode"
       }
     ],
-    "variants": []
+    "variants": [
+      "size",
+      "tone",
+      "density"
+    ]
   },
   {
     "slug": "fieldset",
@@ -3345,6 +3369,21 @@
     ],
     "api": [
       {
+        "name": "id",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "forId",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -3376,6 +3415,7 @@
       }
     ],
     "variants": [
+      "size",
       "children"
     ]
   },
@@ -3903,6 +3943,11 @@
     ],
     "api": [
       {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -3928,7 +3973,9 @@
         "type": "ReactNode"
       }
     ],
-    "variants": []
+    "variants": [
+      "size"
+    ]
   },
   {
     "slug": "input-mask",
@@ -5665,6 +5712,11 @@
         "type": "string"
       },
       {
+        "name": "visiblePages",
+        "required": false,
+        "type": "number"
+      },
+      {
         "name": "pages",
         "required": true,
         "type": "number"
@@ -5718,6 +5770,11 @@
         "name": "onValueChange",
         "required": false,
         "type": "((value: boolean) => void)"
+      },
+      {
+        "name": "collapsible",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "title",
@@ -7418,6 +7475,11 @@
     ],
     "api": [
       {
+        "name": "borderRadius",
+        "required": false,
+        "type": "Property.BorderRadius<string | number>"
+      },
+      {
         "name": "shape",
         "required": false,
         "type": "\"circle\" | \"rect\" | \"text\""
@@ -8291,6 +8353,11 @@
       "variant"
     ],
     "api": [
+      {
+        "name": "ariaLabel",
+        "required": false,
+        "type": "string"
+      },
       {
         "name": "children",
         "required": true,

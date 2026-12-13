@@ -1,6 +1,9 @@
 'use client';
 import { useId, type ReactNode } from 'react';
 export function FormField({
+  id: base,
+  forId,
+  size = 'md',
   label,
   error,
   hint,
@@ -8,6 +11,9 @@ export function FormField({
   prefix,
   suffix,
 }: {
+  id?: string;
+  forId?: string;
+  size?: 'md' | 'sm' | 'lg';
   label: string;
   prefix?: ReactNode;
   suffix?: ReactNode;
@@ -19,9 +25,11 @@ export function FormField({
     'aria-invalid'?: boolean;
   }) => ReactNode;
 }) {
-  const id = useId();
+  const generated = useId(),
+    field = base || generated,
+    id = forId || field;
   return (
-    <div className="neu-form-field neu-form-field--md">
+    <div className={'neu-form-field neu-form-field--' + size}>
       <label className="neu-form-field__label" htmlFor={id}>
         {label}
       </label>
@@ -29,7 +37,7 @@ export function FormField({
         {prefix && <span className="neu-form-field__prefix">{prefix}</span>}
         {children({
           id,
-          'aria-describedby': error || hint ? id + '-note' : undefined,
+          'aria-describedby': error || hint ? field + '-note' : undefined,
           'aria-invalid': error ? true : undefined,
         })}
         {suffix && <span className="neu-form-field__suffix">{suffix}</span>}
@@ -37,7 +45,7 @@ export function FormField({
       {(error || hint) && (
         <small
           className={error ? 'neu-form-field__error' : 'neu-form-field__hint'}
-          id={id + '-note'}
+          id={field + '-note'}
           role={error ? 'alert' : undefined}
         >
           {error || hint}

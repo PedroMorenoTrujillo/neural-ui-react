@@ -42,6 +42,7 @@
   display: inline-flex;
   flex: 0 0 auto;
   max-inline-size: 40%;
+  overflow-wrap: anywhere;
   align-items: center;
   color: var(--neu-text-muted, #6b7280);
 }
@@ -52,7 +53,7 @@
 }
 
 .neu-form-field__error {
-  color: var(--neu-error, #dc2626);
+  color: var(--neu-error-text, var(--neu-error, #dc2626));
   font-size: 0.8125rem;
 }
 
