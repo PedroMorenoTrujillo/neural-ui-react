@@ -21,6 +21,8 @@ export type KanbanProps = State<readonly TaskCard[]> & {
   invalidLabel?: string;
   emptyLabel?: string;
   columnWidth?: number;
+  showCounts?: boolean;
+  showWipLimit?: boolean;
   showSelect?: boolean;
   limits?: Readonly<Record<string, number>>;
   colors?: Readonly<Record<string, string>>;
@@ -32,6 +34,8 @@ export function Kanban({
   invalidLabel = 'Invalid board',
   emptyLabel = 'No cards',
   columnWidth = 240,
+  showCounts = true,
+  showWipLimit = true,
   showSelect = false,
   limits = {},
   colors = {},
@@ -105,8 +109,10 @@ export function Kanban({
                 <strong className="neu-kanban__column-name">{col}</strong>
               </div>
               <div className="neu-kanban__column-meta">
-                <span className="neu-kanban__count">{list.length}</span>
-                {limit !== undefined && (
+                {showCounts && (
+                  <span className="neu-kanban__count">{list.length}</span>
+                )}
+                {showWipLimit && limit !== undefined && (
                   <span
                     className={
                       'neu-kanban__wip' +

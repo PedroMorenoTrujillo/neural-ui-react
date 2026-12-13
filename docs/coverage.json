@@ -756,6 +756,11 @@
         "type": "string"
       },
       {
+        "name": "draggable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "initialFocus",
         "required": false,
         "type": "RefObject<HTMLElement | null>"
@@ -779,6 +784,21 @@
         "name": "closeLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "disableClose",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "restoreFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "defaultMaximized",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "responsive",
@@ -814,6 +834,16 @@
         "name": "layout",
         "required": false,
         "type": "\"auto\" | \"viewport\""
+      },
+      {
+        "name": "backdrop",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "ariaLabel",
+        "required": false,
+        "type": "string"
       }
     ],
     "variants": [
@@ -2027,6 +2057,11 @@
         "type": "string"
       },
       {
+        "name": "draggable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "placement",
         "required": false,
         "type": "\"center\" | \"start\" | \"end\" | \"bottom\""
@@ -2055,6 +2090,21 @@
         "name": "closeLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "disableClose",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "restoreFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "defaultMaximized",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "responsive",
@@ -2435,6 +2485,11 @@
         "type": "string"
       },
       {
+        "name": "viewLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "viewSwitcher",
         "required": false,
         "type": "boolean"
@@ -2447,7 +2502,7 @@
       {
         "name": "search",
         "required": false,
-        "type": "{ label: string; value: string; onValueChange: (value: string) => void; }"
+        "type": "{ placeholder?: string; label: string; value: string; onValueChange: (value: string) => void; }"
       },
       {
         "name": "sort",
@@ -2975,6 +3030,26 @@
         "type": "string"
       },
       {
+        "name": "disableClose",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "restoreFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "draggable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "defaultMaximized",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "responsive",
         "required": false,
         "type": "boolean"
@@ -3078,6 +3153,11 @@
       },
       {
         "name": "aria-labelledby",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "breakpoint",
         "required": false,
         "type": "string"
       },
@@ -4752,6 +4832,16 @@
         "type": "number"
       },
       {
+        "name": "showCounts",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showWipLimit",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "showSelect",
         "required": false,
         "type": "boolean"
@@ -5477,6 +5567,11 @@
         "type": "boolean"
       },
       {
+        "name": "splitStyle",
+        "required": false,
+        "type": "Pick<ButtonProps, \"size\" | \"variant\" | \"tone\">"
+      },
+      {
         "name": "iconOnly",
         "required": false,
         "type": "boolean"
@@ -5488,7 +5583,8 @@
       }
     ],
     "variants": [
-      "disabled"
+      "disabled",
+      "splitStyle"
     ]
   },
   {
@@ -5945,6 +6041,16 @@
         "name": "onFilterChange",
         "required": false,
         "type": "((value: string) => void)"
+      },
+      {
+        "name": "filterLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "defaultFilterValue",
+        "required": false,
+        "type": "string"
       },
       {
         "name": "filterPlaceholder",
@@ -6408,6 +6514,16 @@
         "name": "filter",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "filterLabels",
+        "required": false,
+        "type": "[(string | undefined)?, (string | undefined)?]"
+      },
+      {
+        "name": "defaultFilterValues",
+        "required": false,
+        "type": "[string, string]"
       },
       {
         "name": "filterPlaceholder",
@@ -7181,6 +7297,26 @@
         "type": "string | number"
       },
       {
+        "name": "maxWidth",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "variant",
+        "required": false,
+        "type": "\"hidden\" | \"auto\" | \"always\""
+      },
+      {
+        "name": "enhanced",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "scrollStep",
+        "required": false,
+        "type": "number"
+      },
+      {
         "name": "masked",
         "required": false,
         "type": "boolean"
@@ -7192,6 +7328,7 @@
       }
     ],
     "variants": [
+      "variant",
       "axis"
     ]
   },
@@ -7729,6 +7866,26 @@
         "type": "string"
       },
       {
+        "name": "ariaLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "persistent",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "collapsed",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "restoreFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "side",
         "required": false,
         "type": "\"start\" | \"end\""
@@ -7994,6 +8151,26 @@
         "type": "string"
       },
       {
+        "name": "triggerId",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "describedBy",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "labelledBy",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "tabIndex",
+        "required": false,
+        "type": "number"
+      },
+      {
         "name": "open",
         "required": false,
         "type": "boolean"
@@ -8137,6 +8314,36 @@
         "type": "MenuItem"
       },
       {
+        "name": "actionsLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "loading",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "tone",
+        "required": false,
+        "type": "ButtonTone"
+      },
+      {
+        "name": "variant",
+        "required": false,
+        "type": "ButtonVariant"
+      },
+      {
         "name": "items",
         "required": true,
         "type": "readonly MenuItem[]"
@@ -8147,7 +8354,13 @@
         "type": "string"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled",
+      "loading",
+      "size",
+      "tone",
+      "variant"
+    ]
   },
   {
     "slug": "splitter",
@@ -8178,6 +8391,16 @@
         "name": "onValueChange",
         "required": false,
         "type": "((value: number) => void)"
+      },
+      {
+        "name": "minSize",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "maxFirstSize",
+        "required": false,
+        "type": "number"
       },
       {
         "name": "vertical",
@@ -9008,6 +9231,11 @@
         "type": "string"
       },
       {
+        "name": "minColumnWidth",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "periods",
         "required": true,
         "type": "readonly string[]"
@@ -9415,6 +9643,11 @@
         "type": "number"
       },
       {
+        "name": "startStep",
+        "required": false,
+        "type": "number"
+      },
+      {
         "name": "onStepChange",
         "required": false,
         "type": "((step: number) => void)"
@@ -9743,6 +9976,11 @@
         "type": "((value: string) => void)"
       },
       {
+        "name": "variant",
+        "required": false,
+        "type": "\"outline\" | \"solid\""
+      },
+      {
         "name": "staticLabel",
         "required": false,
         "type": "boolean"
@@ -9861,11 +10099,6 @@
         "name": "onLoadMore",
         "required": false,
         "type": "(() => void)"
-      },
-      {
-        "name": "variant",
-        "required": false,
-        "type": "\"outline\" | \"solid\""
       },
       {
         "name": "fluid",

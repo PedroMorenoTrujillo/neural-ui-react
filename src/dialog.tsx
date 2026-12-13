@@ -14,6 +14,10 @@ export type DialogProps = {
   children: ReactNode;
   footer?: ReactNode;
   closeLabel?: string;
+  disableClose?: boolean;
+  restoreFocus?: boolean;
+  draggable?: boolean;
+  defaultMaximized?: boolean;
   responsive?: boolean;
   maximizable?: boolean;
   resizable?: boolean;
@@ -34,6 +38,10 @@ export function Dialog({
   children,
   footer,
   closeLabel = 'Close',
+  disableClose,
+  restoreFocus,
+  draggable,
+  defaultMaximized = false,
   responsive = true,
   maximizable = false,
   resizable = false,
@@ -44,7 +52,15 @@ export function Dialog({
   size = 'md',
 }: DialogProps) {
   const id = useId();
-  const [expanded, expand] = useState(false);
+  const [expanded, expand] = useState(defaultMaximized);
+  const [position, place] = useState({ x: 0, y: 0 });
+  const origin = useRef<{ x: number; y: number } | null>(null);
+  function move(panel: HTMLElement, dx: number, dy: number) {
+    const box = panel.getBoundingClientRect();
+    const x = Math.max(-box.left, Math.min(innerWidth - box.right, dx)),
+      y = Math.max(-box.top, Math.min(innerHeight - box.bottom, dy));
+    place((prev) => ({ x: prev.x + x, y: prev.y + y }));
+  }
   const [dimensions, measure] = useState<{ width: number; height: number }>();
   const drag = useRef<{
     x: number;
@@ -62,12 +78,15 @@ export function Dialog({
   const maximized = maximizable && expanded;
   useEffect(() => {
     if (!open) {
-      expand(false);
+      expand(defaultMaximized);
+      place({ x: 0, y: 0 });
       measure(undefined);
     }
-  }, [open]);
+  }, [open, defaultMaximized]);
   return (
     <ModalFrame
+      closeOnEscape={!disableClose}
+      restoreFocus={restoreFocus}
       open={open}
       onOpenChange={onOpenChange}
       initialFocus={initialFocus}
@@ -88,19 +107,24 @@ export function Dialog({
       <div
         className="neu-dialog__backdrop"
         aria-hidden="true"
-        onClick={() => onOpenChange(false)}
+        onClick={() => {
+          if (!disableClose) onOpenChange(false);
+        }}
       />
       <div className="neu-dialog__visual-viewport">
         <div className="neu-dialog__viewport">
           <div
             data-placement={placement}
             style={
-              resizable && !maximized && dimensions
-                ? ({
-                    ...dimensions,
-                    '--neu-dialog-body-flex': '1 1 auto',
-                  } as React.CSSProperties)
-                : undefined
+              {
+                ...(resizable && !maximized && dimensions
+                  ? { ...dimensions, '--neu-dialog-body-flex': '1 1 auto' }
+                  : {}),
+                translate:
+                  draggable && !maximized
+                    ? position.x + 'px ' + position.y + 'px'
+                    : undefined,
+              } as React.CSSProperties
             }
             className={[
               'neu-dialog__panel',
@@ -112,8 +136,66 @@ export function Dialog({
               .filter(Boolean)
               .join(' ')}
           >
-            <div className="neu-dialog__header">
-              <h2 className="neu-dialog__title" id={id + '-title'}>
+            <div
+              className="neu-dialog__header"
+              style={
+                draggable && !maximized
+                  ? { touchAction: 'none', cursor: 'move' }
+                  : undefined
+              }
+              onPointerDown={(e) => {
+                if (
+                  !draggable ||
+                  maximized ||
+                  e.button !== 0 ||
+                  (e.target as HTMLElement).closest('button')
+                )
+                  return;
+                e.preventDefault();
+                e.currentTarget.setPointerCapture(e.pointerId);
+                origin.current = { x: e.clientX, y: e.clientY };
+              }}
+              onPointerMove={(e) => {
+                if (
+                  !origin.current ||
+                  !e.currentTarget.hasPointerCapture(e.pointerId)
+                )
+                  return;
+                move(
+                  e.currentTarget.parentElement!,
+                  e.clientX - origin.current.x,
+                  e.clientY - origin.current.y,
+                );
+                origin.current = { x: e.clientX, y: e.clientY };
+              }}
+              onLostPointerCapture={() => {
+                origin.current = null;
+              }}
+            >
+              <h2
+                tabIndex={draggable && !maximized ? 0 : undefined}
+                aria-keyshortcuts={
+                  draggable
+                    ? 'ArrowLeft ArrowRight ArrowUp ArrowDown'
+                    : undefined
+                }
+                onKeyDown={(e) => {
+                  if (!draggable || maximized || !e.key.startsWith('Arrow'))
+                    return;
+                  e.preventDefault();
+                  move(
+                    e.currentTarget.parentElement!.parentElement!,
+                    e.key === 'ArrowRight'
+                      ? 12
+                      : e.key === 'ArrowLeft'
+                        ? -12
+                        : 0,
+                    e.key === 'ArrowDown' ? 12 : e.key === 'ArrowUp' ? -12 : 0,
+                  );
+                }}
+                className="neu-dialog__title"
+                id={id + '-title'}
+              >
                 {title}
               </h2>
               <div className="neu-dialog__actions">

@@ -8,6 +8,7 @@ export type NotificationItem = {
   title?: string;
   icon?: import('react').ReactNode;
   timestamp?: string;
+  tone?: 'success' | 'warning' | 'danger' | 'info';
 };
 export type NotificationCenterProps = {
   items: readonly NotificationItem[];
@@ -117,6 +118,17 @@ export function NotificationCenter({
               {items.map((item) => (
                 <li
                   key={item.id}
+                  data-tone={item.tone}
+                  style={
+                    item.tone
+                      ? {
+                          borderInlineStart:
+                            '3px solid var(--neu-' +
+                            (item.tone === 'danger' ? 'error' : item.tone) +
+                            ')',
+                        }
+                      : undefined
+                  }
                   className={
                     'neu-nc__item' + (!item.read ? ' neu-nc__item--unread' : '')
                   }

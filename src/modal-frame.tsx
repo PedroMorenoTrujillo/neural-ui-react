@@ -12,6 +12,7 @@ type ModalFrameProps = Pick<
   describedBy?: string;
   label?: string;
   dismissOnBackdrop?: boolean;
+  restoreFocus?: boolean;
   closeOnEscape?: boolean;
 };
 export function ModalFrame({
@@ -25,6 +26,7 @@ export function ModalFrame({
   describedBy,
   label,
   dismissOnBackdrop,
+  restoreFocus = true,
   closeOnEscape = true,
 }: ModalFrameProps) {
   const node = useRef<HTMLDialogElement>(null);
@@ -41,11 +43,13 @@ export function ModalFrame({
     const dialog = node.current;
     if (!dialog) return;
     if (open && !dialog.open) {
+      if (!restoreFocus && document.activeElement instanceof HTMLElement)
+        document.activeElement.blur();
       dialog.showModal();
       if (initialFocus?.current && dialog.contains(initialFocus.current))
         initialFocus.current.focus();
     } else if (!open && dialog.open) dialog.close();
-  }, [open, initialFocus]);
+  }, [open, initialFocus, restoreFocus]);
   return (
     <dialog
       data-placement={placement}

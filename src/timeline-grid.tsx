@@ -13,6 +13,7 @@ export type TimelineRow = { label: string; description?: string } & (
 );
 export type TimelineGridProps = {
   label?: string;
+  minColumnWidth?: string;
   periods: readonly string[];
   periodDescriptions?: readonly string[];
   rows: readonly TimelineRow[];
@@ -24,6 +25,7 @@ export type TimelineGridProps = {
   density?: 'normal' | 'compact' | 'relaxed';
 };
 export function TimelineGrid({
+  minColumnWidth = '7rem',
   periods,
   periodDescriptions,
   rows,
@@ -35,7 +37,8 @@ export function TimelineGrid({
   stickyLabels = true,
   density = 'normal',
 }: TimelineGridProps) {
-  const gridTemplateColumns = 'repeat(' + periods.length + ',minmax(7rem,1fr))';
+  const gridTemplateColumns =
+    'repeat(' + periods.length + ',minmax(' + minColumnWidth + ',1fr))';
   return (
     <div
       className={

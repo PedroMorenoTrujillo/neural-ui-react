@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 export type DockItem = {
   label: string;
   icon: ReactNode;
@@ -13,6 +13,7 @@ export function Dock({
   'aria-labelledby': labelledBy,
   label,
   links,
+  breakpoint = '960px',
   vertical = false,
   magnify = false,
   showLabels = false,
@@ -23,6 +24,7 @@ export function Dock({
   label: string;
   links: readonly DockItem[];
   'aria-labelledby'?: string;
+  breakpoint?: string;
   vertical?: boolean;
   magnify?: boolean;
   showLabels?: boolean;
@@ -30,6 +32,15 @@ export function Dock({
   onItemBlur?: (item: DockItem) => void;
   onItemClick?: (item: DockItem) => void;
 }) {
+  const [mobile, changeMode] = useState(false);
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const media = window.matchMedia('(max-width: ' + breakpoint + ')');
+    const sync = () => changeMode(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, [breakpoint]);
   const [hover, setHover] = useState(-2);
   const [selected, set] = useState<string>();
   const visible = links.filter((x) => !x.hidden),
@@ -40,6 +51,7 @@ export function Dock({
       aria-labelledby={labelledBy}
       className={
         'neu-dock' +
+        (mobile ? ' neu-dock--mobile' : '') +
         (vertical ? ' neu-dock--left' : '') +
         (magnify ? ' neu-dock--magnify' : '')
       }

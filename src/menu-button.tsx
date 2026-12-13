@@ -9,12 +9,17 @@ export function MenuButton({
   onOpenChange,
   iconOnly = false,
   split = false,
+  splitStyle,
   showChevron = true,
   disabled = false,
   ...menuProps
 }: MenuProps & {
   onOpenChange?: (open: boolean) => void;
   disabled?: boolean;
+  splitStyle?: Pick<
+    import('./button.js').ButtonProps,
+    'size' | 'variant' | 'tone'
+  >;
   iconOnly?: boolean;
   showChevron?: boolean;
 }) {
@@ -63,7 +68,12 @@ export function MenuButton({
         aria-label={iconOnly ? label : undefined}
         className={
           iconOnly
-            ? 'neu-split-button__chevron neu-button neu-button--brand neu-button--md neu-button--solid'
+            ? 'neu-split-button__chevron neu-button neu-button--' +
+              (splitStyle?.tone ?? 'brand') +
+              ' neu-button--' +
+              (splitStyle?.size ?? 'md') +
+              ' neu-button--' +
+              (splitStyle?.variant ?? 'solid')
             : 'neu-menu-button__trigger'
         }
         aria-haspopup="menu"

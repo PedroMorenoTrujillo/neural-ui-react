@@ -19,6 +19,7 @@ export function Tour({
   closeLabel,
   step,
   defaultStep,
+  startStep = 0,
   onStepChange,
   onComplete,
   onDismiss,
@@ -32,6 +33,7 @@ export function Tour({
   closeLabel?: string;
   step?: number;
   defaultStep?: number;
+  startStep?: number;
   onStepChange?: (step: number) => void;
   onComplete?: () => void;
   onDismiss?: () => void;
@@ -69,7 +71,12 @@ export function Tour({
   }
   return (
     <>
-      <Button disabled={disabled || !steps.length} onClick={() => set(0)}>
+      <Button
+        disabled={disabled || !steps.length}
+        onClick={() =>
+          set(Math.max(0, Math.min(steps.length - 1, Math.trunc(startStep))))
+        }
+      >
         {label}
       </Button>
       {current && target && rect && (

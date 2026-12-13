@@ -5,6 +5,10 @@ import type { DialogProps } from './dialog.js';
 import { Button } from './button.js';
 export function BottomSheet({
   title,
+  ariaLabel,
+  disableClose,
+  backdrop = true,
+  restoreFocus,
   children,
   description,
   footer,
@@ -14,21 +18,34 @@ export function BottomSheet({
   open,
   onOpenChange,
   initialFocus,
-}: Omit<DialogProps, 'placement'>) {
+}: Omit<DialogProps, 'placement'> & {
+  backdrop?: boolean;
+  ariaLabel?: string;
+}) {
   const id = useId();
   return (
     <ModalFrame
       open={open}
       onOpenChange={onOpenChange}
       initialFocus={initialFocus}
-      labelledBy={id}
+      label={ariaLabel || undefined}
+      labelledBy={ariaLabel ? undefined : id}
+      restoreFocus={restoreFocus}
+      closeOnEscape={!disableClose}
       describedBy={description ? id + '-description' : undefined}
       className="neu-bottom-sheet-frame"
     >
       <div
         className="neu-bottom-sheet__backdrop"
+        style={
+          backdrop
+            ? undefined
+            : { background: 'transparent', backdropFilter: 'none' }
+        }
         aria-hidden="true"
-        onClick={() => onOpenChange(false)}
+        onClick={() => {
+          if (!disableClose && backdrop) onOpenChange(false);
+        }}
       />
       <section
         role="presentation"

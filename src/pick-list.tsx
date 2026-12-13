@@ -8,6 +8,8 @@ export type PickListProps = State<readonly string[]> & {
   labels: [string, string];
   locked?: readonly string[];
   filter?: boolean;
+  filterLabels?: [string?, string?];
+  defaultFilterValues?: [string, string];
   filterPlaceholder?: string;
   emptyLabel?: string;
   moveAllScope?: 'visible' | 'all';
@@ -27,6 +29,8 @@ export function PickList({
   labels,
   locked = [],
   filter = false,
+  filterLabels,
+  defaultFilterValues,
   filterPlaceholder = 'Search',
   emptyLabel = 'No results',
   moveAllScope = 'visible',
@@ -41,7 +45,7 @@ export function PickList({
   const [items, set] = useValue<readonly string[]>(state, []);
   const [sourceOrder, order] = useState<readonly string[]>([]);
   const [marked, mark] = useState<readonly string[]>([]);
-  const [queries, search] = useState(['', '']);
+  const [queries, search] = useState<string[]>(defaultFilterValues ?? ['', '']);
   const drag = useRef<{ side: Side; item: string } | null>(null);
   const focus = useRef<{ side: Side; item: string } | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -144,7 +148,9 @@ export function PickList({
             disabled={disabled}
             className="neu-pick-list__filter"
             placeholder={filterPlaceholder}
-            aria-label={filterPlaceholder + ' · ' + labels[side]}
+            aria-label={
+              filterLabels?.[side] || filterPlaceholder + ' · ' + labels[side]
+            }
             value={queries[side]}
             onChange={(e) =>
               search(queries.map((q, i) => (side === i ? e.target.value : q)))

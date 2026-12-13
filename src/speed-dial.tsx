@@ -7,6 +7,10 @@ import { useValue } from './use-value.js';
 export type SpeedDialProps = {
   items: readonly MenuItem[];
   label: string;
+  triggerId?: string;
+  describedBy?: string;
+  labelledBy?: string;
+  tabIndex?: number;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -29,6 +33,10 @@ export type SpeedDialProps = {
 export function SpeedDial({
   items,
   label,
+  triggerId,
+  describedBy,
+  labelledBy,
+  tabIndex,
   open: controlled,
   defaultOpen,
   onOpenChange,
@@ -134,6 +142,10 @@ export function SpeedDial({
           className="neu-speed-dial__trigger"
           type="button"
           ref={trigger}
+          id={triggerId}
+          aria-labelledby={labelledBy}
+          aria-describedby={describedBy}
+          tabIndex={tabIndex}
           disabled={disabled}
           aria-label={label}
           aria-controls={id}

@@ -45,20 +45,43 @@ import { useValue } from './use-value.js';
 import { clamp, type State } from './shared.js';
 export function Splitter({
   first,
+  minSize,
+  maxFirstSize,
   vertical = false,
   second,
   label,
   ...state
 }: State<number> & {
+  minSize?: number;
+  maxFirstSize?: number;
   vertical?: boolean;
   first: ReactNode;
   second: ReactNode;
   label: string;
 }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [extent, measure] = useState(0);
+  useEffect(() => {
+    const el = root.current;
+    if (!el || (!minSize && !maxFirstSize)) return;
+    const update = () => measure(vertical ? el.clientHeight : el.clientWidth);
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [vertical, minSize, maxFirstSize]);
+  const min =
+    extent && minSize != null ? clamp((100 * minSize) / extent, 0, 50) : 10;
+  const max =
+    extent && maxFirstSize && maxFirstSize > 0
+      ? clamp((100 * maxFirstSize) / extent, min, 100 - min)
+      : 100 - min;
   const [v, set] = useValue(state, 50),
-    pct = clamp(v, 10, 90);
+    pct = clamp(v, min, max);
   return (
     <div
+      ref={root}
       className={
         'neu-splitter neu-splitter--' + (vertical ? 'vertical' : 'horizontal')
       }
@@ -69,8 +92,8 @@ export function Splitter({
         aria-label={label}
         aria-orientation={vertical ? 'horizontal' : 'vertical'}
         aria-valuenow={pct}
-        aria-valuemin={10}
-        aria-valuemax={90}
+        aria-valuemin={min}
+        aria-valuemax={max}
         tabIndex={0}
         style={{ touchAction: 'none' }}
         className="neu-splitter__handle"
@@ -91,16 +114,16 @@ export function Splitter({
               : 2;
           set(
             e.key === 'Home'
-              ? 10
+              ? min
               : e.key === 'End'
-                ? 90
+                ? max
                 : clamp(
                     pct +
                       (e.key === (vertical ? 'ArrowDown' : 'ArrowRight')
                         ? step
                         : -step),
-                    10,
-                    90,
+                    min,
+                    max,
                   ),
           );
         }}
@@ -116,8 +139,8 @@ export function Splitter({
           set(
             clamp(
               Math.round((100 * x) / (vertical ? rect.height : rect.width)),
-              10,
-              90,
+              min,
+              max,
             ),
           );
         }}

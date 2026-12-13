@@ -11,6 +11,7 @@ export function DataView<T>({
   getKey,
   renderItem,
   label,
+  viewLabel,
   viewSwitcher = true,
   toolbar,
   search,
@@ -29,9 +30,11 @@ export function DataView<T>({
   getKey: (item: T) => Key;
   renderItem: (item: T, mode: DataMode) => ReactNode;
   label: string;
+  viewLabel?: string;
   viewSwitcher?: boolean;
   toolbar?: ReactNode;
   search?: {
+    placeholder?: string;
     label: string;
     value: string;
     onValueChange: (value: string) => void;
@@ -74,7 +77,7 @@ export function DataView<T>({
               type="search"
               label=""
               aria-label={search.label}
-              placeholder={search.label}
+              placeholder={search.placeholder || search.label}
               controlSize="sm"
               staticLabel
               value={search.value}
@@ -91,7 +94,7 @@ export function DataView<T>({
         {viewSwitcher && (
           <div
             role="group"
-            aria-label={label}
+            aria-label={viewLabel || label}
             className="neu-data-view__modes"
             onBlur={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget)) roving(undefined);

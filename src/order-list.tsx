@@ -14,6 +14,8 @@ export type OrderListProps = State<readonly string[]> & {
   filter?: boolean;
   filterValue?: string;
   onFilterChange?: (value: string) => void;
+  filterLabel?: string;
+  defaultFilterValue?: string;
   filterPlaceholder?: string;
   emptyLabel?: string;
   dragDrop?: boolean;
@@ -29,6 +31,8 @@ export function OrderList({
   onSelectionChange,
   filter,
   filterValue,
+  defaultFilterValue,
+  filterLabel,
   onFilterChange,
   filterPlaceholder = 'Search',
   emptyLabel = 'No results',
@@ -46,7 +50,11 @@ export function OrderList({
     [],
   );
   const [query, search] = useValue(
-    { value: filterValue, onValueChange: onFilterChange },
+    {
+      value: filterValue,
+      defaultValue: defaultFilterValue,
+      onValueChange: onFilterChange,
+    },
     '',
   );
   const drag = useRef<string | null>(null);
@@ -82,7 +90,7 @@ export function OrderList({
         <input
           type="search"
           className="neu-order-list__filter"
-          aria-label={filterPlaceholder + ' · ' + label}
+          aria-label={filterLabel || filterPlaceholder + ' · ' + label}
           placeholder={filterPlaceholder}
           disabled={disabled}
           value={query}
@@ -171,7 +179,7 @@ export function OrderList({
           );
         })}
         {!visible.length && (
-          <li role="presentation">
+          <li>
             <span role="status">{emptyLabel}</span>
           </li>
         )}
