@@ -2,17 +2,25 @@
 import { useId, useRef, useEffect, useState, type ReactNode } from 'react';
 export function Popover({
   label,
+  onOpenChange,
   children,
   openOnFocus = false,
 }: {
   label: string;
+  onOpenChange?: (open: boolean) => void;
   openOnFocus?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
   const id = useId(),
-    [open, set] = useState(false),
+    [open, change] = useState(false),
     anchor = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null);
+  function set(next: boolean) {
+    if (next !== open) {
+      change(next);
+      onOpenChange?.(next);
+    }
+  }
   function close() {
     trigger.current?.focus();
     set(false);
@@ -37,7 +45,7 @@ export function Popover({
       }}
     >
       <button
-        className="neu-action"
+        className="neu-button neu-button--brand neu-button--md neu-button--solid"
         ref={trigger}
         type="button"
         aria-expanded={open}

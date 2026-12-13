@@ -2,10 +2,12 @@ import type { ReactNode } from 'react';
 export function InputGroup({
   label,
   start,
+  attached = false,
   end,
   children,
 }: {
   label: string;
+  attached?: boolean;
   start?: ReactNode;
   end?: ReactNode;
   children: ReactNode;
@@ -14,11 +16,18 @@ export function InputGroup({
     <div
       role="group"
       aria-label={label}
-      className="neu-input-group neu-input-group--md"
+      className={
+        'neu-input-group neu-input-group--md' +
+        (attached ? ' neu-input-group--attached' : '')
+      }
     >
-      {start && <span className="neu-form-field__prefix">{start}</span>}
+      {attached
+        ? start
+        : start && <span className="neu-form-field__prefix">{start}</span>}
       {children}
-      {end && <span className="neu-form-field__suffix">{end}</span>}
+      {attached
+        ? end
+        : end && <span className="neu-form-field__suffix">{end}</span>}
     </div>
   );
 }

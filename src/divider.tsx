@@ -10,14 +10,15 @@ export function Divider({
       role="separator"
       aria-label={label}
       aria-orientation={vertical ? 'vertical' : 'horizontal'}
-      style={
-        vertical
-          ? {
-              borderInlineStart: '1px solid var(--neu-border)',
-              alignSelf: 'stretch',
-            }
-          : { borderBlockStart: '1px solid var(--neu-border)', width: '100%' }
-      }
-    />
+      className={[
+        'neu-divider',
+        vertical && 'neu-divider--vertical',
+        label && 'neu-divider--has-label',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {label && <span className="neu-divider__label">{label}</span>}
+    </div>
   );
 }

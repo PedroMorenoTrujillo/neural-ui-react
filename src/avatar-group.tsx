@@ -4,7 +4,11 @@ export function AvatarGroup({
   max = 4,
   label,
 }: {
-  people: readonly { name: string; src?: string }[];
+  people: readonly {
+    name: string;
+    color?: import('react').ComponentProps<typeof Avatar>['color'];
+    src?: string;
+  }[];
   max?: number;
   label: string;
 }) {

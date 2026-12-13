@@ -31,6 +31,7 @@ export function formatMask(mask: string, raw: string) {
 export type InputMaskProps = State<string> & {
   label: string;
   mask: string;
+  placeholder?: string;
   hint?: string;
   name?: string;
   disabled?: boolean;
@@ -40,6 +41,7 @@ export type InputMaskProps = State<string> & {
 export function InputMask({
   label,
   mask,
+  placeholder,
   hint,
   name,
   disabled,
@@ -66,7 +68,7 @@ export function InputMask({
         name={name}
         aria-describedby={hint ? id + '-hint' : undefined}
         value={composition ?? display}
-        placeholder={mask}
+        placeholder={placeholder ?? mask}
         inputMode={/[A*]/.test(mask) ? 'text' : 'numeric'}
         onCompositionStart={() => draft(display)}
         onCompositionEnd={(e) => {

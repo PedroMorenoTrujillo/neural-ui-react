@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode, type Key } from 'react';
+import { useState, useRef, useEffect, type ReactNode, type Key } from 'react';
 export function VirtualList<T>({
   items,
   rowHeight,
@@ -8,6 +8,7 @@ export function VirtualList<T>({
   renderItem,
   getKey,
   overscan = 3,
+  onRangeChange,
 }: {
   items: readonly T[];
   rowHeight: number;
@@ -16,6 +17,7 @@ export function VirtualList<T>({
   renderItem: (item: T, index: number) => ReactNode;
   getKey: (item: T) => Key;
   overscan?: number;
+  onRangeChange?: (range: { start: number; end: number }) => void;
 }) {
   const [top, set] = useState(0),
     size = Math.max(1, rowHeight),
@@ -23,9 +25,25 @@ export function VirtualList<T>({
       0,
       Math.floor(
         Math.min(top, Math.max(0, items.length * size - height)) / size,
-      ) - overscan,
+      ) - Math.max(0, Math.floor(overscan)),
     ),
-    end = start + Math.ceil(height / size) + overscan * 2 + 1;
+    end = Math.min(
+      items.length,
+      start +
+        Math.ceil(height / size) +
+        Math.max(0, Math.floor(overscan)) * 2 +
+        1,
+    );
+  const first = Math.min(items.length, Math.floor(Math.max(0, top) / size)),
+    last = Math.min(items.length, Math.ceil((top + height) / size));
+  const previous = useRef<string>('');
+  useEffect(() => {
+    const key = first + ':' + last;
+    if (onRangeChange && previous.current !== key) {
+      previous.current = key;
+      onRangeChange({ start: first, end: last });
+    }
+  }, [first, last, onRangeChange]);
   return (
     <div
       tabIndex={0}

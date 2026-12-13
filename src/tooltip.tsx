@@ -1,11 +1,14 @@
 'use client';
+import { Button } from './button.js';
 import { useId, useState } from 'react';
 export function Tooltip({
   label,
+  icon,
   text,
   onClick,
 }: {
   label: string;
+  icon?: string;
   text: string;
   onClick?: () => void;
 }) {
@@ -17,9 +20,11 @@ export function Tooltip({
       onMouseEnter={() => set(true)}
       onMouseLeave={() => set(false)}
     >
-      <button
+      <Button
+        icon={icon}
+        aria-label={icon ? label : undefined}
         type="button"
-        className="neu-action"
+
         aria-describedby={id}
         onClick={onClick}
         onFocus={() => set(true)}
@@ -28,8 +33,8 @@ export function Tooltip({
           if (e.key === 'Escape') set(false);
         }}
       >
-        {label}
-      </button>
+        {!icon && label}
+      </Button>
       <span hidden={!visible} role="tooltip" className="neu-floating" id={id}>
         <span className="neu-tooltip__text">{text}</span>
       </span>

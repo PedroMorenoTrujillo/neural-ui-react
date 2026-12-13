@@ -1,4 +1,6 @@
 'use client';
+import { Icon } from './icons.js';
+import { useValue } from './use-value.js';
 import { useState, type ReactNode } from 'react';
 export type TreeRow = {
   id: string;
@@ -10,12 +12,31 @@ export function TreeTable({
   rows,
   caption,
   headers,
+  expandedKeys,
+  defaultExpandedKeys,
+  onExpandedChange,
+  density = 'normal',
+  borders = 'rows',
+  striped,
 }: {
+  expandedKeys?: string[];
+  defaultExpandedKeys?: string[];
+  onExpandedChange?: (keys: string[]) => void;
+  density?: 'normal' | 'compact' | 'relaxed';
+  borders?: 'none' | 'rows' | 'cells';
+  striped?: boolean;
   rows: readonly TreeRow[];
   caption: string;
   headers: [string, string];
 }) {
-  const [expanded, set] = useState<string[]>([]);
+  const [expanded, set] = useValue<string[]>(
+    {
+      value: expandedKeys,
+      defaultValue: defaultExpandedKeys,
+      onValueChange: onExpandedChange,
+    },
+    [],
+  );
   const [active, focus] = useState<string>();
   function visit(nodes: readonly TreeRow[], depth: number): ReactNode[] {
     return nodes.flatMap((n) => {
@@ -59,7 +80,7 @@ export function TreeTable({
               <button
                 type="button"
                 tabIndex={(active ?? rows[0]?.id) === n.id ? 0 : -1}
-                className="neu-action"
+                className="neu-tree-table2__expander"
                 aria-expanded={open}
                 onClick={() =>
                   set(
@@ -69,7 +90,8 @@ export function TreeTable({
                   )
                 }
               >
-                {open ? '−' : '+'} {n.label}
+                <Icon name={open ? 'down' : 'next'} />
+                {n.label}
               </button>
             ) : (
               n.label
@@ -82,9 +104,19 @@ export function TreeTable({
     });
   }
   return (
-    <div className="neu-react-tree-table">
-      <table role="treegrid">
-        <caption>{caption}</caption>
+    <div
+      className={
+        'neu-tree-table2__viewport' +
+        (striped ? ' neu-tree-table2__viewport--striped' : '')
+      }
+      data-density={density}
+      data-borders={borders}
+    >
+      <table
+        role="treegrid"
+        aria-label={caption}
+        className="neu-tree-table2__table"
+      >
         <thead>
           <tr>
             {headers.map((h) => (

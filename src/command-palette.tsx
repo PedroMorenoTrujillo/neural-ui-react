@@ -51,7 +51,7 @@ export function CommandPalette({
     <>
       <button
         type="button"
-        className="neu-action"
+        className="neu-button neu-button--brand neu-button--md neu-button--solid"
         onClick={() => {
           edit('');
           move(0);

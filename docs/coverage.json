@@ -320,7 +320,7 @@
       {
         "name": "people",
         "required": true,
-        "type": "readonly { name: string; src?: string; }[]"
+        "type": "readonly { name: string; color?: ComponentProps<typeof Avatar>[\"color\"]; src?: string; }[]"
       },
       {
         "name": "max",
@@ -333,7 +333,9 @@
         "type": "string"
       }
     ],
-    "variants": []
+    "variants": [
+      "people"
+    ]
   },
   {
     "slug": "badge",
@@ -1241,6 +1243,11 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "hideLabel",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "hint",
@@ -2604,6 +2611,16 @@
         "type": "string"
       },
       {
+        "name": "searchable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onClear",
+        "required": false,
+        "type": "(() => void)"
+      },
+      {
         "name": "clear",
         "required": false,
         "type": "string"
@@ -2711,6 +2728,11 @@
         "type": "string"
       },
       {
+        "name": "onNavigate",
+        "required": false,
+        "type": "((id: string) => void)"
+      },
+      {
         "name": "errors",
         "required": true,
         "type": "readonly { id: string; message: string; }[]"
@@ -2740,6 +2762,16 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "prefix",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "suffix",
+        "required": false,
+        "type": "ReactNode"
       },
       {
         "name": "error",
@@ -3133,6 +3165,11 @@
         "type": "string"
       },
       {
+        "name": "attached",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "start",
         "required": false,
         "type": "ReactNode"
@@ -3204,6 +3241,11 @@
       {
         "name": "mask",
         "required": true,
+        "type": "string"
+      },
+      {
+        "name": "placeholder",
+        "required": false,
         "type": "string"
       },
       {
@@ -3643,9 +3685,16 @@
         "name": "step",
         "required": false,
         "type": "number"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "listbox",
@@ -3985,6 +4034,11 @@
         "type": "((open: boolean) => void)"
       },
       {
+        "name": "iconOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "showChevron",
         "required": false,
         "type": "boolean"
@@ -4283,6 +4337,11 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "formatValue",
+        "required": false,
+        "type": "((value: number) => string)"
       },
       {
         "name": "hint",
@@ -4605,6 +4664,11 @@
         "type": "string"
       },
       {
+        "name": "strength",
+        "required": false,
+        "type": "{ score: 0 | 1 | 2 | 3 | 4; label: string; }"
+      },
+      {
         "name": "showLabel",
         "required": false,
         "type": "string"
@@ -4917,6 +4981,11 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "onOpenChange",
+        "required": false,
+        "type": "((open: boolean) => void)"
       },
       {
         "name": "openOnFocus",
@@ -5860,12 +5929,29 @@
         "type": "string"
       },
       {
+        "name": "downloadLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "showTyping",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "onChange",
         "required": false,
         "type": "((png: string | null) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "skeleton",
@@ -6581,6 +6667,11 @@
         "type": "string"
       },
       {
+        "name": "panel",
+        "required": false,
+        "type": "(({ id, labelledBy, active, children, }: { id: string; labelledBy: string; active: boolean; children: ReactNode; }) => JSX.Element)"
+      },
+      {
         "name": "activation",
         "required": false,
         "type": "\"manual\" | \"automatic\""
@@ -6805,10 +6896,12 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly { id: string; title: string; time: string; description?: ReactNode; }[]"
+        "type": "readonly { id: string; title: string; time: string; tone?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"; description?: ReactNode; }[]"
       }
     ],
-    "variants": []
+    "variants": [
+      "items"
+    ]
   },
   {
     "slug": "timeline-grid",
@@ -6962,6 +7055,11 @@
         "type": "readonly string[]"
       },
       {
+        "name": "disabledItems",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -7078,6 +7176,11 @@
       {
         "name": "label",
         "required": true,
+        "type": "string"
+      },
+      {
+        "name": "icon",
+        "required": false,
         "type": "string"
       },
       {
@@ -7224,6 +7327,16 @@
         "name": "selected",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "checked",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "onCheckedChange",
+        "required": false,
+        "type": "((values: string[]) => void)"
       },
       {
         "name": "defaultSelected",
@@ -7438,6 +7551,36 @@
     ],
     "api": [
       {
+        "name": "expandedKeys",
+        "required": false,
+        "type": "string[]"
+      },
+      {
+        "name": "defaultExpandedKeys",
+        "required": false,
+        "type": "string[]"
+      },
+      {
+        "name": "onExpandedChange",
+        "required": false,
+        "type": "((keys: string[]) => void)"
+      },
+      {
+        "name": "density",
+        "required": false,
+        "type": "\"compact\" | \"normal\" | \"relaxed\""
+      },
+      {
+        "name": "borders",
+        "required": false,
+        "type": "\"none\" | \"rows\" | \"cells\""
+      },
+      {
+        "name": "striped",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "rows",
         "required": true,
         "type": "readonly TreeRow[]"
@@ -7453,7 +7596,10 @@
         "type": "[string, string]"
       }
     ],
-    "variants": []
+    "variants": [
+      "density",
+      "borders"
+    ]
   },
   {
     "slug": "uploader",
@@ -7647,6 +7793,11 @@
         "name": "overscan",
         "required": false,
         "type": "number"
+      },
+      {
+        "name": "onRangeChange",
+        "required": false,
+        "type": "((range: { start: number; end: number; }) => void)"
       }
     ],
     "variants": []

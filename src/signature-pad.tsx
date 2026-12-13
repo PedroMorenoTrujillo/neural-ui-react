@@ -1,4 +1,5 @@
 'use client';
+import { Button } from './button.js';
 import { useRef, useState } from 'react';
 export function SignaturePad({
   label,
@@ -7,12 +8,18 @@ export function SignaturePad({
   typeLabel,
   applyLabel = 'Apply',
   onChange,
+  downloadLabel,
+  showTyping,
+  disabled,
 }: {
   label: string;
   clearLabel?: string;
   undoLabel?: string;
   typeLabel?: string;
   applyLabel?: string;
+  downloadLabel?: string;
+  showTyping?: boolean;
+  disabled?: boolean;
   onChange?: (png: string | null) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null),
@@ -21,13 +28,13 @@ export function SignaturePad({
     [name, edit] = useState(''),
     [count, setCount] = useState(0);
   function save(ctx: CanvasRenderingContext2D) {
-    history.current.push(ctx.getImageData(0, 0, 600, 240));
+    history.current.push(ctx.getImageData(0, 0, 600, 200));
     if (history.current.length > 20) history.current.shift();
     setCount(history.current.length);
   }
   function emit(ctx: CanvasRenderingContext2D) {
     onChange?.(
-      ctx.getImageData(0, 0, 600, 240).data.some((x) => x)
+      ctx.getImageData(0, 0, 600, 200).data.some((x) => x)
         ? ctx.canvas.toDataURL()
         : null,
     );
@@ -50,27 +57,22 @@ export function SignaturePad({
     ctx.stroke();
   }
   return (
-    <div className="neu-stack">
+    <div className="neu-signature-pad" role="group" aria-label={label}>
+      <strong>{label}</strong>
       <canvas
         ref={ref}
         width={600}
-        height={240}
-        style={{
-          width: '100%',
-          maxWidth: 360,
-          background: 'white',
-          touchAction: 'none',
-          border: '1px solid var(--neu-border)',
-        }}
+        height={200}
+        aria-disabled={disabled}
         aria-label={label}
         onPointerDown={(e) => {
-          if (pointer.current !== null || e.button !== 0) return;
+          if (disabled || pointer.current !== null || e.button !== 0) return;
           pointer.current = e.pointerId;
           e.currentTarget.setPointerCapture(e.pointerId);
           point(e, true);
         }}
         onPointerMove={(e) => {
-          if (pointer.current === e.pointerId) point(e);
+          if (!disabled && pointer.current === e.pointerId) point(e);
         }}
         onLostPointerCapture={(e) => {
           if (pointer.current === e.pointerId) {
@@ -82,59 +84,83 @@ export function SignaturePad({
       />
       {typeLabel && (
         <form
+          className={
+            showTyping
+              ? 'neu-signature-pad__type'
+              : 'neu-signature-pad__type neu-signature-pad__type--keyboard'
+          }
           onSubmit={(e) => {
             e.preventDefault();
             const ctx = ref.current?.getContext('2d');
             if (!ctx || !name.trim()) return;
             save(ctx);
-            ctx.clearRect(0, 0, 600, 240);
+            ctx.clearRect(0, 0, 600, 200);
             ctx.font = 'italic 64px serif';
-            ctx.fillText(name.trim(), 16, 140, 568);
+            ctx.fillText(name.trim(), 16, 122, 568);
             emit(ctx);
           }}
         >
           <label>
             {typeLabel}
             <input
+              disabled={disabled}
               className="neu-control"
               value={name}
               onChange={(e) => edit(e.target.value)}
             />
           </label>
-          <button className="neu-action" disabled={!name.trim()}>
+          <Button type="submit" disabled={disabled || !name.trim()}>
             {applyLabel}
-          </button>
+          </Button>
         </form>
       )}
-      <button
-        type="button"
-        className="neu-action"
-        aria-disabled={!count}
-        onClick={() => {
-          const ctx = ref.current?.getContext('2d'),
-            previous = history.current.pop();
-          if (ctx && previous) {
-            ctx.putImageData(previous, 0, 0);
-            setCount(history.current.length);
-            emit(ctx);
-          }
-        }}
-      >
-        {undoLabel}
-      </button>
-      <button
-        type="button"
-        className="neu-action"
-        onClick={() => {
-          history.current = [];
-          setCount(0);
-          edit('');
-          ref.current?.getContext('2d')?.clearRect(0, 0, 600, 240);
-          onChange?.(null);
-        }}
-      >
-        {clearLabel}
-      </button>
+      <div className="neu-signature-pad__actions">
+        <Button
+          variant="outline"
+          type="button"
+          disabled={disabled || !count}
+          onClick={() => {
+            const ctx = ref.current?.getContext('2d'),
+              previous = history.current.pop();
+            if (ctx && previous) {
+              ctx.putImageData(previous, 0, 0);
+              setCount(history.current.length);
+              emit(ctx);
+            }
+          }}
+        >
+          {undoLabel}
+        </Button>
+        <Button
+          variant="outline"
+          type="button"
+          disabled={disabled || !count}
+          onClick={() => {
+            history.current = [];
+            setCount(0);
+            edit('');
+            ref.current?.getContext('2d')?.clearRect(0, 0, 600, 200);
+            onChange?.(null);
+          }}
+        >
+          {clearLabel}
+        </Button>
+        {downloadLabel && (
+          <Button
+            disabled={disabled || !count}
+            onClick={() => {
+              const canvas = ref.current;
+              if (!canvas) return;
+              const link = document.createElement('a');
+              link.download = 'signature.png';
+              link.href = canvas.toDataURL();
+              link.click();
+            }}
+          >
+            {downloadLabel}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

@@ -66,6 +66,7 @@
 @use 'saved-views';
 @use 'scheduler';
 @use 'select';
+@use 'signature-pad';
 @use 'skeleton';
 @use 'slider';
 @use 'speed-dial';
@@ -87,6 +88,7 @@
 @use 'toolbar';
 @use 'tooltip';
 @use 'tree-select';
+@use 'tree-table';
 @use 'tree';
 @use 'uploader';
 @use 'virtual-list';

@@ -20,7 +20,8 @@ export function SplitButton({
       >
         {primary.label}
       </Button>
-      <MenuButton label={label} items={items} />
+      <span aria-hidden="true" className="neu-split-button__divider" />
+      <MenuButton iconOnly label={label} items={items} />
     </div>
   );
 }

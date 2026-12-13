@@ -5,8 +5,12 @@ export function FormField({
   error,
   hint,
   children,
+  prefix,
+  suffix,
 }: {
   label: string;
+  prefix?: ReactNode;
+  suffix?: ReactNode;
   error?: string;
   hint?: string;
   children: (attrs: {
@@ -17,15 +21,19 @@ export function FormField({
 }) {
   const id = useId();
   return (
-    <div className="neu-form-field">
+    <div className="neu-form-field neu-form-field--md">
       <label className="neu-form-field__label" htmlFor={id}>
         {label}
       </label>
-      {children({
-        id,
-        'aria-describedby': error || hint ? id + '-note' : undefined,
-        'aria-invalid': error ? true : undefined,
-      })}
+      <div className="neu-form-field__control">
+        {prefix && <span className="neu-form-field__prefix">{prefix}</span>}
+        {children({
+          id,
+          'aria-describedby': error || hint ? id + '-note' : undefined,
+          'aria-invalid': error ? true : undefined,
+        })}
+        {suffix && <span className="neu-form-field__suffix">{suffix}</span>}
+      </div>
       {(error || hint) && (
         <small
           className={error ? 'neu-form-field__error' : 'neu-form-field__hint'}

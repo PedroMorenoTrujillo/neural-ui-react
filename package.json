@@ -568,6 +568,7 @@
     "./styles/saved-views.css": "./dist/saved-views.css",
     "./styles/scheduler.css": "./dist/scheduler.css",
     "./styles/select.css": "./dist/select.css",
+    "./styles/signature-pad.css": "./dist/signature-pad.css",
     "./styles/skeleton.css": "./dist/skeleton.css",
     "./styles/slider.css": "./dist/slider.css",
     "./styles/speed-dial.css": "./dist/speed-dial.css",
@@ -589,6 +590,7 @@
     "./styles/toolbar.css": "./dist/toolbar.css",
     "./styles/tooltip.css": "./dist/tooltip.css",
     "./styles/tree-select.css": "./dist/tree-select.css",
+    "./styles/tree-table.css": "./dist/tree-table.css",
     "./styles/tree.css": "./dist/tree.css",
     "./styles/uploader.css": "./dist/uploader.css",
     "./styles/virtual-list.css": "./dist/virtual-list.css"

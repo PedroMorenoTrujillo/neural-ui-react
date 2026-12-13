@@ -19,7 +19,7 @@ export function InlineEditor({
     [draft, edit] = useState<string | null>(null);
   return draft === null ? (
     <button
-      className="neu-inline-editor__display"
+      className="neu-inline-editor__display neu-button neu-button--ghost neu-button--md neu-button--neutral"
       type="button"
       ref={(el) => {
         if (el && restore.current) {

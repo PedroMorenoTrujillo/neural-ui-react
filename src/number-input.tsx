@@ -1,10 +1,11 @@
 'use client';
-import { useId, type ComponentPropsWithRef } from 'react';
+import { useId, useState, type ComponentPropsWithRef } from 'react';
 export type NumberInputProps = Omit<
   ComponentPropsWithRef<'input'>,
   'type' | 'children'
 > & {
   label: string;
+  formatValue?: (value: number) => string;
   hint?: string;
   error?: string;
   increaseLabel?: string;
@@ -18,12 +19,19 @@ export function NumberInput({
   id,
   className,
   onCommit,
+  formatValue,
   increaseLabel = 'Increase',
   decreaseLabel = 'Decrease',
   ...props
 }: NumberInputProps) {
   const uid = useId(),
     field = id ?? uid;
+  const [raw, update] = useState(String(props.defaultValue ?? ''));
+  const value = String(props.value ?? raw);
+  const formatted =
+    formatValue && value !== '' && Number.isFinite(Number(value))
+      ? formatValue(Number(value))
+      : undefined;
   function step(up: boolean) {
     const input = document.getElementById(field) as HTMLInputElement;
     if (props.step === 'any') return;
@@ -33,10 +41,21 @@ export function NumberInput({
   }
   return (
     <div className="neu-number-input neu-number-input--stacked">
-      <div className="neu-number-input__control">
+      <div
+        className={
+          'neu-number-input__control' +
+          (value !== '' ? ' neu-number-input__control--has-value' : '') +
+          (formatted ? ' neu-number-input__control--formatted' : '')
+        }
+      >
         <input
           {...props}
           type="number"
+          aria-valuetext={formatted}
+          onChange={(e) => {
+            update(e.target.value);
+            props.onChange?.(e);
+          }}
           onKeyDown={(e) => {
             props.onKeyDown?.(e);
             if (
@@ -73,6 +92,11 @@ export function NumberInput({
             error || hint ? uid + 'help' : props['aria-describedby']
           }
         />
+        {formatted && (
+          <span className="neu-number-input__display" aria-hidden="true">
+            {formatted}
+          </span>
+        )}
         <span className="neu-number-input__stack">
           {[true, false].map((up) => (
             <button
@@ -101,9 +125,11 @@ export function NumberInput({
             </button>
           ))}
         </span>
-        <label className="neu-number-input__floating-label" htmlFor={field}>
-          {label}
-        </label>
+        {label && (
+          <label className="neu-number-input__floating-label" htmlFor={field}>
+            {label}
+          </label>
+        )}
       </div>
       {(error || hint) && (
         <small id={uid + 'help'} role={error ? 'alert' : undefined}>

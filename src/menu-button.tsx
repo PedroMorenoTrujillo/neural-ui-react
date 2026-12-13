@@ -7,9 +7,11 @@ export function MenuButton({
   label,
   onClose,
   onOpenChange,
+  iconOnly = false,
   showChevron = true,
 }: MenuProps & {
   onOpenChange?: (open: boolean) => void;
+  iconOnly?: boolean;
   showChevron?: boolean;
 }) {
   const last = useRef(false);
@@ -46,7 +48,12 @@ export function MenuButton({
     >
       <button
         type="button"
-        className="neu-menu-button__trigger"
+        aria-label={iconOnly ? label : undefined}
+        className={
+          iconOnly
+            ? 'neu-split-button__chevron neu-button neu-button--brand neu-button--md neu-button--solid'
+            : 'neu-menu-button__trigger'
+        }
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -63,8 +70,8 @@ export function MenuButton({
           }
         }}
       >
-        {label}
-        {showChevron && <Icon name="down" />}
+        {!iconOnly && label}
+        {(iconOnly || showChevron) && <Icon name="down" />}
       </button>
       {open && (
         <div ref={panel} id={id} className="neu-menu-button__panel">

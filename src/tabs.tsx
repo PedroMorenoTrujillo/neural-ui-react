@@ -6,10 +6,12 @@ import { TabPanel } from './tab-panel.js';
 export function Tabs({
   label,
   items,
+  panel: Panel = TabPanel,
   activation = 'manual',
   ...state
 }: State<string> & {
   label: string;
+  panel?: typeof TabPanel;
   activation?: 'manual' | 'automatic';
   items: readonly {
     id: string;
@@ -74,14 +76,14 @@ export function Tabs({
         ))}
       </div>
       {items.map(({ id, content }, i) => (
-        <TabPanel
+        <Panel
           key={id}
           id={base + 'panel' + i}
           labelledBy={base + 'tab' + i}
           active={id === v}
         >
           {content}
-        </TabPanel>
+        </Panel>
       ))}
     </div>
   );

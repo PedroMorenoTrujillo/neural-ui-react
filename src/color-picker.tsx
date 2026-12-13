@@ -3,9 +3,10 @@ import { useId, useRef, useState, type ComponentPropsWithRef } from 'react';
 export type ColorPickerProps = Omit<
   ComponentPropsWithRef<'input'>,
   'type' | 'children'
-> & { label: string; hint?: string; error?: string };
+> & { label: string; hideLabel?: boolean; hint?: string; error?: string };
 export function ColorPicker({
   label,
+  hideLabel,
   hint,
   error,
   id,
@@ -35,6 +36,9 @@ export function ColorPicker({
       <button
         type="button"
         className="neu-cp__trigger"
+        aria-label={
+          hideLabel ? label + ' ' + String(props.value ?? color) : undefined
+        }
         ref={trigger}
         aria-expanded={open}
         aria-controls={uid + '-picker'}
@@ -45,7 +49,10 @@ export function ColorPicker({
           className="neu-cp__swatch"
           style={{ backgroundColor: String(props.value ?? color) }}
         />
-        {label} {String(props.value ?? color)}
+        {!hideLabel && label}{' '}
+        <span className="neu-cp__value-label neu-cp__hex-label">
+          {String(props.value ?? color)}
+        </span>
       </button>
       <div hidden={!open} id={uid + '-picker'}>
         <label htmlFor={field}>

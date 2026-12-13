@@ -2,6 +2,7 @@
 import { useId, useState } from 'react';
 import type { InputProps } from './input.js';
 export function Password({
+  strength,
   showLabel = 'Show',
   hideLabel = 'Hide',
   label,
@@ -10,7 +11,11 @@ export function Password({
   id,
   className,
   ...props
-}: Omit<InputProps, 'type'> & { showLabel?: string; hideLabel?: string }) {
+}: Omit<InputProps, 'type'> & {
+  strength?: { score: 0 | 1 | 2 | 3 | 4; label: string };
+  showLabel?: string;
+  hideLabel?: string;
+}) {
   const [visible, set] = useState(false),
     uid = useId(),
     field = id ?? uid;
@@ -55,6 +60,22 @@ export function Password({
           </svg>
         </button>
       </div>
+      {strength && (
+        <div
+          role="meter"
+          aria-label={strength.label}
+          aria-valuemin={0}
+          aria-valuemax={4}
+          aria-valuenow={strength.score}
+          className="neu-password__strength"
+          data-score={strength.score}
+        >
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+      )}
       {(hint || error) && (
         <small id={uid + 'help'} role={error ? 'alert' : undefined}>
           {error || hint}

@@ -85,3 +85,190 @@
   outline: 3px solid var(--neu-primary);
   outline-offset: 3px;
 }
+
+.neu-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--neu-space-3);
+  color: var(--neu-text-muted);
+  font-size: var(--neu-text-xs);
+  font-family: var(--neu-font-sans);
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--neu-border);
+  }
+
+  &:not(.neu-divider--has-label)::after {
+    display: none;
+  }
+  &:not(.neu-divider--has-label)::before {
+    flex: 1;
+  }
+}
+
+.neu-divider--vertical {
+  flex-direction: column;
+  align-self: stretch;
+  height: auto;
+  width: auto;
+
+  &::before,
+  &::after {
+    flex: 1;
+    width: 1px;
+    height: auto;
+  }
+}
+
+.neu-divider__label {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 var(--neu-space-2);
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.neu-tree.neu-tree__list--root [role='treeitem'] {
+  padding-block: 0;
+}
+.neu-tree__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border-radius: var(--neu-radius-sm, 6px);
+  border: 1px solid var(--neu-border-strong, var(--neu-border));
+}
+.neu-tree [aria-checked='true'] .neu-tree__mark {
+  background: var(--neu-primary);
+  color: var(--neu-on-primary, white);
+}
+.neu-tree [aria-disabled='true'] .neu-tree__mark {
+  opacity: 0.5;
+}
+.neu-tree__toggle:dir(rtl):not(.neu-tree__toggle--open) svg {
+  transform: rotate(180deg);
+}
+.neu-tree .neu-tree__node:focus-visible > .neu-tree__row {
+  outline: 2px solid var(--neu-border-focus, var(--neu-primary));
+  outline-offset: 1px;
+}
+
+.neu-number-input__control--formatted {
+  position: relative;
+}
+.neu-number-input__display {
+  position: absolute;
+  inset-inline: 11px 2.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  color: var(--neu-text);
+  font-variant-numeric: tabular-nums;
+}
+.neu-number-input__control--formatted > .neu-number-input__field:not(:focus) {
+  color: transparent;
+}
+.neu-number-input__field:focus + .neu-number-input__display {
+  display: none;
+}
+@media (forced-colors: active) {
+  .neu-number-input__control--formatted > .neu-number-input__field:not(:focus) {
+    color: FieldText;
+  }
+  .neu-number-input__display {
+    display: none;
+  }
+}
+.neu-input-group--attached > .neu-input-host {
+  flex: 1 1 0%;
+}
+.neu-input-group--attached > .neu-input-host > .neu-input__wrapper {
+  border-radius: 0;
+}
+.neu-input-group--attached > .neu-input-host:first-child > .neu-input__wrapper {
+  border-start-start-radius: var(--neu-radius, 0.625rem);
+  border-end-start-radius: var(--neu-radius, 0.625rem);
+}
+.neu-input-group--attached > .neu-input-host:last-child > .neu-input__wrapper {
+  border-start-end-radius: var(--neu-radius, 0.625rem);
+  border-end-end-radius: var(--neu-radius, 0.625rem);
+}
+
+.neu-knob__dial > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  touch-action: none;
+  cursor: grab;
+  margin: 0;
+}
+.neu-knob__dial:has(:focus-visible),
+.neu-filter-bar__chip:focus-visible {
+  outline: 2px solid var(--neu-border-focus, var(--neu-primary));
+  outline-offset: 3px;
+}
+.neu-inline-editor__display:after {
+  content: '✎' / '';
+  width: 14px;
+  height: 14px;
+  line-height: 14px;
+  font-weight: 400;
+}
+.neu-split-button .neu-menu-button {
+  display: flex;
+}
+
+.neu-split-button .neu-menu-button > .neu-split-button__chevron {
+  width: 38px;
+  height: 100%;
+}
+.neu-split-button .neu-menu-button > .neu-split-button__chevron > span {
+  inline-size: 16px;
+  justify-content: center;
+}
+.neu-file-manager > input[type='search'] {
+  height: 36px;
+  min-height: 36px;
+  font-size: 0.875rem;
+}
+.neu-file-manager > input[type='search']::placeholder {
+  color: var(--neu-text-muted);
+}
+.neu-file-manager > .neu-file-manager__actions {
+  margin-block: 4px;
+}
+.neu-file-manager .neu-file-manager__entry > div:first-child {
+  gap: 0.25rem;
+}
+@media (max-width: 480px) {
+  .neu-split-button .neu-button {
+    min-height: 38px;
+  }
+  .neu-file-manager__actions > .neu-button {
+    min-height: 44px;
+  }
+}
+.neu-toggle-group.neu-toggle-group--md .neu-toggle-group__btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+@media (max-width: 480px) {
+  .neu-toggle-group.neu-toggle-group--md .neu-toggle-group__btn {
+    padding-inline: 0.25rem;
+    flex: 1 1 auto;
+  }
+}

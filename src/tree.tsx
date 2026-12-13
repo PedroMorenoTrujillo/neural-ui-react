@@ -1,11 +1,14 @@
 'use client';
 import { useState, useRef } from 'react';
+import { Icon } from './icons.js';
 import type { Branch } from './tree-select.js';
 export type TreeProps = {
   label: string;
   nodes: readonly Branch[];
   onSelect?: (node: Branch) => void;
   selected?: string;
+  checked?: readonly string[];
+  onCheckedChange?: (values: string[]) => void;
   defaultSelected?: string;
   defaultExpanded?: readonly string[];
 };
@@ -14,6 +17,8 @@ export function Tree({
   nodes,
   onSelect,
   selected,
+  checked,
+  onCheckedChange,
   defaultSelected,
   defaultExpanded = [],
 }: TreeProps) {
@@ -50,20 +55,37 @@ export function Tree({
     });
   }
   function select(node: Branch) {
-    choose(node.value);
+    if (node.disabled) return;
+    if (checked)
+      onCheckedChange?.(
+        checked.includes(node.value)
+          ? checked.filter((k) => k !== node.value)
+          : [...checked, node.value],
+      );
+    else choose(node.value);
     onSelect?.(node);
   }
   return (
-    <ul className="neu-tree neu-tree__list" role="tree" aria-label={label}>
+    <ul
+      className="neu-tree neu-tree__list neu-tree__list--root"
+      role="tree"
+      aria-multiselectable={checked ? true : undefined}
+      aria-label={label}
+    >
       {rows.map(({ node, parent, level, size, pos }, index) => {
         const open = expanded.has(node.value),
-          branch = !!node.children?.length;
+          branch = !!node.children?.length,
+          marked = checked
+            ? checked.includes(node.value)
+            : (selected ?? local) === node.value;
         return (
           <li
             key={node.value}
             role="treeitem"
             aria-expanded={branch ? open : undefined}
-            aria-selected={(selected ?? local) === node.value}
+            aria-disabled={node.disabled}
+            aria-checked={checked ? marked : undefined}
+            aria-selected={checked ? undefined : marked}
             aria-level={level}
             aria-setsize={size}
             aria-posinset={pos}
@@ -76,7 +98,18 @@ export function Tree({
             onFocus={() => focus(node.value)}
             onClick={(e) => {
               e.currentTarget.focus();
-              if (branch) toggle(node);
+              if (node.disabled) return;
+              if (
+                branch &&
+                (!checked || (e.target as Element).closest('.neu-tree__toggle'))
+              )
+                toggle(node);
+              if (
+                checked &&
+                branch &&
+                (e.target as Element).closest('.neu-tree__toggle')
+              )
+                return;
               select(node);
             }}
             onKeyDown={(e) => {
@@ -97,12 +130,12 @@ export function Tree({
                   break;
                 case rtl ? 'ArrowLeft' : 'ArrowRight':
                   if (branch) {
-                    if (!open) toggle(node);
+                    if (!open && !node.disabled) toggle(node);
                     else target = node.children?.[0];
                   }
                   break;
                 case rtl ? 'ArrowRight' : 'ArrowLeft':
-                  if (branch && open) toggle(node);
+                  if (branch && open && !node.disabled) toggle(node);
                   else target = parent;
                   break;
                 case ' ':
@@ -117,13 +150,40 @@ export function Tree({
             }}
           >
             <span
-              className="neu-tree__content"
-              style={{ paddingInlineStart: level + 'rem' }}
+              className={[
+                'neu-tree__row',
+                marked && !checked && 'neu-tree__row--selected',
+                node.disabled && 'neu-tree__row--disabled',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              style={{
+                paddingInlineStart: (level - 1) * 1.125 + 0.375 + 'rem',
+              }}
             >
-              <span aria-hidden="true">
-                {branch ? (open ? '▾' : '▸') : '•'}
-              </span>{' '}
-              {node.label}
+              <span
+                aria-hidden="true"
+                className={
+                  'neu-tree__toggle' +
+                  (branch
+                    ? open
+                      ? ' neu-tree__toggle--open'
+                      : ''
+                    : ' neu-tree__toggle--placeholder')
+                }
+              >
+                {branch && <Icon name="right" />}
+              </span>
+              {checked && (
+                <span className="neu-tree__checkbox" aria-hidden="true">
+                  <span className="neu-tree__mark">
+                    {marked && <Icon name="check" size={14} />}
+                  </span>
+                </span>
+              )}
+              <span className="neu-tree__content">
+                <span className="neu-tree__label">{node.label}</span>
+              </span>
             </span>
           </li>
         );

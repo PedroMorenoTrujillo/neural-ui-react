@@ -25,6 +25,7 @@ const paths: Record<string, string> = {
   next: 'M9 5l7 7-7 7',
   rotate: 'M20 11a8 8 0 1 1-3-6l3 3m0-5v5h-5',
   flip: 'M12 3v18M8 5L2 17h6zM16 5l6 12h-6z',
+  right: 'M9 5l7 7-7 7',
   down: 'M5 9l7 7 7-7',
   check: 'M4 12l5 5L20 6',
 };
