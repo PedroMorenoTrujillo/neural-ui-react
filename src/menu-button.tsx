@@ -10,16 +10,26 @@ export function MenuButton({
   iconOnly = false,
   split = false,
   showChevron = true,
+  disabled = false,
+  ...menuProps
 }: MenuProps & {
   onOpenChange?: (open: boolean) => void;
+  disabled?: boolean;
   iconOnly?: boolean;
   showChevron?: boolean;
 }) {
   const last = useRef(false);
   const id = useId(),
-    [open, update] = useState(false),
+    [requested, update] = useState(false),
+    open = requested && !disabled,
     trigger = useRef<HTMLButtonElement>(null),
     panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (disabled && requested) {
+      update(false);
+      onOpenChange?.(false);
+    }
+  }, [disabled, requested, onOpenChange]);
   function set(value: boolean) {
     if (value !== open) {
       update(value);
@@ -49,6 +59,7 @@ export function MenuButton({
     >
       <button
         type="button"
+        disabled={disabled}
         aria-label={iconOnly ? label : undefined}
         className={
           iconOnly
@@ -82,7 +93,13 @@ export function MenuButton({
             split ? 'neu-split-button__panel' : 'neu-menu-button__panel'
           }
         >
-          <Menu split={split} items={items} label={label} onClose={close} />
+          <Menu
+            {...menuProps}
+            split={split}
+            items={items}
+            label={label}
+            onClose={close}
+          />
         </div>
       )}
     </div>

@@ -1,4 +1,5 @@
 'use client';
+import { useMemo } from 'react';
 import { Icon } from './icons.js';
 import { useValue } from './use-value.js';
 import { useTableWindow } from './table-window.js';
@@ -117,45 +118,53 @@ export function TreeTable({
     }
     set(open ? expanded.filter((x) => x !== id) : [...expanded, id]);
   }
-  function prepare(list: readonly TreeRow[]): TreeRow[] {
-    const result: TreeRow[] = [];
-    for (const n of list) {
-      const children = n.children && prepare(n.children);
-      if (
-        filtering &&
-        !children?.length &&
-        ((searchable && !match(n.label + ' ' + text(n, 1), query)) ||
-          (filterable && filters.some((q, i) => !match(text(n, i), q))))
-      )
-        continue;
-      result.push({ ...n, children });
+  const prepared = useMemo(() => {
+    if (!filtering && !(sortable && sort)) return rows;
+    const collator = new Intl.Collator(undefined, { numeric: true });
+    function prepare(list: readonly TreeRow[]): TreeRow[] {
+      const result: TreeRow[] = [];
+      for (const n of list) {
+        const children = n.children && prepare(n.children);
+        if (
+          filtering &&
+          !children?.length &&
+          ((searchable && !match(n.label + ' ' + text(n, 1), query)) ||
+            (filterable && filters.some((q, i) => !match(text(n, i), q))))
+        )
+          continue;
+        result.push({ ...n, children });
+      }
+      if (sortable && sort)
+        result.sort(
+          (a, b) =>
+            (sort.desc ? -1 : 1) *
+            collator.compare(text(a, sort.column), text(b, sort.column)),
+        );
+      return result;
     }
-    if (sortable && sort)
-      result.sort(
-        (a, b) =>
-          (sort.desc ? -1 : 1) *
-          text(a, sort.column).localeCompare(text(b, sort.column), undefined, {
-            numeric: true,
-          }),
-      );
-    return result;
-  }
-  const visible: {
-    n: TreeRow;
-    depth: number;
-    open: boolean;
-    parent: number;
-  }[] = [];
-  function walk(list: TreeRow[], depth = 0, parent = -1) {
-    for (const n of list) {
-      const open =
-        !!n.children?.length &&
-        (filtering ? !collapsed.includes(n.id) : expanded.includes(n.id));
-      const index = visible.push({ n, depth, open, parent }) - 1;
-      if (open) walk(n.children as TreeRow[], depth + 1, index);
+    return prepare(rows);
+  }, [rows, filtering, filterable, filters, query, searchable, sortable, sort]);
+  const visible = useMemo(() => {
+    const closed = new Set(collapsed),
+      opened = new Set(expanded);
+    const visible: {
+      n: TreeRow;
+      depth: number;
+      open: boolean;
+      parent: number;
+    }[] = [];
+    function walk(list: readonly TreeRow[], depth = 0, parent = -1) {
+      for (const n of list) {
+        const open =
+          !!n.children?.length &&
+          (filtering ? !closed.has(n.id) : opened.has(n.id));
+        const index = visible.push({ n, depth, open, parent }) - 1;
+        if (open) walk(n.children!, depth + 1, index);
+      }
     }
-  }
-  if (!loading && !error) walk(prepare(rows));
+    if (!loading && !error) walk(prepared);
+    return visible;
+  }, [expanded, collapsed, loading, error, filtering, prepared]);
   const win = useTableWindow(
     visible.length,
     responsive === 'stacked' ? undefined : virtualRowHeight,

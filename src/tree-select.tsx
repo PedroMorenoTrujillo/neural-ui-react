@@ -1,4 +1,5 @@
 'use client';
+import { useMemo } from 'react';
 import { useOptionWindow } from './option-window.js';
 import { useState, useRef, useId, useEffect } from 'react';
 import { Icon } from './icons.js';
@@ -66,27 +67,36 @@ export function TreeSelect({
     [open, show] = useState(false),
     [active, move] = useState(''),
     [query, filter] = useState('');
-  const all = flatten(nodes),
-    selected = all.find((x) => x.node.value === value)?.node;
+  const all = useMemo(() => flatten(nodes), [nodes]),
+    selected = useMemo(
+      () => all.find((x) => x.node.value === value)?.node,
+      [all, value],
+    );
   const [expanded, expand] = useValue<readonly string[]>(
     {
       value: expandedKeys,
       defaultValue: defaultExpandedKeys,
       onValueChange: onExpandedKeysChange,
     },
-    all.filter((x) => x.node.children?.length).map((x) => x.node.value),
+    useMemo(
+      () => all.filter((x) => x.node.children?.length).map((x) => x.node.value),
+      [all],
+    ),
   );
-  const visible = new Set<string>();
-  const rows = all.filter(({ node, parent }) => {
-    if (query)
-      return node.label.toLocaleLowerCase().includes(query.toLocaleLowerCase());
-    if (parent && (!expanded.includes(parent) || !visible.has(parent)))
-      return false;
-    visible.add(node.value);
-    return true;
-  });
-  const enabled = rows.filter((x) => !x.node.disabled),
-    focus = enabled.find((x) => x.node.value === active) ?? enabled[0],
+  const { rows, visible, enabled } = useMemo(() => {
+    const visible = new Set<string>(),
+      expandedSet = new Set(expanded),
+      term = query.toLocaleLowerCase();
+    const rows = all.filter(({ node, parent }) => {
+      if (query) return node.label.toLocaleLowerCase().includes(term);
+      if (parent && (!expandedSet.has(parent) || !visible.has(parent)))
+        return false;
+      visible.add(node.value);
+      return true;
+    });
+    return { visible, rows, enabled: rows.filter((x) => !x.node.disabled) };
+  }, [all, query, expanded]);
+  const focus = enabled.find((x) => x.node.value === active) ?? enabled[0],
     position = focus ? enabled.indexOf(focus) : -1;
   const windowed = useOptionWindow<HTMLDivElement>(
     open && virtualScroll,

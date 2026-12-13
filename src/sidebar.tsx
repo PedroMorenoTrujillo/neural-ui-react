@@ -14,15 +14,29 @@ export function Sidebar({
   initialFocus,
   className,
   side = 'start',
-  size,
-}: Omit<DialogProps, 'placement'> & { side?: 'start' | 'end' }) {
+  closeOnEscape = true,
+  hideHeader = false,
+}: Pick<
+  DialogProps,
+  | 'open'
+  | 'onOpenChange'
+  | 'initialFocus'
+  | 'className'
+  | 'title'
+  | 'description'
+  | 'children'
+  | 'footer'
+  | 'closeLabel'
+> & { side?: 'start' | 'end'; closeOnEscape?: boolean; hideHeader?: boolean }) {
   const id = useId();
   return (
     <ModalFrame
       open={open}
       onOpenChange={onOpenChange}
       initialFocus={initialFocus}
-      labelledBy={id}
+      closeOnEscape={closeOnEscape}
+      label={hideHeader ? title : undefined}
+      labelledBy={hideHeader ? undefined : id}
       describedBy={description ? id + '-description' : undefined}
       className="neu-sidebar-frame"
     >
@@ -41,26 +55,27 @@ export function Sidebar({
           'neu-sidebar',
           open && 'neu-sidebar--open',
           side === 'end' && 'neu-sidebar--right',
-          size && 'neu-sidebar--' + size,
           className,
         ]
           .filter(Boolean)
           .join(' ')}
       >
-        <div className="neu-sidebar__header">
-          <div id={id} className="neu-sidebar__title">
-            {title}
+        {!hideHeader && (
+          <div className="neu-sidebar__header">
+            <div id={id} className="neu-sidebar__title">
+              {title}
+            </div>
+            <button
+              autoFocus
+              type="button"
+              className="neu-sidebar__close"
+              aria-label={closeLabel}
+              onClick={() => onOpenChange(false)}
+            >
+              <Icon name="close" />
+            </button>
           </div>
-          <button
-            autoFocus
-            type="button"
-            className="neu-sidebar__close"
-            aria-label={closeLabel}
-            onClick={() => onOpenChange(false)}
-          >
-            <Icon name="close" />
-          </button>
-        </div>
+        )}
         <div className="neu-sidebar__content">
           {description && <p id={id + '-description'}>{description}</p>}
           {children}

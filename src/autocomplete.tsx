@@ -1,4 +1,5 @@
 'use client';
+import { useMemo } from 'react';
 import { useOptionWindow } from './option-window.js';
 import { Fragment, useId, useState, useRef, useEffect } from 'react';
 import { useValue } from './use-value.js';
@@ -73,13 +74,16 @@ export function Autocomplete({
     [all, unfilter] = useState(false),
     [cursor, move] = useState(-1);
   const composing = useRef(false);
-  const matches = loading
-    ? []
-    : suggestions.filter(
-        (x) =>
-          all ||
-          x.toLocaleLowerCase().includes(text.trim().toLocaleLowerCase()),
-      );
+  const term = all ? '' : text.trim().toLocaleLowerCase();
+  const matches = useMemo(
+    () =>
+      loading
+        ? []
+        : !term
+          ? suggestions
+          : suggestions.filter((x) => x.toLocaleLowerCase().includes(term)),
+    [suggestions, term, loading],
+  );
   const open = focus && shown && !disabled && !readOnly;
   const windowed = useOptionWindow<HTMLUListElement>(
     open && virtualScroll && !groupBy,

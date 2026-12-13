@@ -1,4 +1,5 @@
 'use client';
+import { useMemo } from 'react';
 import { useOptionWindow } from './option-window.js';
 import { useLayoutEffect, useState, useRef } from 'react';
 import { Icon } from './icons.js';
@@ -60,18 +61,25 @@ export function Tree({
     size: number;
     pos: number;
   };
-  const rows: Row[] = [];
-  function walk(list: readonly Branch[], level = 1, parent?: Branch) {
-    list.forEach((node, i) => {
-      rows.push({ node, level, parent, size: list.length, pos: i + 1 });
-      if (node.children && expanded.has(node.value))
-        walk(node.children, level + 1, node);
-    });
-  }
-  walk(nodes);
+  const { rows, indices, byValue } = useMemo(() => {
+    const rows: Row[] = [];
+    function walk(list: readonly Branch[], level = 1, parent?: Branch) {
+      list.forEach((node, i) => {
+        rows.push({ node, level, parent, size: list.length, pos: i + 1 });
+        if (node.children && expanded.has(node.value))
+          walk(node.children, level + 1, node);
+      });
+    }
+    walk(nodes);
+    return {
+      rows,
+      indices: new Map(rows.map((r, i) => [r.node, i])),
+      byValue: new Map(rows.map((r) => [r.node.value, r.node])),
+    };
+  }, [nodes, expanded]);
   const current =
-    rows.find((r) => r.node.value === active)?.node ??
-    rows.find((r) => r.node.value === (selected ?? local))?.node ??
+    (active != null ? byValue.get(active) : undefined) ??
+    byValue.get(selected ?? local ?? '') ??
     nodes[0];
   function toggle(node: Branch) {
     expand((prev) => {
@@ -94,7 +102,7 @@ export function Tree({
   }
 
   const virtual = virtualScroll && !onMove;
-  const indices = new Map(rows.map((r, i) => [r.node, i]));
+
   const win = useOptionWindow<HTMLDivElement>(
     virtual,
     rows.length,

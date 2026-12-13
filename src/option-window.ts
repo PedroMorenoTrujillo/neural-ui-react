@@ -8,15 +8,12 @@ export function useOptionWindow<T extends HTMLElement>(
   active: number,
 ) {
   const view = useRef<T>(null);
-  const [offset, setOffset] = useState(0);
+  const [firstRow, setFirstRow] = useState(0);
   const height = 40,
     page = 6,
     overscan = 3;
   const start = enabled
-    ? Math.max(
-        0,
-        Math.min(count - page, Math.floor(offset / height)) - overscan,
-      )
+    ? Math.max(0, Math.min(count - page, firstRow) - overscan)
     : 0;
   const end = enabled ? Math.min(count, start + page + 2 * overscan) : count;
   useLayoutEffect(() => {
@@ -28,7 +25,7 @@ export function useOptionWindow<T extends HTMLElement>(
     else if (top < el.scrollTop) el.scrollTop = top;
     else if (top + height > el.scrollTop + el.clientHeight)
       el.scrollTop = top + height - el.clientHeight;
-    setOffset(el.scrollTop);
+    setFirstRow(Math.floor(el.scrollTop / height));
   }, [active, count, enabled]);
   const rows = Array.from(
     { length: Math.max(0, end - start) },
@@ -48,7 +45,8 @@ export function useOptionWindow<T extends HTMLElement>(
       ? {
           ref: view,
           style: { maxHeight: height * page, position: 'relative' as const },
-          onScroll: () => setOffset(view.current?.scrollTop ?? 0),
+          onScroll: () =>
+            setFirstRow(Math.floor((view.current?.scrollTop ?? 0) / height)),
         }
       : {},
     style: (i: number): React.CSSProperties | undefined =>

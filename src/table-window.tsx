@@ -3,11 +3,9 @@ import { useRef, useState, useLayoutEffect } from 'react';
 // Only opt into windowing for rows of uniform height.
 export function useTableWindow(count: number, height?: number) {
   const element = useRef<HTMLDivElement>(null);
-  const [scroll, offset] = useState(0);
+  const [firstRow, offset] = useState(0);
   const size = height && height > 0 && Number.isFinite(height) ? height : 0;
-  const start = size
-    ? Math.max(0, Math.min(count - 8, Math.floor(scroll / size)) - 4)
-    : 0;
+  const start = size ? Math.max(0, Math.min(count - 8, firstRow) - 4) : 0;
   const end = size ? Math.min(count, start + 16) : count;
   function jump(index: number) {
     const el = element.current;
@@ -18,11 +16,11 @@ export function useTableWindow(count: number, height?: number) {
     if (top < el.scrollTop) el.scrollTop = top;
     else if (top + size + header > el.scrollTop + el.clientHeight)
       el.scrollTop = top + size + header - el.clientHeight;
-    offset(el.scrollTop);
+    offset(size ? Math.floor(el.scrollTop / size) : 0);
   }
   useLayoutEffect(() => {
     const el = element.current;
-    if (el) offset(el.scrollTop);
+    if (el) offset(size ? Math.floor(el.scrollTop / size) : 0);
   }, [count, size]);
   return {
     start,
@@ -32,7 +30,8 @@ export function useTableWindow(count: number, height?: number) {
       ? {
           ref: element,
           style: { maxHeight: size * 8 },
-          onScroll: () => offset(element.current?.scrollTop ?? 0),
+          onScroll: () =>
+            offset(Math.floor((element.current?.scrollTop ?? 0) / size)),
         }
       : {},
     style: size ? { height: size } : undefined,

@@ -1,4 +1,5 @@
 'use client';
+import { useMemo } from 'react';
 import {
   Fragment,
   useId,
@@ -87,27 +88,65 @@ export function Listbox({
     [query, filter] = useState(''),
     [cursor, move] = useState(-1),
     [focused, focus] = useState(false);
-  const selection = value === undefined ? chosen : values(value);
-  const selected = new Set(multiple ? selection : selection.slice(0, 1));
-  const visible = loading
-    ? []
-    : options.filter(
-        (o) =>
-          !searchable ||
-          o.label
-            .toLocaleLowerCase()
-            .includes(query.trim().toLocaleLowerCase()),
-      );
-  const enabled = visible.flatMap((o, i) => (o.disabled ? [] : [i]));
-  const active = enabled.includes(cursor)
-    ? cursor
-    : (enabled.find((i) => selected.has(visible[i]!.value)) ??
-      enabled[0] ??
-      -1);
-  const all =
-      enabled.length > 0 &&
-      enabled.every((i) => selected.has(visible[i]!.value)),
-    some = enabled.some((i) => selected.has(visible[i]!.value));
+  const selection = useMemo(
+    () => (value === undefined ? chosen : values(value)),
+    [value, chosen],
+  );
+  const selected = useMemo(
+    () => new Set(multiple ? selection : selection.slice(0, 1)),
+    [multiple, selection],
+  );
+  const term = searchable ? query.trim().toLocaleLowerCase() : '';
+  const visible = useMemo(
+    () =>
+      loading
+        ? []
+        : !term
+          ? options
+          : options.filter((o) => o.label.toLocaleLowerCase().includes(term)),
+    [loading, options, term],
+  );
+  const enabled = useMemo(
+    () => visible.flatMap((o, i) => (o.disabled ? [] : [i])),
+    [visible],
+  );
+  const { all, some, first } = useMemo(() => {
+    let first = -1,
+      count = 0;
+    for (const i of enabled)
+      if (selected.has(visible[i]!.value)) {
+        if (first < 0) first = i;
+        count++;
+      }
+    return {
+      all: count > 0 && count === enabled.length,
+      some: count > 0,
+      first,
+    };
+  }, [visible, selected, enabled]);
+  const active =
+    visible[cursor] && !visible[cursor].disabled
+      ? cursor
+      : first >= 0
+        ? first
+        : (enabled[0] ?? -1);
+  const nativeOptions = useMemo(
+    () =>
+      options.map((o) => (
+        <option key={o.value} value={o.value} disabled={o.disabled}>
+          {o.label}
+        </option>
+      )),
+    [options],
+  );
+  const announcement = useMemo(
+    () =>
+      options
+        .filter((o) => selected.has(o.value))
+        .map((o) => o.label)
+        .join(', '),
+    [options, selected],
+  );
   const windowed = useOptionWindow<HTMLDivElement>(
     !!virtualScroll && !groupBy,
     visible.length,
@@ -397,10 +436,7 @@ export function Listbox({
         </p>
       )}
       <span className="neu-listbox__live" aria-live="polite" aria-atomic="true">
-        {options
-          .filter((o) => selected.has(o.value))
-          .map((o) => o.label)
-          .join(', ')}
+        {announcement}
       </span>
       <select
         {...native}
@@ -428,11 +464,7 @@ export function Listbox({
         {!multiple && !options.some((o) => o.value === '') && (
           <option value="" disabled />
         )}
-        {options.map((o) => (
-          <option key={o.value} value={o.value} disabled={o.disabled}>
-            {o.label}
-          </option>
-        ))}
+        {nativeOptions}
       </select>
     </div>
   );

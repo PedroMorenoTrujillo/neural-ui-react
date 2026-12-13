@@ -12,6 +12,7 @@ type ModalFrameProps = Pick<
   describedBy?: string;
   label?: string;
   dismissOnBackdrop?: boolean;
+  closeOnEscape?: boolean;
 };
 export function ModalFrame({
   open,
@@ -24,6 +25,7 @@ export function ModalFrame({
   describedBy,
   label,
   dismissOnBackdrop,
+  closeOnEscape = true,
 }: ModalFrameProps) {
   const node = useRef<HTMLDialogElement>(null);
 
@@ -86,7 +88,7 @@ export function ModalFrame({
       aria-describedby={describedBy}
       onCancel={(event) => {
         event.preventDefault();
-        onOpenChange(false);
+        if (closeOnEscape) onOpenChange(false);
       }}
       onClose={() => {
         if (open && !node.current?.open) onOpenChange(false);

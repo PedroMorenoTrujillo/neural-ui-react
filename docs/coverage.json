@@ -4549,6 +4549,11 @@
         "type": "((open: boolean) => void)"
       },
       {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "iconOnly",
         "required": false,
         "type": "boolean"
@@ -4559,7 +4564,9 @@
         "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "menu",
@@ -6514,11 +6521,6 @@
         "type": "ReactNode"
       },
       {
-        "name": "size",
-        "required": false,
-        "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\""
-      },
-      {
         "name": "className",
         "required": false,
         "type": "string"
@@ -6549,49 +6551,22 @@
         "type": "string"
       },
       {
-        "name": "responsive",
-        "required": false,
-        "type": "boolean"
-      },
-      {
-        "name": "maximizable",
-        "required": false,
-        "type": "boolean"
-      },
-      {
-        "name": "resizable",
-        "required": false,
-        "type": "boolean"
-      },
-      {
-        "name": "resizeLabel",
-        "required": false,
-        "type": "string"
-      },
-      {
-        "name": "maximizeLabel",
-        "required": false,
-        "type": "string"
-      },
-      {
-        "name": "restoreLabel",
-        "required": false,
-        "type": "string"
-      },
-      {
-        "name": "layout",
-        "required": false,
-        "type": "\"auto\" | \"viewport\""
-      },
-      {
         "name": "side",
         "required": false,
         "type": "\"start\" | \"end\""
+      },
+      {
+        "name": "closeOnEscape",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "hideHeader",
+        "required": false,
+        "type": "boolean"
       }
     ],
     "variants": [
-      "size",
-      "layout",
       "side"
     ]
   },

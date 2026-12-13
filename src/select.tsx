@@ -1,4 +1,5 @@
 'use client';
+import { useMemo } from 'react';
 import { useOptionWindow } from './option-window.js';
 import {
   Fragment,
@@ -191,7 +192,7 @@ function Chips({
     observer.observe(el);
     for (const child of box.children) observer.observe(child);
     return () => observer.disconnect();
-  }, [items]);
+  }, [items, locked]);
   return (
     <>
       <span
@@ -295,16 +296,16 @@ export function Select(props: SelectProps | MultiSelectProps) {
     panel = uid + '-panel',
     control = useRef<HTMLDivElement>(null),
     search = useRef<HTMLInputElement>(null);
+  const single = props.multiple ? undefined : props.value;
+  const controlled = useMemo(
+    () => (single === undefined ? undefined : single ? [single] : []),
+    [single],
+  );
   const [values, set] = useValue<readonly string[]>(
     props.multiple
       ? props
       : {
-          value:
-            props.value === undefined
-              ? undefined
-              : props.value
-                ? [props.value]
-                : [],
+          value: controlled,
           defaultValue: props.defaultValue ? [props.defaultValue] : [],
           onValueChange: (arr) => props.onValueChange?.(arr[0] ?? ''),
         },
@@ -314,23 +315,45 @@ export function Select(props: SelectProps | MultiSelectProps) {
     [active, move] = useState(-1),
     [above, flip] = useState(false),
     [query, filter] = useState('');
-  const selected = new Set(values),
-    items = options.filter((o) => selected.has(o.value)),
+  const selected = useMemo(() => new Set(values), [values]),
+    items = useMemo(
+      () => options.filter((o) => selected.has(o.value)),
+      [options, selected],
+    ),
     locked = !!(disabled || readOnly),
     invalid = !!error || !!(required && !values.length),
     open = shown && !locked;
   const term = searchable ? query.trim().toLocaleLowerCase() : '';
-  const entries = loading
-    ? []
-    : term
-      ? options.filter((o) => o.label.toLocaleLowerCase().includes(term))
-      : options;
-  const enabled = entries.flatMap((o, i) => (o.disabled ? [] : [i])),
-    index = enabled.includes(active) ? active : (enabled[0] ?? -1);
-  const scoped = enabled.map((i) => entries[i]!.value),
-    all = scoped.length > 0 && scoped.every((v) => selected.has(v)),
-    mixed = !all && scoped.some((v) => selected.has(v));
-  const virtual = !!virtualScroll && !entries.some((o) => o.group),
+
+  const { entries, enabled, scoped, grouped } = useMemo(() => {
+    const entries = loading
+      ? []
+      : term
+        ? options.filter((o) => o.label.toLocaleLowerCase().includes(term))
+        : options;
+    const enabled: number[] = [],
+      scoped: string[] = [];
+    let grouped = false;
+    entries.forEach((o, i) => {
+      if (o.group) grouped = true;
+      if (!o.disabled) {
+        enabled.push(i);
+        scoped.push(o.value);
+      }
+    });
+    return { entries, enabled, scoped, grouped };
+  }, [options, term, loading]);
+  const index =
+    entries[active] && !entries[active].disabled ? active : (enabled[0] ?? -1);
+  const [all, mixed] = useMemo(() => {
+    let count = 0;
+    for (const value of scoped) if (selected.has(value)) count++;
+    return [
+      count > 0 && count === scoped.length,
+      count > 0 && count < scoped.length,
+    ];
+  }, [scoped, selected]);
+  const virtual = !!virtualScroll && !grouped,
     win = useOptionWindow<HTMLDivElement>(
       open && virtual,
       open ? entries.length : 0,
@@ -570,12 +593,12 @@ export function Select(props: SelectProps | MultiSelectProps) {
               ...(above ? { bottom: '100%' } : { top: '100%' }),
             }}
             onMouseDown={(e) => {
-              if (
-                !(e.target as Element).closest(
-                  'button,input,textarea,select,a,[tabindex]',
-                )
-              )
-                e.preventDefault();
+              // An ancestor outside the panel (e.g. main[tabindex="-1"])
+              // must not take focus and close the list before the click.
+              const interactive = (e.target as Element).closest(
+                'button,input,textarea,select,a,[tabindex]',
+              );
+              if (!e.currentTarget.contains(interactive)) e.preventDefault();
             }}
           >
             {header && <div className="neu-select__header">{header}</div>}
