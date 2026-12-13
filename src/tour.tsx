@@ -1,6 +1,14 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, type ReactNode, type RefObject } from 'react';
 import { Dialog } from './dialog.js';
+import { Button } from './button.js';
+import { useValue } from './use-value.js';
+export type TourStep = {
+  title: string;
+  text: ReactNode;
+  target?: RefObject<HTMLElement | null>;
+  action?: { label: string; run: () => void };
+};
 export function Tour({
   label,
   steps,
@@ -8,52 +16,101 @@ export function Tour({
   previous = 'Back',
   done = 'Finish',
   closeLabel,
+  step,
+  defaultStep,
+  onStepChange,
+  onComplete,
+  onDismiss,
+  disabled = false,
 }: {
   label: string;
-  steps: readonly { title: string; text: string }[];
+  steps: readonly TourStep[];
   next?: string;
   previous?: string;
   done?: string;
   closeLabel?: string;
+  step?: number;
+  defaultStep?: number;
+  onStepChange?: (step: number) => void;
+  onComplete?: () => void;
+  onDismiss?: () => void;
+  disabled?: boolean;
 }) {
-  const [index, set] = useState(-1),
-    step = steps[index];
+  const [index, set] = useValue(
+    { value: step, defaultValue: defaultStep, onValueChange: onStepChange },
+    -1,
+  );
+  const current = steps[index],
+    target = current?.target;
+  useEffect(() => {
+    const node = target?.current;
+    if (!node) return;
+    node.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    const before = node.getAttribute('data-neu-tour');
+    node.setAttribute('data-neu-tour', 'active');
+    return () => {
+      if (before === null) node.removeAttribute('data-neu-tour');
+      else node.setAttribute('data-neu-tour', before);
+    };
+  }, [target, index]);
+  function advance() {
+    if (index === steps.length - 1) {
+      set(-1);
+      onComplete?.();
+    } else set(index + 1);
+  }
   return (
     <>
-      <button
-        className="neu-action"
-        type="button"
-        disabled={!steps.length}
-        onClick={() => set(0)}
-      >
+      <Button disabled={disabled || !steps.length} onClick={() => set(0)}>
         {label}
-      </button>
+      </Button>
       <Dialog
-        title={step?.title ?? label}
-        open={!!step}
+        size="sm"
+        title={current?.title ?? label}
+        open={!!current}
         closeLabel={closeLabel}
-        onOpenChange={() => set(-1)}
+        onOpenChange={(open) => {
+          if (!open) {
+            set(-1);
+            onDismiss?.();
+          }
+        }}
         footer={
           <>
-            <button
-              type="button"
-              className="neu-action"
+            <Button
+              variant="outline"
               disabled={index <= 0}
               onClick={() => set(index - 1)}
             >
               {previous}
-            </button>
-            <button
-              type="button"
-              className="neu-action"
-              onClick={() => set(index + 1 === steps.length ? -1 : index + 1)}
-            >
-              {index + 1 === steps.length ? done : next}
-            </button>
+            </Button>
+            <Button onClick={advance}>
+              {index === steps.length - 1 ? done : next}
+            </Button>
           </>
         }
       >
-        <p aria-live="polite">{step?.text}</p>
+        <div aria-live="polite" aria-atomic="true">
+          {current && (
+            <>
+              <span>
+                {index + 1} / {steps.length}
+              </span>
+              <p>{current.text}</p>
+            </>
+          )}
+        </div>
+        {current?.action && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              current.action?.run();
+              advance();
+            }}
+          >
+            {current.action.label}
+          </Button>
+        )}
       </Dialog>
     </>
   );

@@ -80,3 +80,8 @@
     border-inline-start: 3px solid Highlight;
   }
 }
+
+[data-neu-tour='active'] {
+  outline: 3px solid var(--neu-primary);
+  outline-offset: 3px;
+}

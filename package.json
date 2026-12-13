@@ -548,6 +548,7 @@
     "./styles/pagination.css": "./dist/pagination.css",
     "./styles/panel.css": "./dist/panel.css",
     "./styles/password.css": "./dist/password.css",
+    "./styles/pdf-viewer.css": "./dist/pdf-viewer.css",
     "./styles/phone-input.css": "./dist/phone-input.css",
     "./styles/pick-list.css": "./dist/pick-list.css",
     "./styles/popover.css": "./dist/popover.css",
@@ -596,6 +597,7 @@
   },
   "dependencies": {
     "@zxing/library": "^0.21.3",
+    "pdfjs-dist": "6.5.438",
     "qrcode-generator": "^2.0.4",
     "read-excel-file": "9.3.26"
   }

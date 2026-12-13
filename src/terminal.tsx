@@ -3,8 +3,16 @@ import { useState } from 'react';
 export function Terminal({
   label,
   onCommand,
+  prompt = '>',
+  welcome,
+  disabled = false,
+  readOnly = false,
 }: {
   label: string;
+  prompt?: string;
+  welcome?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
   onCommand: (command: string) => string;
 }) {
   const [history, set] = useState<string[]>([]),
@@ -17,24 +25,27 @@ export function Terminal({
       className="neu-terminal"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!text.trim()) return;
-        set([...history, '> ' + text, onCommand(text)]);
+        if (disabled || readOnly || !text.trim()) return;
+        set([...history, prompt + ' ' + text, onCommand(text)]);
         remember((prev) => [...prev, text]);
         seek(null);
         preserve('');
         edit('');
       }}
     >
+      {welcome && <p className="neu-terminal__welcome">{welcome}</p>}
       <pre role="log" className="neu-terminal__transcript">
         {history.join('\n')}
       </pre>
       <div className="neu-terminal__input-row">
         <span aria-hidden="true" className="neu-terminal__prompt">
-          &gt;
+          {prompt}
         </span>
         <input
           className="neu-terminal__input"
           autoComplete="off"
+          disabled={disabled}
+          readOnly={readOnly}
           aria-label={label}
           value={text}
           onChange={(e) => {
@@ -43,6 +54,8 @@ export function Terminal({
           }}
           onKeyDown={(e) => {
             if (
+              disabled ||
+              readOnly ||
               e.nativeEvent.isComposing ||
               !commands.length ||
               !['ArrowUp', 'ArrowDown'].includes(e.key)

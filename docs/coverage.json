@@ -4197,13 +4197,43 @@
     ],
     "api": [
       {
-        "name": "src",
+        "name": "title",
         "required": true,
         "type": "string"
       },
       {
-        "name": "title",
-        "required": true,
+        "name": "filename",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "locale",
+        "required": false,
+        "type": "\"es\" | \"en\""
+      },
+      {
+        "name": "onPageChange",
+        "required": false,
+        "type": "((page: number) => void)"
+      },
+      {
+        "name": "onLoadError",
+        "required": false,
+        "type": "((error: Error) => void)"
+      },
+      {
+        "name": "src",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "source",
+        "required": false,
+        "type": "Blob | Uint8Array<ArrayBufferLike>"
+      },
+      {
+        "name": "workerSrc",
+        "required": false,
         "type": "string"
       },
       {
@@ -4212,7 +4242,9 @@
         "type": "number"
       }
     ],
-    "variants": []
+    "variants": [
+      "locale"
+    ]
   },
   {
     "slug": "phone-input",
@@ -4996,9 +5028,36 @@
         "name": "target",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "container",
+        "required": false,
+        "type": "RefObject<HTMLElement | null>"
+      },
+      {
+        "name": "threshold",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "behavior",
+        "required": false,
+        "type": "ScrollBehavior"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "onReturn",
+        "required": false,
+        "type": "(() => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "select",
@@ -6012,12 +6071,34 @@
         "type": "string"
       },
       {
+        "name": "prompt",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "welcome",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "onCommand",
         "required": true,
         "type": "(command: string) => string"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "textarea",
@@ -6360,7 +6441,7 @@
       {
         "name": "steps",
         "required": true,
-        "type": "readonly { title: string; text: string; }[]"
+        "type": "readonly TourStep[]"
       },
       {
         "name": "next",
@@ -6381,9 +6462,41 @@
         "name": "closeLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "step",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultStep",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onStepChange",
+        "required": false,
+        "type": "((step: number) => void)"
+      },
+      {
+        "name": "onComplete",
+        "required": false,
+        "type": "(() => void)"
+      },
+      {
+        "name": "onDismiss",
+        "required": false,
+        "type": "(() => void)"
+      },
+      {
+        "name": "disabled",
+        "required": false,
+        "type": "boolean"
       }
     ],
-    "variants": []
+    "variants": [
+      "disabled"
+    ]
   },
   {
     "slug": "tree",
@@ -6884,6 +6997,21 @@
         "name": "children",
         "required": true,
         "type": "ReactNode"
+      },
+      {
+        "name": "spacing",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "rotation",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "opacity",
+        "required": false,
+        "type": "number"
       }
     ],
     "variants": []

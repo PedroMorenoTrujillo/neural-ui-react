@@ -3,6 +3,10 @@ import { createContext, useContext, type ReactNode } from 'react';
 export type IconResolver = (key: string, size: number) => ReactNode;
 export const IconProvider = createContext<IconResolver | undefined>(undefined);
 const paths: Record<string, string> = {
+  download: 'M12 3v13m-6-6 6 6 6-6M3 16v5h18v-5',
+  print: 'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z',
+  search: 'M18 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 5 6',
+  minus: 'M5 12h14',
   upload: 'M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6',
   bookmark: 'M6 4h12v17l-6-4-6 4z',
   share: 'M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2',
