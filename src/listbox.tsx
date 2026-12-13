@@ -149,6 +149,7 @@ export function Listbox({
     !!virtualScroll && !groupBy,
     visible.length,
     active,
+    Number.isFinite(size) ? Math.max(8, Math.ceil(size ?? 8)) : 8,
   );
   const buffer = useRef({ key: '', time: 0 });
   useEffect(() => {
@@ -283,13 +284,13 @@ export function Listbox({
         aria-disabled={disabled}
         aria-busy={loading}
         style={{
+          ...windowed.viewport.style,
           maxHeight:
             size === undefined
               ? '18rem'
               : 'calc(' +
                 Math.max(2, size) +
                 ' * (1lh + 1.25rem) + 0.75rem + 2px)',
-          ...windowed.viewport.style,
         }}
         onClick={onClick}
         onKeyUp={onKeyUp}

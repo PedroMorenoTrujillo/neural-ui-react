@@ -103,6 +103,11 @@
   background: var(--neu-surface-2, #f1f5f9);
   font-weight: 700;
 }
+.neu-dock__icon {
+  display: inline-flex;
+  line-height: 1;
+}
+
 .neu-dock__badge {
   position: absolute;
   inset-block-start: 0.1rem;

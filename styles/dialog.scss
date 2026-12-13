@@ -382,7 +382,7 @@
 }
 
 // Footer inyectado con .neu-dialog__footer
-[neu-dialog-footer] {
+.neu-dialog__footer {
   display: flex;
   align-items: center;
   justify-content: flex-end;
