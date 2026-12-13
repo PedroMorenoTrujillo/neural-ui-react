@@ -341,7 +341,7 @@
 }
 
 .neu-autocomplete__error {
-  color: var(--neu-error, #dc2626);
+  color: var(--neu-error-text, var(--neu-error, #dc2626));
 }
 
 .neu-autocomplete__sr-status {

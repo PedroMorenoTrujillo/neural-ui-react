@@ -34,6 +34,12 @@ const glyph = {
 export type RichTextEditorProps = {
   label: string;
   initialText?: string;
+  required?: boolean;
+  invalid?: boolean;
+  variablesLabel?: string;
+  variablesAriaLabel?: string;
+  maxPastedImageBytes?: number;
+  onImageRejected?: (file: File) => void;
   minHeight?: React.CSSProperties['minHeight'];
   hint?: string;
   error?: string;
@@ -51,6 +57,12 @@ export type RichTextEditorProps = {
   onHtmlChange?: (html: string) => void;
 };
 export function RichTextEditor({
+  required,
+  invalid,
+  variablesLabel,
+  variablesAriaLabel,
+  maxPastedImageBytes = 0,
+  onImageRejected,
   label,
   initialText,
   minHeight,
@@ -94,7 +106,7 @@ export function RichTextEditor({
     onTextChange?.(el.innerText);
     onHtmlChange?.(el.innerHTML);
   }
-  function perform(action: Action | 'insert', value = '') {
+  function perform(action: Action | 'insert' | 'image', value = '') {
     const el = ref.current,
       sel = window.getSelection();
     if (!el || !sel || !editable) return;
@@ -111,7 +123,13 @@ export function RichTextEditor({
     }
     const valueText = r.toString();
     const content = document.createDocumentFragment();
-    if (action === 'insert' || action === 'clear') {
+    if (action === 'image') {
+      const img = document.createElement('img');
+      img.src = value;
+      img.alt = '';
+      img.style.maxWidth = '100%';
+      content.append(img);
+    } else if (action === 'insert' || action === 'clear') {
       if (action === 'clear' && r.collapsed) r.selectNodeContents(el);
       content.append(
         document.createTextNode(action === 'insert' ? value : r.toString()),
@@ -158,7 +176,7 @@ export function RichTextEditor({
     r.insertNode(content);
     el.focus();
     const next = document.createRange();
-    if (action === 'insert') {
+    if (action === 'insert' || action === 'image') {
       next.setStartAfter(target);
       next.collapse(true);
     } else {
@@ -248,9 +266,15 @@ export function RichTextEditor({
             ))}
           </div>
           {variables.length > 0 && (
-            <div className="neu-rich-text-editor__variables">
+            <div
+              className="neu-rich-text-editor__variables"
+              role="group"
+              aria-label={
+                variablesAriaLabel || variablesLabel || text.variables
+              }
+            >
               <span className="neu-rich-text-editor__variables-label">
-                {text.variables}
+                {variablesLabel || text.variables}
               </span>
               {variables.map((name) => (
                 <button
@@ -316,7 +340,8 @@ export function RichTextEditor({
             suppressContentEditableWarning
             role="textbox"
             aria-multiline="true"
-            aria-invalid={error ? true : undefined}
+            aria-invalid={error ? true : invalid}
+            aria-required={required}
             aria-describedby={error || hint ? id + '-help' : undefined}
             aria-labelledby={id}
             aria-readonly={readOnly}
@@ -324,6 +349,34 @@ export function RichTextEditor({
             onPaste={(e) => {
               e.preventDefault();
               remember();
+              const file = e.clipboardData.files[0];
+              if (file && file.type.startsWith('image/')) {
+                if (
+                  !editable ||
+                  !(file.size <= maxPastedImageBytes) ||
+                  !/^image\/(jpeg|png|gif|webp)$/.test(file.type)
+                ) {
+                  onImageRejected?.(file);
+                  return;
+                }
+                const reader = new FileReader();
+                const target = ref.current,
+                  range = last.current?.cloneRange();
+                reader.onload = () => {
+                  if (
+                    target?.isContentEditable &&
+                    target === ref.current &&
+                    typeof reader.result === 'string' &&
+                    document.activeElement === target
+                  ) {
+                    if (range) last.current = range;
+                    perform('image', reader.result);
+                  }
+                };
+                reader.onerror = () => onImageRejected?.(file);
+                reader.readAsDataURL(file);
+                return;
+              }
               perform('insert', e.clipboardData.getData('text/plain'));
             }}
             onDrop={(e) => e.preventDefault()}

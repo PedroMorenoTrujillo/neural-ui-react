@@ -48,7 +48,7 @@ select.neu-listbox__options {
   resize: vertical;
 }
 :where(.neu-stack) [role='alert'] {
-  color: var(--neu-error);
+  color: var(--neu-error-text, var(--neu-error));
 }
 @media (prefers-reduced-motion: reduce) {
   .neu-switch__track,

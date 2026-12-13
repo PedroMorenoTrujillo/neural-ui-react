@@ -90,7 +90,7 @@ neu-kanban {
 
 .neu-kanban__wip--alert {
   background: color-mix(in srgb, var(--neu-error) 12%, var(--neu-surface-2) 88%);
-  color: var(--neu-error);
+  color: var(--neu-error-text, var(--neu-error));
 }
 
 .neu-kanban__list {
@@ -116,7 +116,7 @@ neu-kanban {
   padding: var(--neu-space-4);
   border: 1px solid var(--neu-error);
   border-radius: var(--neu-radius);
-  color: var(--neu-error);
+  color: var(--neu-error-text, var(--neu-error));
 }
 
 .neu-kanban__sr-only {

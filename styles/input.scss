@@ -172,7 +172,7 @@ $label-font-floating: 12px;
   }
 
   .neu-input__wrapper--error & {
-    color: var(--neu-error);
+    color: var(--neu-error-text, var(--neu-error));
   }
 
   // En wrapper deshabilitado, usar color de fondo correcto

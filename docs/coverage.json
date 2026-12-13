@@ -1314,6 +1314,26 @@
         "type": "[string, string]"
       },
       {
+        "name": "breadcrumbLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "rootLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "label",
         "required": false,
         "type": "string"
@@ -1608,6 +1628,16 @@
         "type": "boolean"
       },
       {
+        "name": "defaultMode",
+        "required": false,
+        "type": "\"HEX\" | \"RGB\" | \"HSV\""
+      },
+      {
+        "name": "showChannels",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "hint",
         "required": false,
         "type": "string"
@@ -1654,6 +1684,7 @@
       }
     ],
     "variants": [
+      "defaultMode",
       "locale"
     ]
   },
@@ -4383,6 +4414,141 @@
         "type": "string"
       },
       {
+        "name": "inputId",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "autoComplete",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "autoFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "tabIndex",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "ariaLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "describedBy",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "labelledBy",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "ariaRequired",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "allowDuplicates",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "addOnBlur",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "autoOptionFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "completeOnFocus",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "focusOnHover",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "loading",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "minLength",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "maxLength",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "minQueryLength",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "delay",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "scrollHeight",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "title",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "variant",
+        "required": false,
+        "type": "\"outline\" | \"solid\""
+      },
+      {
+        "name": "fluid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "size",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "placeholder",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "removeLabel",
         "required": false,
         "type": "string"
@@ -4429,6 +4595,9 @@
       }
     ],
     "variants": [
+      "loading",
+      "variant",
+      "size",
       "disabled"
     ]
   },
@@ -6696,6 +6865,36 @@
         "name": "initialText",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "required",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "variablesLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "variablesAriaLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "maxPastedImageBytes",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onImageRejected",
+        "required": false,
+        "type": "((file: File) => void)"
       },
       {
         "name": "minHeight",

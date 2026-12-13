@@ -14,6 +14,8 @@ export type ColorPickerProps = Omit<
 > & {
   label: string;
   hideLabel?: boolean;
+  defaultMode?: 'HEX' | 'RGB' | 'HSV';
+  showChannels?: boolean;
   hint?: string;
   error?: string;
   swatches?: readonly string[];
@@ -61,6 +63,8 @@ function fromHSV(h: number, s: number, v: number) {
 export function ColorPicker({
   label,
   hideLabel,
+  defaultMode = 'HEX',
+  showChannels = true,
   hint,
   error,
   id,
@@ -85,7 +89,7 @@ export function ColorPicker({
   const [open, set] = useState(false),
     [color, change] = useState(String(props.defaultValue ?? '#000000')),
     [lastHue, hueChange] = useState(0),
-    [mode, format] = useState<'HEX' | 'RGB' | 'HSV'>('HEX'),
+    [mode, format] = useState<'HEX' | 'RGB' | 'HSV'>(defaultMode),
     [draft, edit] = useState<string | null>(null);
   const raw = String(props.value ?? color),
     value = valid(raw) ? raw : '#000000';
@@ -199,7 +203,13 @@ export function ColorPicker({
       <button
         type="button"
         className="neu-cp__trigger"
-        aria-label={hideLabel ? label + ' ' + displayValue : undefined}
+        aria-label={
+          hideLabel
+            ? (props['aria-label'] || label) + ' ' + displayValue
+            : undefined
+        }
+        aria-labelledby={props['aria-labelledby']}
+        aria-invalid={props['aria-invalid'] || !!error}
         aria-describedby={help}
         ref={trigger}
         aria-haspopup="dialog"
@@ -401,7 +411,7 @@ export function ColorPicker({
               </button>
             ))}
           </div>
-          {mode !== 'HEX' && (
+          {showChannels && mode !== 'HEX' && (
             <div className="neu-cp__channels" role="group" aria-label={mode}>
               {[...mode].map((c, i) => {
                 const values =

@@ -1,9 +1,36 @@
 'use client';
-import { Fragment, useId, useState, useRef } from 'react';
+import { useEffect, Fragment, useId, useState, useRef } from 'react';
 import { useValue } from './use-value.js';
 import { cx, type State } from './shared.js';
 export type InputTagsProps = State<readonly string[]> & {
   label: string;
+  inputId?: string;
+  name?: string;
+  autoComplete?: string;
+  autoFocus?: boolean;
+  tabIndex?: number;
+  ariaLabel?: string;
+  describedBy?: string;
+  labelledBy?: string;
+  ariaRequired?: boolean;
+  required?: boolean;
+  invalid?: boolean;
+  allowDuplicates?: boolean;
+  addOnBlur?: boolean;
+  autoOptionFocus?: boolean;
+  completeOnFocus?: boolean;
+  focusOnHover?: boolean;
+  loading?: boolean;
+  minLength?: number;
+  maxLength?: number;
+  minQueryLength?: number;
+  delay?: number;
+  scrollHeight?: string;
+  title?: string;
+  variant?: 'outline' | 'solid';
+  fluid?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  placeholder?: string;
   removeLabel?: string;
   suggestions?: readonly string[];
   groupBy?: (item: string) => string;
@@ -16,6 +43,33 @@ export type InputTagsProps = State<readonly string[]> & {
 };
 export function InputTags({
   label,
+  inputId,
+  name,
+  autoComplete = 'off',
+  autoFocus,
+  tabIndex,
+  ariaLabel,
+  describedBy,
+  labelledBy,
+  ariaRequired,
+  required,
+  invalid,
+  allowDuplicates,
+  addOnBlur,
+  autoOptionFocus,
+  completeOnFocus,
+  focusOnHover = true,
+  loading,
+  minLength = 1,
+  maxLength,
+  minQueryLength = 1,
+  delay = 0,
+  scrollHeight = '200px',
+  title,
+  variant = 'outline',
+  fluid = true,
+  size = 'md',
+  placeholder,
   removeLabel = 'Remove',
   suggestions = [],
   groupBy,
@@ -31,29 +85,53 @@ export function InputTags({
   const [text, edit] = useState(''),
     [dismiss, hide] = useState(false),
     [cursor, highlight] = useState(-1);
-  const id = useId(),
+  const uid = useId(),
+    id = inputId || uid,
     input = useRef<HTMLInputElement>(null),
     fixed = disabled || readOnly;
+  const [settled, settle] = useState(''),
+    [focused, focus] = useState(false);
+  useEffect(() => {
+    if (!delay) return;
+    const timer = setTimeout(() => settle(text), delay);
+    return () => clearTimeout(timer);
+  }, [text, delay]);
+  const ready =
+    (!delay || settled === text) &&
+    focused &&
+    ((completeOnFocus && !text) || text.trim().length >= minQueryLength);
   const matches =
-    fixed || dismiss || !text.trim() || items.length >= maxTags
+    fixed || loading || dismiss || !ready || items.length >= maxTags
       ? []
       : suggestions.filter(
           (s) =>
-            !items.includes(s) &&
+            (allowDuplicates || !items.includes(s)) &&
             s.toLowerCase().startsWith(text.trim().toLowerCase()),
         );
   const visible =
     !fixed &&
     !dismiss &&
-    !!text.trim() &&
+    ready &&
     items.length < maxTags &&
     suggestions.length > 0;
+  const active =
+    cursor >= 0 && cursor < matches.length
+      ? cursor
+      : autoOptionFocus && matches.length
+        ? 0
+        : -1;
+  useEffect(() => {
+    if (visible && active >= 0)
+      document
+        .getElementById(id + '-choice-' + active)
+        ?.scrollIntoView({ block: 'nearest' });
+  }, [visible, active, id]);
   function remove(i: number) {
     if (fixed) return;
     set(items.filter((_, index) => index !== i));
     input.current?.focus();
   }
-  function add(values: string[], paste = false) {
+  function add(values: string[], paste = false, refocus = true) {
     if (fixed) return;
     const added: string[] = [],
       skipped: string[] = [];
@@ -62,8 +140,9 @@ export function InputTags({
       if (!item) continue;
       if (
         items.length + added.length >= maxTags ||
-        items.includes(item) ||
-        added.includes(item)
+        item.length < minLength ||
+        (maxLength !== undefined && item.length > maxLength) ||
+        (!allowDuplicates && (items.includes(item) || added.includes(item)))
       )
         skipped.push(item);
       else added.push(item);
@@ -73,22 +152,37 @@ export function InputTags({
     edit('');
     highlight(-1);
     hide(true);
-    input.current?.focus();
+    if (refocus) input.current?.focus();
   }
   return (
     <div
       className={cx(
         'neu-input-tags',
-        'neu-input-tags--fluid',
+        fluid && 'neu-input-tags--fluid',
+        'neu-input-tags--' + variant,
+        'neu-input-tags--size-' + size,
+        invalid && 'neu-input-tags--invalid',
         disabled && 'neu-input-tags--disabled',
       )}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
+          if (addOnBlur && text.trim()) add([text], false, false);
+          focus(false);
           hide(true);
           highlight(-1);
         }
       }}
     >
+      {name &&
+        items.map((value, i) => (
+          <input
+            type="hidden"
+            name={name}
+            value={value}
+            disabled={disabled}
+            key={i}
+          />
+        ))}
       <label className="neu-input-tags__label" htmlFor={id}>
         {label}
       </label>
@@ -127,8 +221,29 @@ export function InputTags({
           ref={input}
           disabled={disabled}
           readOnly={readOnly}
-          autoComplete="off"
-          aria-describedby={id + '-summary' + (hint ? ' ' + id + '-hint' : '')}
+          autoComplete={autoComplete}
+          autoFocus={autoFocus}
+          tabIndex={tabIndex}
+          maxLength={maxLength}
+          minLength={minLength}
+          placeholder={placeholder}
+          title={title}
+          aria-label={ariaLabel || undefined}
+          aria-labelledby={labelledBy || undefined}
+          aria-busy={loading}
+          aria-required={required || ariaRequired}
+          required={required && !items.length}
+          aria-invalid={invalid}
+          onFocus={() => {
+            focus(true);
+            if (completeOnFocus) hide(false);
+          }}
+          aria-describedby={
+            (describedBy ? describedBy + ' ' : '') +
+            id +
+            '-summary' +
+            (hint ? ' ' + id + '-hint' : '')
+          }
           aria-controls={visible ? id + '-choices' : undefined}
           onChange={(e) => {
             hide(false);
@@ -161,18 +276,18 @@ export function InputTags({
             ) {
               e.preventDefault();
               highlight(
-                cursor < 0
+                active < 0
                   ? e.key === 'ArrowDown'
                     ? 0
                     : matches.length - 1
-                  : (cursor +
+                  : (active +
                       (e.key === 'ArrowDown' ? 1 : -1) +
                       matches.length) %
                       matches.length,
               );
             } else if (e.key === 'Enter' || e.key === ',') {
               e.preventDefault();
-              add([matches[cursor] ?? text]);
+              add([matches[active] ?? text]);
             } else if (!text && e.key === 'Backspace' && items.length) {
               e.preventDefault();
               remove(items.length - 1);
@@ -191,11 +306,12 @@ export function InputTags({
         id={id + '-summary'}
         aria-live="polite"
       >
-        {matches[cursor] ?? items.join(', ')}
+        {matches[active] ?? items.join(', ')}
       </span>
       {visible && (
         <div
           className="neu-input-tags__panel"
+          style={{ maxHeight: scrollHeight, overflowY: 'auto' }}
           id={id + '-choices'}
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
@@ -205,7 +321,7 @@ export function InputTags({
             }
           }}
         >
-          {!matches.length && (
+          {!matches.length && !loading && (
             <div className="neu-input-tags__empty" role="status">
               {emptyLabel}
             </div>
@@ -224,8 +340,13 @@ export function InputTags({
                   key={s}
                   className={cx(
                     'neu-input-tags__option',
-                    cursor === i && 'neu-input-tags__option--active',
+                    active === i && 'neu-input-tags__option--active',
                   )}
+                  id={id + '-choice-' + i}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseEnter={() => {
+                    if (focusOnHover) highlight(i);
+                  }}
                   onClick={() => add([s])}
                 >
                   {s}

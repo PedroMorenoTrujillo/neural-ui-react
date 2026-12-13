@@ -407,7 +407,7 @@
 
 .neu-cp__error {
   margin-top: -6px;
-  color: var(--neu-error, #b91c1c);
+  color: var(--neu-error-text, var(--neu-error, #b91c1c));
   font-size: 0.6875rem;
   line-height: 1.35;
 }

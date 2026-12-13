@@ -7,6 +7,10 @@ import type { State } from './shared.js';
 export type CascadeSelectProps = State<readonly [string, string]> & {
   groups: readonly (Option & { options: readonly Option[] })[];
   labels: [string, string];
+  breadcrumbLabel?: string;
+  rootLabel?: string;
+  required?: boolean;
+  invalid?: boolean;
   label?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -18,6 +22,10 @@ export type CascadeSelectProps = State<readonly [string, string]> & {
 };
 export function CascadeSelect({
   groups,
+  breadcrumbLabel,
+  rootLabel,
+  required,
+  invalid,
   labels,
   label = labels.join(' / '),
   placeholder = 'Select',
@@ -97,6 +105,8 @@ export function CascadeSelect({
           }
           id={id}
           role="combobox"
+          aria-required={required}
+          aria-invalid={invalid}
           ref={ref}
           aria-expanded={expanded}
           aria-controls={expanded ? id + '-list' : undefined}
@@ -220,7 +230,10 @@ export function CascadeSelect({
                 {group.label}
               </button>
             )}
-            <nav className="neu-cascade-select__breadcrumbs" aria-label={label}>
+            <nav
+              className="neu-cascade-select__breadcrumbs"
+              aria-label={breadcrumbLabel || label}
+            >
               <button
                 type="button"
                 tabIndex={-1}
@@ -232,7 +245,7 @@ export function CascadeSelect({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={back}
               >
-                {labels[0]}
+                {rootLabel || labels[0]}
               </button>
               {group && (
                 <>

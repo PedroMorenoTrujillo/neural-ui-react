@@ -199,7 +199,7 @@
 }
 
 .neu-rich-text-editor__error {
-  color: var(--neu-error);
+  color: var(--neu-error-text, var(--neu-error));
   font-weight: 600;
 }
 
