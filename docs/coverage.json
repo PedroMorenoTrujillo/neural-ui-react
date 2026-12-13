@@ -684,9 +684,56 @@
         "name": "next",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "todayLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "today",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "firstDayOfWeek",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "showHeader",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "events",
+        "required": false,
+        "type": "readonly CalendarEvent[]"
+      },
+      {
+        "name": "maxVisibleEvents",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onEventClick",
+        "required": false,
+        "type": "((event: CalendarEvent) => void)"
+      },
+      {
+        "name": "view",
+        "required": false,
+        "type": "\"month\" | \"week\" | \"day\""
+      },
+      {
+        "name": "onMonthChange",
+        "required": false,
+        "type": "((month: string) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "view"
+    ]
   },
   {
     "slug": "card",
@@ -2090,9 +2137,41 @@
         "name": "onOpen",
         "required": true,
         "type": "(file: FileEntry) => void"
+      },
+      {
+        "name": "readOnly",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "rootLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "folderId",
+        "required": false,
+        "type": "string | null"
+      },
+      {
+        "name": "onFolderChange",
+        "required": false,
+        "type": "((id: string | null) => void)"
+      },
+      {
+        "name": "onRequest",
+        "required": false,
+        "type": "((request: FileRequest) => void)"
+      },
+      {
+        "name": "locale",
+        "required": false,
+        "type": "\"es\" | \"en\""
       }
     ],
-    "variants": []
+    "variants": [
+      "locale"
+    ]
   },
   {
     "slug": "filter-bar",
@@ -5203,6 +5282,41 @@
     ],
     "api": [
       {
+        "name": "selection",
+        "required": false,
+        "type": "TableSelection<Row>"
+      },
+      {
+        "name": "expansion",
+        "required": false,
+        "type": "TableExpansion<Row>"
+      },
+      {
+        "name": "filter",
+        "required": false,
+        "type": "((row: Row) => boolean)"
+      },
+      {
+        "name": "page",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "defaultPage",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "onPageChange",
+        "required": false,
+        "type": "((page: number) => void)"
+      },
+      {
+        "name": "totalRows",
+        "required": false,
+        "type": "number"
+      },
+      {
         "name": "rows",
         "required": true,
         "type": "readonly Row[]"
@@ -5275,7 +5389,7 @@
       {
         "name": "labels",
         "required": false,
-        "type": "{ empty?: string; loading?: string; previous?: string; next?: string; pagination?: string; range?: (start: number, end: number, total: number) => string; }"
+        "type": "{ details?: string; empty?: string; loading?: string; previous?: string; next?: string; pagination?: string; range?: (start: number, end: number, total: number) => string; }"
       }
     ],
     "variants": [
@@ -5986,6 +6100,46 @@
         "name": "nodes",
         "required": true,
         "type": "readonly Branch[]"
+      },
+      {
+        "name": "clearable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "clearLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "searchable",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "searchPlaceholder",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "expandedKeys",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "defaultExpandedKeys",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "onExpandedKeysChange",
+        "required": false,
+        "type": "((keys: readonly string[]) => void)"
       }
     ],
     "variants": [

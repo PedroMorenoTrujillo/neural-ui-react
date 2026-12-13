@@ -1,18 +1,314 @@
-import { Select, type SelectProps } from './select.js';
+'use client';
+import { useState, useRef, useId, useEffect } from 'react';
+import { Icon } from './icons.js';
+import { useValue } from './use-value.js';
+import { cx } from './shared.js';
+import type { SelectProps } from './select.js';
 export type Branch = {
   label: string;
   value: string;
+  disabled?: boolean;
   children?: readonly Branch[];
 };
-function flatten(nodes: readonly Branch[], prefix = ''): Branch[] {
-  return nodes.flatMap((n) => [
-    { label: prefix + n.label, value: n.value },
-    ...flatten(n.children ?? [], prefix + n.label + ' / '),
+export type TreeSelectProps = Omit<SelectProps, 'options'> & {
+  nodes: readonly Branch[];
+  clearable?: boolean;
+  clearLabel?: string;
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  emptyLabel?: string;
+  expandedKeys?: readonly string[];
+  defaultExpandedKeys?: readonly string[];
+  onExpandedKeysChange?: (keys: readonly string[]) => void;
+};
+type Row = { node: Branch; parent?: string; depth: number };
+function flatten(nodes: readonly Branch[], parent?: string, depth = 1): Row[] {
+  return nodes.flatMap((node) => [
+    { node, parent, depth },
+    ...flatten(node.children ?? [], node.value, depth + 1),
   ]);
 }
 export function TreeSelect({
   nodes,
-  ...props
-}: Omit<SelectProps, 'options'> & { nodes: readonly Branch[] }) {
-  return <Select {...props} options={flatten(nodes)} />;
+  label,
+  placeholder,
+  clearable,
+  clearLabel = 'Clear',
+  emptyLabel = 'No results',
+  searchable,
+  searchPlaceholder = 'Search',
+  expandedKeys,
+  defaultExpandedKeys,
+  onExpandedKeysChange,
+  disabled,
+  readOnly,
+  required,
+  name,
+  id,
+  className,
+  error,
+  ...state
+}: TreeSelectProps) {
+  const uid = useId(),
+    panel = uid + '-tree',
+    trigger = useRef<HTMLButtonElement>(null);
+  const [value, set] = useValue(state, ''),
+    [open, show] = useState(false),
+    [active, move] = useState(''),
+    [query, filter] = useState('');
+  const all = flatten(nodes),
+    selected = all.find((x) => x.node.value === value)?.node;
+  const [expanded, expand] = useValue<readonly string[]>(
+    {
+      value: expandedKeys,
+      defaultValue: defaultExpandedKeys,
+      onValueChange: onExpandedKeysChange,
+    },
+    all.filter((x) => x.node.children?.length).map((x) => x.node.value),
+  );
+  const visible = new Set<string>();
+  const rows = all.filter(({ node, parent }) => {
+    if (query)
+      return node.label.toLocaleLowerCase().includes(query.toLocaleLowerCase());
+    if (parent && (!expanded.includes(parent) || !visible.has(parent)))
+      return false;
+    visible.add(node.value);
+    return true;
+  });
+  const enabled = rows.filter((x) => !x.node.disabled),
+    focus = enabled.find((x) => x.node.value === active) ?? enabled[0],
+    position = focus ? enabled.indexOf(focus) : -1;
+  const activeId =
+    open && focus ? panel + '-' + rows.indexOf(focus) : undefined;
+  useEffect(() => {
+    if (activeId)
+      document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
+  }, [activeId]);
+  function close() {
+    filter('');
+    show(false);
+  }
+  function start(last = false) {
+    if (disabled || readOnly) return;
+    move(
+      (selected && !selected.disabled && visible.has(selected.value)
+        ? selected.value
+        : undefined) ??
+        enabled[last ? enabled.length - 1 : 0]?.node.value ??
+        '',
+    );
+    show(true);
+  }
+  function choose(node: Branch) {
+    if (node.disabled || disabled || readOnly) return;
+    set(node.value);
+    close();
+    trigger.current?.focus();
+  }
+  function toggle(v: string) {
+    expand(
+      expanded.includes(v) ? expanded.filter((x) => x !== v) : [...expanded, v],
+    );
+  }
+  return (
+    <div
+      className={cx('neu-tree-select', className)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) close();
+      }}
+      onKeyDown={(e) => {
+        if (
+          e.nativeEvent.isComposing ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          disabled ||
+          readOnly
+        )
+          return;
+        const k = e.key;
+        if (k === 'Escape' && open) {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+          trigger.current?.focus();
+          return;
+        }
+        if (
+          e.target !== trigger.current &&
+          !(e.target instanceof HTMLInputElement)
+        )
+          return;
+        if (k === 'ArrowDown' || k === 'ArrowUp') {
+          e.preventDefault();
+          if (!open) start(k === 'ArrowUp');
+          else if (enabled.length)
+            move(
+              enabled[
+                (position + enabled.length + (k === 'ArrowDown' ? 1 : -1)) %
+                  enabled.length
+              ]!.node.value,
+            );
+          return;
+        }
+        if (!open || !focus) return;
+        if (k === 'Enter' || (k === ' ' && e.target === trigger.current)) {
+          e.preventDefault();
+          choose(focus.node);
+          return;
+        }
+        if (e.target !== trigger.current) return;
+        const rtl = getComputedStyle(e.currentTarget).direction === 'rtl',
+          forward = rtl ? 'ArrowLeft' : 'ArrowRight',
+          back = rtl ? 'ArrowRight' : 'ArrowLeft';
+        if (![forward, back, 'Home', 'End'].includes(k)) return;
+        e.preventDefault();
+        const v = focus.node.value;
+        if (k === 'Home' || k === 'End')
+          move(enabled[k === 'Home' ? 0 : enabled.length - 1]!.node.value);
+        else if (k === forward && focus.node.children?.length) {
+          if (!expanded.includes(v)) toggle(v);
+          else move(enabled.find((x) => x.parent === v)?.node.value ?? v);
+        } else if (k === back) {
+          if (expanded.includes(v) && focus.node.children?.length) toggle(v);
+          else if (focus.parent) move(focus.parent);
+        }
+      }}
+    >
+      <span className="neu-tree-select__label" id={uid + '-label'}>
+        {label}
+      </span>
+      <div className="neu-tree-select__trigger-wrap">
+        <button
+          type="button"
+          ref={trigger}
+          id={id ?? uid}
+          className="neu-tree-select__trigger"
+          role="combobox"
+          aria-labelledby={uid + '-label'}
+          aria-expanded={open}
+          aria-haspopup="tree"
+          aria-controls={open ? panel : undefined}
+          aria-activedescendant={activeId}
+          disabled={disabled}
+          aria-readonly={readOnly}
+          aria-required={required}
+          aria-invalid={!!error}
+          aria-describedby={error ? uid + '-error' : undefined}
+          onClick={() => (open ? close() : start())}
+        >
+          <span className="neu-tree-select__value">
+            {selected?.label ?? (
+              <span className="neu-tree-select__placeholder">
+                {placeholder}
+              </span>
+            )}
+          </span>
+          <span
+            className={cx(
+              'neu-tree-select__chevron',
+              open && 'neu-tree-select__chevron--open',
+            )}
+          >
+            <Icon name="down" />
+          </span>
+        </button>
+        {clearable && value && !disabled && !readOnly && (
+          <button
+            type="button"
+            className="neu-tree-select__clear"
+            aria-label={clearLabel}
+            onClick={() => {
+              set('');
+              close();
+              trigger.current?.focus();
+            }}
+          >
+            <Icon name="close" />
+          </button>
+        )}
+      </div>
+      {name && (
+        <input type="hidden" name={name} value={value} disabled={disabled} />
+      )}
+      {open && (
+        <div className="neu-tree-select__panel">
+          {searchable && (
+            <input
+              type="search"
+              aria-label={searchPlaceholder}
+              placeholder={searchPlaceholder}
+              aria-controls={panel}
+              aria-activedescendant={activeId}
+              className="neu-tree-select__search"
+              value={query}
+              onChange={(e) => {
+                filter(e.target.value);
+                move('');
+              }}
+            />
+          )}
+          <div
+            className="neu-tree-select__tree"
+            role="tree"
+            aria-label={label}
+            id={panel}
+          >
+            {rows.map(({ node, depth }, i) => (
+              <div
+                key={node.value}
+                id={panel + '-' + i}
+                role="treeitem"
+                aria-level={query ? 1 : depth}
+                aria-selected={node.value === value}
+                aria-disabled={node.disabled}
+                aria-expanded={
+                  !query && node.children?.length
+                    ? expanded.includes(node.value)
+                    : undefined
+                }
+                className={cx(
+                  'neu-tree-select__node',
+                  node.value === value && 'neu-tree-select__node--selected',
+                )}
+                style={{
+                  paddingInlineStart: 12 + (query ? 0 : depth - 1) * 18,
+                  outline:
+                    focus?.node === node
+                      ? '2px solid var(--neu-primary)'
+                      : undefined,
+                }}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => choose(node)}
+              >
+                {!query && !!node.children?.length && (
+                  <span
+                    className="neu-tree-select__twisty"
+                    aria-hidden="true"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!node.disabled) toggle(node.value);
+                    }}
+                  >
+                    {expanded.includes(node.value) ? '−' : '+'}
+                  </span>
+                )}
+                {node.label}
+              </div>
+            ))}
+          </div>
+          {!rows.length && (
+            <p className="neu-tree-select__empty" role="status">
+              {emptyLabel}
+            </p>
+          )}
+        </div>
+      )}
+      {error && (
+        <span role="alert" id={uid + '-error'}>
+          {error}
+        </span>
+      )}
+    </div>
+  );
 }

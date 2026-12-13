@@ -1,0 +1,9 @@
+.neu-file-manager{display:grid;min-inline-size:0;width:100%;gap:var(--neu-space-4)}
+.neu-file-manager__trail,.neu-file-manager__actions,.neu-file-manager__entry{display:flex;align-items:center;flex-wrap:wrap;gap:var(--neu-space-3)}
+.neu-file-manager__trail{border-bottom:1px solid var(--neu-border);padding-bottom:var(--neu-space-3)}
+.neu-file-manager__entry{justify-content:space-between}
+.neu-file-manager__entry>div:first-child{display:grid;gap:var(--neu-space-2);justify-items:start;min-width:0}
+.neu-file-manager small{color:var(--neu-text-muted)}
+.neu-file-manager__trail .neu-button,.neu-file-manager__entry>div:first-child .neu-button{padding-inline:0;min-height:0;height:auto;white-space:normal;overflow-wrap:anywhere}
+.neu-file-manager>input[type=search]{width:min(100%,15rem)}
+@media(max-width:480px){.neu-file-manager>input[type=search]{width:100%}.neu-file-manager__actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.neu-file-manager__actions .neu-button{min-width:0;padding-inline:.5rem}}

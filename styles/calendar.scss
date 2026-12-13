@@ -661,3 +661,5 @@ html[data-theme='dark'] {
     .neu-calendar__week-day { min-height: 100px; }
   }
 }
+
+.neu-calendar__sr-only {position:absolute;width:1px;height:1px;overflow:hidden;padding:0;white-space:nowrap;clip-path:inset(50%);border:0}

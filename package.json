@@ -527,6 +527,7 @@
     "./styles/dock.css": "./dist/dock.css",
     "./styles/empty-state.css": "./dist/empty-state.css",
     "./styles/fields.css": "./dist/fields.css",
+    "./styles/file-manager.css": "./dist/file-manager.css",
     "./styles/filter-bar.css": "./dist/filter-bar.css",
     "./styles/form-field.css": "./dist/form-field.css",
     "./styles/gallery.css": "./dist/gallery.css",
@@ -573,6 +574,7 @@
     "./styles/toggle-button-group.css": "./dist/toggle-button-group.css",
     "./styles/toolbar.css": "./dist/toolbar.css",
     "./styles/tooltip.css": "./dist/tooltip.css",
+    "./styles/tree-select.css": "./dist/tree-select.css",
     "./styles/tree.css": "./dist/tree.css",
     "./styles/uploader.css": "./dist/uploader.css",
     "./styles/virtual-list.css": "./dist/virtual-list.css"

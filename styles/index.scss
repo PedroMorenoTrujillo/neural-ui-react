@@ -25,6 +25,7 @@
 @use 'dock';
 @use 'empty-state';
 @use 'fields';
+@use 'file-manager';
 @use 'filter-bar';
 @use 'form-field';
 @use 'gallery';
@@ -71,6 +72,7 @@
 @use 'toggle-button-group';
 @use 'toolbar';
 @use 'tooltip';
+@use 'tree-select';
 @use 'tree';
 @use 'uploader';
 @use 'virtual-list';

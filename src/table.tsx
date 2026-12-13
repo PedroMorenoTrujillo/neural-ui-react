@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { Fragment, useId, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 export type TableColumn<Row> = {
   id: string;
@@ -11,7 +11,31 @@ export type TableSort = {
   column: string;
   direction: 'ascending' | 'descending';
 };
+export type TableKey = string | number;
+export type TableSelection<Row> = {
+  selected?: readonly TableKey[];
+  defaultSelected?: readonly TableKey[];
+  onChange?: (keys: readonly TableKey[]) => void;
+  label: (row: Row) => string;
+  selectPageLabel: string;
+  isDisabled?: (row: Row) => boolean;
+};
+export type TableExpansion<Row> = {
+  expanded?: readonly TableKey[];
+  defaultExpanded?: readonly TableKey[];
+  onChange?: (keys: readonly TableKey[]) => void;
+  label: (row: Row) => string;
+  render: (row: Row) => ReactNode;
+};
 export type TableProps<Row> = {
+  selection?: TableSelection<Row>;
+  expansion?: TableExpansion<Row>;
+  filter?: (row: Row) => boolean;
+  page?: number;
+  defaultPage?: number;
+  onPageChange?: (page: number) => void;
+  totalRows?: number;
+
   rows: readonly Row[];
   columns: readonly TableColumn<Row>[];
   getRowId: (row: Row) => string | number;
@@ -27,6 +51,7 @@ export type TableProps<Row> = {
   onSortChange?: (sort: TableSort) => void;
   loading?: boolean;
   labels?: {
+    details?: string;
     empty?: string;
     loading?: string;
     previous?: string;
@@ -46,6 +71,13 @@ export function Table<Row>({
   striped = false,
   showCaption = true,
   pageSize = 10,
+  selection,
+  expansion,
+  filter,
+  page,
+  defaultPage = 0,
+  onPageChange,
+  totalRows,
   sort,
   defaultSort = null,
   onSortChange,
@@ -53,20 +85,66 @@ export function Table<Row>({
   labels,
 }: TableProps<Row>) {
   const [sortLocal, setSortLocal] = useState<TableSort | null>(defaultSort);
-  const [page, setPage] = useState(0);
+  const [localPage, changePage] = useState(defaultPage);
+  const [picked, pick] = useState<readonly TableKey[]>(
+    selection?.defaultSelected ?? [],
+  );
+  const [opened, open] = useState<readonly TableKey[]>(
+    expansion?.defaultExpanded ?? [],
+  );
+  const selected = new Set(selection?.selected ?? picked),
+    expanded = new Set(expansion?.expanded ?? opened);
+  const uid = useId(),
+    server = totalRows !== undefined;
+  const span = Math.max(
+    1,
+    columns.length + Number(!!selection) + Number(!!expansion),
+  );
+  function setPage(index: number) {
+    if (page === undefined) changePage(index);
+    onPageChange?.(index);
+  }
+  function choose(keys: TableKey[], checked: boolean) {
+    const next = new Set(selected);
+    keys.forEach((id) => (checked ? next.add(id) : next.delete(id)));
+    const values = Array.from(next);
+    if (!selection?.selected) pick(values);
+    selection?.onChange?.(values);
+  }
+  function toggle(key: TableKey) {
+    const next = new Set(expanded);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    const values = Array.from(next);
+    if (!expansion?.expanded) open(values);
+    expansion?.onChange?.(values);
+  }
+
   const current = sort === undefined ? sortLocal : sort;
   const compare = columns.find((c) => c.id === current?.column)?.compare;
   const ordered = useMemo(() => {
-    if (!compare || !current) return rows;
+    if (server) return rows;
+    const visible = filter ? rows.filter(filter) : rows;
+    if (!compare || !current) return visible;
     const sign = current.direction === 'ascending' ? 1 : -1;
-    return [...rows].sort((a, b) => sign * compare(a, b));
-  }, [rows, compare, current]);
+    return [...visible].sort((a, b) => sign * compare(a, b));
+  }, [rows, compare, current, server, filter]);
   const limit = Number.isFinite(pageSize)
     ? Math.max(1, Math.trunc(pageSize))
     : 10;
-  const totalPages = Math.max(1, Math.ceil(ordered.length / limit));
-  const active = Math.min(page, totalPages - 1);
-  const first = active * limit;
+  const count = server ? Math.max(0, totalRows) : ordered.length;
+  const totalPages = Math.max(1, Math.ceil(count / limit));
+  const active = Math.max(
+      0,
+      Math.min(Math.trunc(page ?? localPage), totalPages - 1),
+    ),
+    first = active * limit;
+  const visible = server ? ordered : ordered.slice(first, first + limit);
+  const selectable = visible
+    .filter((r) => !selection?.isDisabled?.(r))
+    .map(getRowId);
+  const all = selectable.length > 0 && selectable.every((k) => selected.has(k));
+  const mixed = !all && selectable.some((k) => selected.has(k));
   function changeSort(column: string) {
     const value: TableSort = {
       column,
@@ -101,6 +179,27 @@ export function Table<Row>({
           </caption>
           <thead>
             <tr>
+              {selection && (
+                <th scope="col">
+                  <input
+                    type="checkbox"
+                    ref={(el) => {
+                      if (el) el.indeterminate = mixed;
+                    }}
+                    aria-label={selection.selectPageLabel}
+                    disabled={loading || !selectable.length}
+                    checked={all}
+                    onChange={(e) => choose(selectable, e.target.checked)}
+                  />
+                </th>
+              )}
+              {expansion && (
+                <th scope="col">
+                  <span className="neu-table2__visually-hidden">
+                    {labels?.details ?? 'Details'}
+                  </span>
+                </th>
+              )}
               {columns.map((column) => (
                 <th
                   key={column.id}
@@ -132,7 +231,7 @@ export function Table<Row>({
           <tbody>
             {loading || !ordered.length ? (
               <tr>
-                <td colSpan={Math.max(1, columns.length)}>
+                <td colSpan={span}>
                   <span role="status">
                     {loading
                       ? (labels?.loading ?? 'Loading…')
@@ -141,20 +240,58 @@ export function Table<Row>({
                 </td>
               </tr>
             ) : (
-              ordered.slice(first, first + limit).map((row) => (
-                <tr key={getRowId(row)}>
-                  {columns.map((c) => (
-                    <td
-                      key={c.id}
-                      data-column-header={
-                        typeof c.header === 'string' ? c.header : undefined
-                      }
-                    >
-                      {c.cell(row)}
-                    </td>
-                  ))}
-                </tr>
-              ))
+              visible.map((row, index) => {
+                const key = getRowId(row),
+                  details = uid + '-' + index;
+                return (
+                  <Fragment key={key}>
+                    <tr>
+                      {selection && (
+                        <td>
+                          <input
+                            type="checkbox"
+                            aria-label={selection.label(row)}
+                            disabled={selection.isDisabled?.(row)}
+                            checked={selected.has(key)}
+                            onChange={(e) => choose([key], e.target.checked)}
+                          />
+                        </td>
+                      )}
+                      {expansion && (
+                        <td>
+                          <button
+                            className="neu-action"
+                            type="button"
+                            aria-label={expansion.label(row)}
+                            aria-expanded={expanded.has(key)}
+                            aria-controls={
+                              expanded.has(key) ? details : undefined
+                            }
+                            onClick={() => toggle(key)}
+                          >
+                            {expanded.has(key) ? '−' : '+'}
+                          </button>
+                        </td>
+                      )}
+                      {columns.map((c) => (
+                        <td
+                          key={c.id}
+                          data-column-header={
+                            typeof c.header === 'string' ? c.header : undefined
+                          }
+                        >
+                          {c.cell(row)}
+                        </td>
+                      ))}
+                    </tr>
+                    {expansion && expanded.has(key) && (
+                      <tr id={details}>
+                        <td colSpan={span}>{expansion.render(row)}</td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -174,12 +311,12 @@ export function Table<Row>({
           <span aria-live="polite">
             {labels?.range?.(
               first + 1,
-              Math.min(first + limit, ordered.length),
-              ordered.length,
+              Math.min(first + visible.length, count),
+              count,
             ) ??
-              [first + 1, Math.min(first + limit, ordered.length)].join('–') +
+              [first + 1, Math.min(first + visible.length, count)].join('–') +
                 ' / ' +
-                ordered.length}
+                count}
           </span>
           <button
             type="button"

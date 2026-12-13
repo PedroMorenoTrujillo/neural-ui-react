@@ -78,3 +78,52 @@ test('kanban exposes a named movement action even without a pointer', () => {
   assert.match(html, /aria-expanded="false"/);
   assert.doesNotMatch(html, /<select/);
 });
+
+test('server pages do not apply local sorting or slicing and keep external keys', async () => {
+  const { Table } = await import('@neural-ui/react/table');
+  const html = renderToString(
+    h(Table, {
+      caption: 'Totals',
+      columns: [
+        {
+          id: 'id',
+          header: 'ID',
+          cell: (r) => r.id,
+          compare: (a, b) => a.id - b.id,
+        },
+      ],
+      rows: [{ id: 7 }, { id: 3 }],
+      getRowId: (r) => r.id,
+      totalRows: 18,
+      page: 3,
+      pageSize: 2,
+      sort: { column: 'id', direction: 'ascending' },
+      selection: {
+        selectPageLabel: 'Page',
+        label: (r) => 'Pick ' + r.id,
+        selected: [7],
+      },
+      expansion: {
+        label: (r) => 'Open ' + r.id,
+        expanded: [3],
+        render: (r) => 'Expanded ' + r.id,
+      },
+    }),
+  );
+  assert.match(html, /7–8 \/ 18/);
+  assert(html.indexOf('Pick 7') < html.indexOf('Pick 3'));
+  assert.match(html, /Expanded 3/);
+  assert.doesNotMatch(html, /Expanded 7/);
+});
+test('calendar renders six full weeks with event metadata in UTC', async () => {
+  const { Calendar } = await import('@neural-ui/react/calendar');
+  const html = renderToString(
+    h(Calendar, {
+      month: '2024-02',
+      defaultValue: '2024-02-29',
+      events: [{ id: 'leap', date: '2024-02-29', title: 'Leap Day' }],
+    }),
+  );
+  assert.equal(html.match(/class="neu-calendar__day-select"/g)?.length, 42);
+  assert.equal(html.match(/Leap Day/g)?.length, 2);
+});
