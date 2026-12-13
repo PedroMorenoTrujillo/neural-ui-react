@@ -67,7 +67,17 @@ export type DateInputProps = State<string> & {
   label: string;
   id?: string;
   name?: string;
-  locale?: 'es' | 'en';
+  locale?: 'es' | 'en' | 'es-ES' | 'en-US' | 'fr' | 'de';
+  controlSize?: 'sm' | 'md' | 'lg';
+  presentation?: 'inline' | 'overlay';
+  firstDayOfWeek?: number;
+  invalid?: boolean;
+  ariaLabel?: string;
+  describedBy?: string;
+  placeholder?: string;
+  step?: number;
+  yearRange?: number;
+  dateFormat?: 'short' | 'medium' | 'long' | 'full' | 'numeric';
   labels?: Partial<DateLabels>;
   includeTime?: boolean;
   mode?: 'date' | 'month' | 'year' | 'range';
@@ -121,6 +131,16 @@ export function DateInput({
   id,
   name,
   locale = 'en',
+  controlSize = 'md',
+  presentation = 'overlay',
+  firstDayOfWeek = 1,
+  invalid: externalInvalid,
+  ariaLabel,
+  describedBy,
+  placeholder,
+  step: minuteStep = 1,
+  yearRange = 100,
+  dateFormat = 'short',
   labels,
   hint,
   error,
@@ -141,7 +161,12 @@ export function DateInput({
   staticLabel = false,
   ...state
 }: DateInputProps) {
-  const eu = locale === 'es';
+  const eu = locale.startsWith('es'),
+    dayFirst = !locale.startsWith('en'),
+    inline = presentation === 'inline';
+  const span = Number.isFinite(yearRange)
+    ? Math.max(1, Math.min(999, Math.floor(yearRange)))
+    : 12;
   const words = {
     ...(eu
       ? {
@@ -190,16 +215,34 @@ export function DateInput({
     monthIndex = Number(cursor.slice(5, 7)) - 1;
   const pageYear = Math.floor(year / 12) * 12,
     step = mode === 'year' ? 144 : mode === 'month' ? 12 : 1;
+  const [lastPresentation, setPresentation] = useState(presentation);
+  if (lastPresentation !== presentation) {
+    setPresentation(presentation);
+    move('');
+    mark('');
+  }
   const open = !!cursor && !disabled && !readOnly;
   const restrict = (s: string) =>
     min && s < min ? min : max && s > max ? max : s;
   const title = (s: string, o: Intl.DateTimeFormatOptions) =>
-    utc(s).toLocaleDateString(eu ? 'es-ES' : 'en-US', {
+    utc(s).toLocaleDateString(locale, {
       timeZone: 'UTC',
       ...o,
     });
+  const formatted = (s: string) =>
+    !valid(s)
+      ? ''
+      : dateFormat === 'short'
+        ? display(s, dayFirst)
+        : dateFormat === 'numeric'
+          ? title(s, { day: '2-digit', month: '2-digit', year: 'numeric' })
+          : title(s, { dateStyle: dateFormat });
   const start = open ? cursor.slice(0, 7) + '-01' : '';
-  const offset = (day: string) => (utc(day).getUTCDay() + 6) % 7;
+  const offset = (day: string) =>
+    (utc(day).getUTCDay() +
+      7 -
+      Math.min(6, Math.max(0, Math.trunc(firstDayOfWeek)))) %
+    7;
   const first = start ? shift(start, -offset(start)) : '';
   const message = error || (invalid ? words.invalid : undefined);
   function commit(s: string, hour = time) {
@@ -215,13 +258,13 @@ export function DateInput({
   function parse() {
     if (draft === undefined) return;
     const [day, hour, ...extra] = draft.trim().split(/,\s*|\s+/);
-    const [a, b, y] = (day ?? '').split('/');
+    const [a, b, y] = (day ?? '').split(/[./]/);
     if (!draft.trim()) return commit('');
     if (
       !a ||
       !b ||
       !y ||
-      day?.split('/').length !== 3 ||
+      day?.split(/[./]/).length !== 3 ||
       extra.length ||
       (hour !== undefined &&
         (!includeTime || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hour)))
@@ -232,15 +275,16 @@ export function DateInput({
     commit(
       y +
         '-' +
-        (eu ? b : a).padStart(2, '0') +
+        (dayFirst ? b : a).padStart(2, '0') +
         '-' +
-        (eu ? a : b).padStart(2, '0'),
+        (dayFirst ? a : b).padStart(2, '0'),
       hour,
     );
   }
   function close() {
     mark('');
-    move('');
+    if (!inline) move('');
+    else move(valid(value) ? value : today);
     input.current?.focus();
   }
   function show() {
@@ -265,9 +309,17 @@ export function DateInput({
     );
   }
   useEffect(() => {
-    if (open) document.getElementById(panel + cursor)?.focus();
-    else mark('');
-  }, [cursor, open, panel]);
+    if (!open) mark('');
+    else if (
+      !inline ||
+      document.getElementById(panel)?.contains(document.activeElement)
+    )
+      document.getElementById(panel + cursor)?.focus();
+  }, [cursor, open, panel, inline]);
+  useEffect(() => {
+    if (inline && !disabled && !readOnly) move(valid(value) ? value : today);
+    else if (inline) move('');
+  }, [inline, disabled, readOnly, value, today]);
   useEffect(() => {
     if (disabled || readOnly) move('');
   }, [disabled, readOnly]);
@@ -292,12 +344,16 @@ export function DateInput({
       style={{ position: 'relative' }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
-          move('');
+          if (!inline) move('');
           parse();
         }
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && open) {
+        if (
+          e.key === 'Escape' &&
+          open &&
+          (!inline || e.target !== input.current)
+        ) {
           e.stopPropagation();
           e.preventDefault();
           close();
@@ -311,9 +367,10 @@ export function DateInput({
             : 'neu-date-input neu-date-input--float',
           (!!value || draft !== undefined) && 'neu-date-input--has-value',
           open && 'neu-date-input--open',
+          'neu-date-input--' + controlSize,
           disabled && 'neu-date-input--disabled',
           readOnly && 'neu-date-input--readonly',
-          !!message && 'neu-date-input--error',
+          (!!message || externalInvalid) && 'neu-date-input--error',
         )}
       >
         {staticLabel && (
@@ -343,8 +400,14 @@ export function DateInput({
             aria-haspopup="dialog"
             aria-controls={open ? panel : undefined}
             aria-expanded={open}
-            aria-invalid={!!message}
-            aria-describedby={message || hint ? uid + 'help' : undefined}
+            placeholder={staticLabel || open ? placeholder : undefined}
+            aria-label={ariaLabel || undefined}
+            aria-invalid={externalInvalid || !!message}
+            aria-describedby={
+              [describedBy, (message || hint) && uid + 'help']
+                .filter(Boolean)
+                .join(' ') || undefined
+            }
             autoComplete="off"
             disabled={disabled}
             readOnly={readOnly || range || period}
@@ -356,14 +419,12 @@ export function DateInput({
             value={
               draft ??
               (range
-                ? [display(value, eu), display(end, eu)]
-                    .filter(Boolean)
-                    .join(' – ')
+                ? [formatted(value), formatted(end)].filter(Boolean).join(' – ')
                 : mode === 'year'
                   ? value.slice(0, 4)
                   : mode === 'month' && valid(value)
                     ? title(value, { month: 'long', year: 'numeric' })
-                    : display(value, eu)) +
+                    : formatted(value)) +
                 (includeTime && value ? ', ' + (time || '00:00') : '')
             }
             onChange={(e) => {
@@ -371,6 +432,11 @@ export function DateInput({
               flag(false);
             }}
             onKeyDown={(e) => {
+              if (e.key === 'ArrowDown' && inline && open) {
+                e.preventDefault();
+                document.getElementById(panel + cursor)?.focus();
+                return;
+              }
               if (e.key === 'ArrowDown' && !readOnly) {
                 e.preventDefault();
                 show();
@@ -435,12 +501,12 @@ export function DateInput({
             id={panel}
             className="neu-date-input__panel"
             style={{
-              position: 'absolute',
+              position: inline ? 'relative' : 'absolute',
               insetInlineStart: 0,
               width: 'min(100%,21rem)',
               maxHeight: 'min(90dvh, 40rem)',
               overflowY: 'auto',
-              ...(above ? { bottom: '100%' } : { top: '100%' }),
+              ...(inline ? {} : above ? { bottom: '100%' } : { top: '100%' }),
             }}
           >
             {range && presets.length > 0 && (
@@ -528,7 +594,10 @@ export function DateInput({
                         )
                       }
                     >
-                      {Array.from({ length: 201 }, (_, i) => year + i - 100)
+                      {Array.from(
+                        { length: span * 2 + 1 },
+                        (_, i) => year + i - span,
+                      )
                         .filter((y) => y > 0 && y < 10000)
                         .map((y) => (
                           <option key={y} value={y}>
@@ -818,7 +887,7 @@ export function DateInput({
                   aria-live="polite"
                 >
                   {anchor
-                    ? display(anchor, eu) +
+                    ? formatted(anchor) +
                       (eu
                         ? ' · Selecciona la fecha final'
                         : ' · Select end date')
@@ -830,6 +899,11 @@ export function DateInput({
             </div>
             {includeTime && (
               <ClockDrum
+                minuteStep={
+                  Number.isFinite(minuteStep)
+                    ? Math.max(1, Math.min(59, Math.floor(minuteStep)))
+                    : 1
+                }
                 time={time || '00:00'}
                 eu={eu}
                 onChange={(next) => commit(value || cursor, next)}
@@ -854,10 +928,12 @@ export function DateInput({
 }
 
 function ClockDrum({
+  minuteStep,
   time,
   eu,
   onChange,
 }: {
+  minuteStep: number;
   time: string;
   eu: boolean;
   onChange: (value: string) => void;
@@ -870,7 +946,7 @@ function ClockDrum({
       .join(':');
   }
   function drum(hour: boolean) {
-    const step = hour ? 60 : 1;
+    const step = hour ? 60 : minuteStep;
     const unit = hour ? (eu ? 'Hora' : 'Hour') : eu ? 'Minuto' : 'Minute';
     function arrow(up: boolean) {
       const label = eu

@@ -2554,7 +2554,57 @@
       {
         "name": "locale",
         "required": false,
-        "type": "\"es\" | \"en\""
+        "type": "\"es\" | \"en\" | \"es-ES\" | \"en-US\" | \"fr\" | \"de\""
+      },
+      {
+        "name": "controlSize",
+        "required": false,
+        "type": "\"sm\" | \"md\" | \"lg\""
+      },
+      {
+        "name": "presentation",
+        "required": false,
+        "type": "\"inline\" | \"overlay\""
+      },
+      {
+        "name": "firstDayOfWeek",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "ariaLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "describedBy",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "placeholder",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "step",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "yearRange",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "name": "dateFormat",
+        "required": false,
+        "type": "\"full\" | \"short\" | \"medium\" | \"long\" | \"numeric\""
       },
       {
         "name": "labels",
@@ -2649,6 +2699,9 @@
     ],
     "variants": [
       "locale",
+      "controlSize",
+      "presentation",
+      "dateFormat",
       "mode",
       "disabled"
     ]
@@ -2700,6 +2753,16 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "invalid",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "floatingLabel",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "startLabel",

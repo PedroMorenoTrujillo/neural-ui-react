@@ -5,6 +5,8 @@ import type { State } from './shared.js';
 export type DateRange = readonly [string, string];
 export type DateTimeRangeInputProps = State<DateRange> & {
   label: string;
+  invalid?: boolean;
+  floatingLabel?: boolean;
   startLabel: string;
   endLabel: string;
   min?: string;
@@ -16,6 +18,8 @@ export type DateTimeRangeInputProps = State<DateRange> & {
 };
 export function DateTimeRangeInput({
   label,
+  invalid,
+  floatingLabel,
   startLabel,
   endLabel,
   min,
@@ -42,7 +46,8 @@ export function DateTimeRangeInput({
               required={required}
               disabled={disabled}
               readOnly={readOnly}
-              staticLabel
+              invalid={invalid}
+              staticLabel={!floatingLabel}
               includeTime
               value={range[i]}
               min={low?.slice(0, 10)}
