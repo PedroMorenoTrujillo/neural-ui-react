@@ -8,7 +8,7 @@ export type CodeBlockProps = {
   copiedLabel?: string;
   errorLabel?: string;
   wrap?: boolean;
-  density?: 'compact' | 'comfortable';
+  density?: 'compact' | 'normal' | 'relaxed' | 'comfortable';
   copyable?: boolean;
 };
 export function CodeBlock({
@@ -34,7 +34,9 @@ export function CodeBlock({
       className={[
         'neu-code-block',
         wrap && 'neu-code-block--wrap',
-        density && 'neu-code-block--density-' + density,
+        density &&
+          'neu-code-block--density-' +
+            (density === 'comfortable' ? 'relaxed' : density),
       ]
         .filter(Boolean)
         .join(' ')}

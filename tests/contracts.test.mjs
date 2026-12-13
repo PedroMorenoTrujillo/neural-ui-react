@@ -3,7 +3,14 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
-import { Button, Dialog, Table } from '../dist/index.js';
+import {
+  Button,
+  Dialog,
+  Table,
+  Select,
+  CodeBlock,
+  Listbox,
+} from '../dist/index.js';
 const read = (x) =>
   JSON.parse(readFileSync(new URL(x, import.meta.url), 'utf8'));
 test('every page is retained and incomplete components stay explicit', () => {
@@ -58,4 +65,70 @@ test('sorted orders expose correct semantic sort and do not mutate inputs', () =
   assert.match(text, /aria-sort="ascending"/);
   assert.ok(text.indexOf('>4<') < text.indexOf('>20<'));
   assert.equal(rows[0].value, 20);
+});
+
+test('a populated Select floats its label on the server before focus', () => {
+  const props = {
+    label: 'Región',
+    options: [{ value: 'es', label: 'España' }],
+  };
+  for (const selection of [
+    { value: 'es' },
+    { defaultValue: 'es' },
+    { multiple: true, value: ['es'] },
+  ]) {
+    const html = renderToString(h(Select, { ...props, ...selection }));
+    assert.match(html, /neu-select--filled/);
+    assert.match(html, /España/);
+  }
+  assert.doesNotMatch(renderToString(h(Select, props)), /neu-select--filled/);
+});
+
+test('documentation tables associate row labels without converting ordinary cells', () => {
+  const html = renderToString(
+    h(Table, {
+      caption: 'Tokens',
+      rows: [{ id: 'radius', value: '10px' }],
+      getRowId: (row) => row.id,
+      columns: [
+        { id: 'id', header: 'Token', rowHeader: true, cell: (row) => row.id },
+        { id: 'value', header: 'Valor', cell: (row) => row.value },
+      ],
+    }),
+  );
+  assert.match(html, /<th scope="row"[^>]*>radius<\/th>/);
+  assert.match(html, /<td[^>]*>10px<\/td>/);
+});
+
+test('code blocks support the v2 density scale and the previous alias', () => {
+  for (const density of ['compact', 'normal', 'relaxed', 'comfortable']) {
+    const html = renderToString(h(CodeBlock, { code: 'example', density }));
+    assert.ok(
+      html.includes(
+        'neu-code-block--density-' +
+          (density === 'comfortable' ? 'relaxed' : density),
+      ),
+    );
+  }
+});
+
+test('refreshing a listbox keeps loaded options available and announces busy state', () => {
+  const markup = renderToString(
+    h(Listbox, {
+      label: 'Destino',
+      loading: true,
+      options: [{ label: 'Madrid', value: 'mad' }],
+    }),
+  );
+  assert.match(markup, /aria-busy="true"/);
+  assert.match(markup, /role="option"[^>]*>[\s\S]*Madrid/);
+  const empty = renderToString(
+    h(Listbox, {
+      label: 'Destino',
+      loading: true,
+      loadingLabel: 'Cargando',
+      options: [],
+    }),
+  );
+  assert.match(empty, /Cargando/);
 });

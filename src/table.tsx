@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 export type TableColumn<Row> = {
   id: string;
   header: ReactNode;
+  rowHeader?: boolean;
   cell: (row: Row) => ReactNode;
   filterInput?: ReactNode;
   editor?: (row: Row) => ReactNode;
@@ -474,25 +475,31 @@ export function Table<Row>({
                           </button>
                         </td>
                       )}
-                      {columns.map((c) => (
-                        <td
-                          key={c.id}
-                          data-column-header={
-                            typeof c.header === 'string' ? c.header : undefined
-                          }
-                        >
-                          {c.editor ? (
-                            <span
-                              className="neu-table2__editor"
-                              data-neu-selection-stop=""
-                            >
-                              {c.editor(row)}
-                            </span>
-                          ) : (
-                            c.cell(row)
-                          )}
-                        </td>
-                      ))}
+                      {columns.map((c) => {
+                        const Cell = c.rowHeader ? 'th' : 'td';
+                        return (
+                          <Cell
+                            scope={c.rowHeader ? 'row' : undefined}
+                            key={c.id}
+                            data-column-header={
+                              typeof c.header === 'string'
+                                ? c.header
+                                : undefined
+                            }
+                          >
+                            {c.editor ? (
+                              <span
+                                className="neu-table2__editor"
+                                data-neu-selection-stop=""
+                              >
+                                {c.editor(row)}
+                              </span>
+                            ) : (
+                              c.cell(row)
+                            )}
+                          </Cell>
+                        );
+                      })}
                       {rowActions && (
                         <td className="neu-table2__edit-column">
                           {rowActions.render(row)}

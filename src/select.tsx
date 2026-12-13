@@ -493,7 +493,7 @@ export function Select(props: SelectProps | MultiSelectProps) {
           disabled && 'neu-select--disabled',
           readOnly && 'neu-select--readonly',
           invalid && 'neu-select--error neu-select--invalid',
-          values.length > 0 && 'neu-select--has-value',
+          values.length > 0 && 'neu-select--filled neu-select--has-value',
           staticLabel && 'neu-select--no-float',
           !!placeholder && !values.length && 'neu-select--has-placeholder',
           fluid && 'neu-select--fluid',

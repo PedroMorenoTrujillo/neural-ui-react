@@ -1344,7 +1344,7 @@
       {
         "name": "density",
         "required": false,
-        "type": "\"compact\" | \"comfortable\""
+        "type": "\"compact\" | \"normal\" | \"relaxed\" | \"comfortable\""
       },
       {
         "name": "copyable",

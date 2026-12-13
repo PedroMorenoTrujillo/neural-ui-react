@@ -99,12 +99,10 @@ export function Listbox({
   const term = searchable ? query.trim().toLocaleLowerCase() : '';
   const visible = useMemo(
     () =>
-      loading
-        ? []
-        : !term
-          ? options
-          : options.filter((o) => o.label.toLocaleLowerCase().includes(term)),
-    [loading, options, term],
+      !term
+        ? options
+        : options.filter((o) => o.label.toLocaleLowerCase().includes(term)),
+    [options, term],
   );
   const enabled = useMemo(
     () => visible.flatMap((o, i) => (o.disabled ? [] : [i])),
