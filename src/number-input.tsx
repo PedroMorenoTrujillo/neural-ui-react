@@ -56,19 +56,23 @@ export function NumberInput({
       aria-label={up ? increaseLabel : decreaseLabel}
       onClick={() => step(up)}
     >
-      <svg
-        className="neu-number-input__chevron"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <polyline points={up ? '6 15 12 9 18 15' : '6 9 12 15 18 9'} />
-      </svg>
+      {layout === 'horizontal' ? (
+        <span aria-hidden="true">{up ? '+' : '−'}</span>
+      ) : (
+        <svg
+          className="neu-number-input__chevron"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <polyline points={up ? '6 15 12 9 18 15' : '6 9 12 15 18 9'} />
+        </svg>
+      )}
     </button>
   );
   return (
@@ -80,7 +84,7 @@ export function NumberInput({
         (props.disabled ? ' neu-number-input--disabled' : '')
       }
     >
-      {staticLabel && (
+      {(staticLabel || layout === 'vertical') && label && (
         <label className="neu-number-input__label" htmlFor={field}>
           {label}
         </label>
@@ -152,7 +156,7 @@ export function NumberInput({
         ) : (
           button(layout === 'horizontal')
         )}
-        {!staticLabel && label && (
+        {!staticLabel && layout !== 'vertical' && label && (
           <label className="neu-number-input__floating-label" htmlFor={field}>
             {label}
           </label>

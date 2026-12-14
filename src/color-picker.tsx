@@ -300,7 +300,7 @@ export function ColorPicker({
             } as CSSProperties
           }
         />
-        <span id={uid + '-display'}>
+        <span className="neu-cp__display" id={uid + '-display'}>
           {!hideLabel && label}{' '}
           <span className="neu-cp__value-label neu-cp__hex-label">
             {displayValue}

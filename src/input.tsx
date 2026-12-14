@@ -84,13 +84,13 @@ export function Input({
         )}
       </div>
       {(error || hint) && (
-        <p
+        <span
           id={uid + '-help'}
           className={'neu-input__' + (error ? 'error' : 'hint')}
           role={error ? 'alert' : undefined}
         >
           {error || hint}
-        </p>
+        </span>
       )}
     </div>
   );

@@ -219,6 +219,7 @@ $label-font-floating: 12px;
 }
 
 .neu-input__hint {
+  display: block;
   margin-top: var(--neu-space-1);
   font-size: var(--neu-text-xs);
   color: var(--neu-text-muted);

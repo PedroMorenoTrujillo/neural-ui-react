@@ -37,18 +37,26 @@ export function FormField({
         {prefix && <span className="neu-form-field__prefix">{prefix}</span>}
         {children({
           id,
-          'aria-describedby': error || hint ? field + '-note' : undefined,
+          'aria-describedby':
+            [hint && field + '-hint', error && field + '-error']
+              .filter(Boolean)
+              .join(' ') || undefined,
           'aria-invalid': error ? true : undefined,
         })}
         {suffix && <span className="neu-form-field__suffix">{suffix}</span>}
       </div>
-      {(error || hint) && (
+      {error && (
         <small
-          className={error ? 'neu-form-field__error' : 'neu-form-field__hint'}
-          id={field + '-note'}
-          role={error ? 'alert' : undefined}
+          className="neu-form-field__error"
+          id={field + '-error'}
+          role="alert"
         >
-          {error || hint}
+          {error}
+        </small>
+      )}
+      {hint && (
+        <small className="neu-form-field__hint" id={field + '-hint'}>
+          {hint}
         </small>
       )}
     </div>

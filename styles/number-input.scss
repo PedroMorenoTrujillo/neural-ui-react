@@ -74,9 +74,10 @@ neu-number-input[hidden] {
     .neu-number-input__field {
       flex: 1 1 auto;
       min-block-size: $stacked-min-height;
-      width: auto;
+      // Native number inputs derive their intrinsic width from min/max.
+      // Keep the preferred width stable and allow shrinking in narrow parents.
+      width: var(--neu-number-input-stacked-min-width, 120px);
       min-width: 0;
-      flex-basis: var(--neu-number-input-stacked-min-width, 120px);
       border-start-end-radius: 0;
       border-end-end-radius: 0;
       border-inline-end: none;

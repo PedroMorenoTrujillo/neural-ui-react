@@ -76,6 +76,13 @@
   flex: 0 0 auto;
 }
 
+.neu-cp__display {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  gap: var(--neu-space-2, 8px);
+}
+
 .neu-cp__value-label {
   min-width: 0;
   overflow: hidden;
