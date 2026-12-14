@@ -142,6 +142,7 @@
     border-color: transparent;
 
     &:hover:not(:disabled):not(.neu-button--disabled) {
+      background: var(--neu-button-ghost-hover-bg, var(--_nb-surface));
       color: var(--neu-text);
     }
   }
