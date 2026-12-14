@@ -357,6 +357,10 @@
 }
 
 .neu-autocomplete__dropdown {
+  // Retain the default chevron hit area when the custom icon is narrower.
+  min-inline-size: 28px;
+  min-block-size: 24px;
+  box-sizing: border-box;
   position: absolute;
   inset-inline-end: 6px;
   top: 50%;
