@@ -24,6 +24,8 @@ export type UploaderProps = {
   >;
   label: string;
   dropzone?: boolean;
+  dropzoneLabel?: string;
+  showPickerText?: boolean;
   accept?: string;
   multiple?: boolean;
   maxBytes?: number;
@@ -85,6 +87,8 @@ export function Uploader({
   pickerDescription,
   rejectionLabels,
   dropzone = true,
+  dropzoneLabel,
+  showPickerText = true,
   accept,
   multiple = false,
   disabled: inactive = false,
@@ -209,6 +213,13 @@ export function Uploader({
           <>
             <div
               className="neu-uploader__dropzone"
+              aria-label={
+                dropzoneLabel
+                  ? [dropzoneLabel, headline, description]
+                      .filter(Boolean)
+                      .join(' ')
+                  : undefined
+              }
               role="button"
               aria-describedby={
                 [label && id, required && id + '-required']
@@ -272,13 +283,14 @@ export function Uploader({
             size="sm"
             type="button"
             className="neu-uploader__picker-trigger"
-            icon="upload"
+            aria-label={showPickerText ? undefined : chooseLabel}
             ref={button}
             disabled={disabled}
             aria-describedby={descriptionIds}
             onClick={choose}
           >
-            {chooseLabel}
+            <span aria-hidden="true">↑</span>
+            {showPickerText && chooseLabel}
           </Button>
         )}
         {!dropzone && pickerDescription && (

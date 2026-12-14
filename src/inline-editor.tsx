@@ -84,7 +84,7 @@ export function InlineEditor({
           <span className="neu-inline-editor__value">
             {value || emptyLabel || label}
           </span>
-          <span aria-hidden="true">✎</span>
+          {!readOnly && <span aria-hidden="true">✎</span>}
         </button>
       ) : (
         <form

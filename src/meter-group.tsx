@@ -19,6 +19,7 @@ export function MeterGroup({
     ),
     sum = values.reduce((s, v) => s + v, 0);
   const max = Math.max(sum, Number.isFinite(total) ? total : 0) || 1;
+  const roundPercent = (n: number) => Math.round(n * 10) / 10;
   const percent = values.map((v) => (v / max) * 100);
   return (
     <div
@@ -37,7 +38,7 @@ export function MeterGroup({
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuetext={items
-          .map((item, i) => item.label + ' ' + Math.round(percent[i]!) + '%')
+          .map((item, i) => item.label + ' ' + roundPercent(percent[i]!) + '%')
           .join(', ')}
       >
         {items.map((item, i) => (
@@ -63,7 +64,7 @@ export function MeterGroup({
                 {item.label}
               </span>
               <span className="neu-meter-group__legend-value">
-                {Math.round(percent[i]!)}%
+                {roundPercent(percent[i]!)}%
               </span>
             </li>
           ))}

@@ -32,7 +32,7 @@ export function RadioGroup({
               display: 'flex',
               flexDirection: direction,
               flexWrap: 'wrap',
-              gap: '1rem',
+              gap: 'var(--neu-space-3, 0.75rem)',
             }
           : undefined
       }

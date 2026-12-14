@@ -32,6 +32,7 @@ export type MenuProps = {
   tiered?: boolean;
   split?: boolean;
   expandedId?: string | null;
+  defaultExpandedPath?: readonly string[];
   onGroupChange?: (id?: string) => void;
   onClose?: () => void;
 };
@@ -47,18 +48,27 @@ function Level({
   tiered = false,
   split = false,
   expandedId,
+  defaultExpandedPath,
+  focusOnOpen = true,
   onGroupChange,
   onClose,
   back,
   fromEnd = false,
   id,
-}: MenuProps & { back?: () => void; fromEnd?: boolean; id?: string }) {
+}: MenuProps & {
+  back?: () => void;
+  fromEnd?: boolean;
+  focusOnOpen?: boolean;
+  id?: string;
+}) {
   const [active, setActive] = useState<string>(),
-    [localGroup, updateGroup] = useState<string>();
+    [localGroup, updateGroup] = useState(defaultExpandedPath?.[0]);
+  const [openedByUser, markOpened] = useState(false);
   const group =
     expandedId === undefined ? localGroup : (expandedId ?? undefined);
   function setGroup(id?: string) {
     if (group !== id) {
+      markOpened(true);
       if (expandedId === undefined) updateGroup(id);
       onGroupChange?.(id);
     }
@@ -76,11 +86,11 @@ function Level({
     );
   }
   useEffect(() => {
-    if (id) {
+    if (id && focusOnOpen) {
       const options = nodes();
       options[fromEnd ? options.length - 1 : 0]?.focus();
     }
-  }, [id, fromEnd]);
+  }, [id, fromEnd, focusOnOpen]);
   function collapse() {
     nodes()[enabled.findIndex((i) => i.id === group)]?.focus();
     setGroup(undefined);
@@ -136,7 +146,14 @@ function Level({
         ) {
           e.preventDefault();
           end.current = key === 'ArrowUp';
-          setGroup(item.id);
+          if (group === item.id) {
+            const child = document.getElementById(
+              list[i]?.getAttribute('aria-controls') ?? '',
+            );
+            child
+              ?.querySelector<HTMLElement>('[role=menuitem]:not(:disabled)')
+              ?.focus();
+          } else setGroup(item.id);
           return;
         }
         let index = -1;
@@ -289,6 +306,10 @@ function Level({
                     items={item.items}
                     label={item.label}
                     fromEnd={end.current}
+                    focusOnOpen={openedByUser}
+                    defaultExpandedPath={
+                      openedByUser ? undefined : defaultExpandedPath?.slice(1)
+                    }
                     back={collapse}
                     onClose={finish}
                   />

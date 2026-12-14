@@ -82,6 +82,7 @@ export function TreeTable({
   defaultChecked,
   onCheckedChange,
   selectionLabel = 'Select',
+  selectAllLabel = 'Select all visible rows',
   selected,
   defaultSelected,
   onSelectedChange,
@@ -114,6 +115,7 @@ export function TreeTable({
   defaultChecked?: readonly string[];
   onCheckedChange?: (keys: readonly string[]) => void;
   selectionLabel?: string;
+  selectAllLabel?: string;
   selected?: string;
   defaultSelected?: string;
   onSelectedChange?: (value: string) => void;
@@ -160,12 +162,11 @@ export function TreeTable({
     },
     [],
   );
+  const checkedIds = useMemo(() => new Set(marked), [marked]);
   const toggleSelection = (id: string) =>
     multi
       ? check(
-          marked.includes(id)
-            ? marked.filter((k) => k !== id)
-            : [...marked, id],
+          checkedIds.has(id) ? marked.filter((k) => k !== id) : [...marked, id],
         )
       : choose(id);
   const [choice, choose] = useValue<string>(
@@ -226,6 +227,13 @@ export function TreeTable({
     if (!loading && !error) walk(prepared);
     return visible;
   }, [expanded, collapsed, loading, error, filtering, prepared]);
+  const visibleIds = useMemo(
+    () => (multi ? new Set(visible.map(({ n }) => n.id)) : new Set<string>()),
+    [multi, visible],
+  );
+  const selectedCount = multi
+    ? marked.filter((id) => visibleIds.has(id)).length
+    : 0;
   const win = useTableWindow(
     visible.length,
     responsive === 'stacked' ? undefined : virtualRowHeight,
@@ -294,6 +302,29 @@ export function TreeTable({
                       : undefined
                   }
                 >
+                  {multi && i === 0 && (
+                    <span className="neu-tree-table2__check-all">
+                      <Checkbox
+                        label=""
+                        aria-label={selectAllLabel}
+                        disabled={!visibleIds.size}
+                        checked={
+                          visibleIds.size > 0 &&
+                          selectedCount === visibleIds.size
+                        }
+                        indeterminate={
+                          selectedCount > 0 && selectedCount < visibleIds.size
+                        }
+                        onChange={(event) =>
+                          check(
+                            event.target.checked
+                              ? [...new Set([...marked, ...visibleIds])]
+                              : marked.filter((id) => !visibleIds.has(id)),
+                          )
+                        }
+                      />
+                    </span>
+                  )}
                   {sortable ? (
                     <button
                       type="button"
@@ -357,7 +388,7 @@ export function TreeTable({
                   style={win.style}
                   aria-selected={
                     multi
-                      ? marked.includes(n.id)
+                      ? checkedIds.has(n.id)
                       : selectable
                         ? choice === n.id
                         : undefined
@@ -422,7 +453,7 @@ export function TreeTable({
                           tabIndex={
                             n.children?.length && tabstop === n.id ? 0 : -1
                           }
-                          checked={marked.includes(n.id)}
+                          checked={checkedIds.has(n.id)}
                           onChange={() => toggleSelection(n.id)}
                         />
                       )}

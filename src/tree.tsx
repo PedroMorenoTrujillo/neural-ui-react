@@ -404,7 +404,7 @@ export function Tree({
                 }
               }}
             >
-              ⋮⋮
+              <Icon name="grip" />
             </button>
           )}
         </div>

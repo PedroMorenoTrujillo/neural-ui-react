@@ -49,6 +49,10 @@ export function Textarea({
             ...(autoResize
               ? ({
                   fieldSizing: 'content',
+                  minBlockSize:
+                    `max(var(--neu-textarea-min-height, ${controlSize === 'sm' ? '60px' : controlSize === 'lg' ? '100px' : '80px'}), calc(` +
+                    (props.rows ?? 2) +
+                    `lh + ${controlSize === 'sm' ? '0.7rem + var(--neu-space-2)' : controlSize === 'lg' ? '1.5rem + var(--neu-space-4)' : '1.25rem + var(--neu-space-3)'} + 2px))`,
                   resize: 'none',
                 } as React.CSSProperties)
               : resizable === false

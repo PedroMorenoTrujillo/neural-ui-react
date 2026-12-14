@@ -15,6 +15,7 @@ export type DialogProps = {
   footer?: ReactNode;
   closeLabel?: string;
   disableClose?: boolean;
+  showCloseButton?: boolean;
   restoreFocus?: boolean;
   draggable?: boolean;
   defaultMaximized?: boolean;
@@ -39,6 +40,7 @@ export function Dialog({
   footer,
   closeLabel = 'Close',
   disableClose,
+  showCloseButton = true,
   restoreFocus,
   draggable,
   defaultMaximized = false,
@@ -223,15 +225,17 @@ export function Dialog({
                     </span>
                   </button>
                 )}
-                <button
-                  autoFocus
-                  className="neu-dialog__action neu-dialog__close"
-                  type="button"
-                  aria-label={closeLabel}
-                  onClick={() => onOpenChange(false)}
-                >
-                  <Icon name="close" size={18} />
-                </button>
+                {showCloseButton && (
+                  <button
+                    autoFocus
+                    className="neu-dialog__action neu-dialog__close"
+                    type="button"
+                    aria-label={closeLabel}
+                    onClick={() => onOpenChange(false)}
+                  >
+                    <Icon name="close" size={18} />
+                  </button>
+                )}
               </div>
             </div>
             <div className="neu-dialog__body">

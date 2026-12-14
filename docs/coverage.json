@@ -791,6 +791,11 @@
         "type": "boolean"
       },
       {
+        "name": "showCloseButton",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "restoreFocus",
         "required": false,
         "type": "boolean"
@@ -2097,6 +2102,11 @@
         "type": "boolean"
       },
       {
+        "name": "showCloseButton",
+        "required": false,
+        "type": "boolean"
+      },
+      {
         "name": "restoreFocus",
         "required": false,
         "type": "boolean"
@@ -2268,6 +2278,11 @@
         "name": "expandedId",
         "required": false,
         "type": "string | null"
+      },
+      {
+        "name": "defaultExpandedPath",
+        "required": false,
+        "type": "readonly string[]"
       },
       {
         "name": "onGroupChange",
@@ -3031,6 +3046,11 @@
       },
       {
         "name": "disableClose",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "showCloseButton",
         "required": false,
         "type": "boolean"
       },
@@ -5502,6 +5522,11 @@
         "type": "string | null"
       },
       {
+        "name": "defaultExpandedPath",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
         "name": "onGroupChange",
         "required": false,
         "type": "((id?: string) => void)"
@@ -5563,6 +5588,11 @@
         "name": "expandedId",
         "required": false,
         "type": "string | null"
+      },
+      {
+        "name": "defaultExpandedPath",
+        "required": false,
+        "type": "readonly string[]"
       },
       {
         "name": "onGroupChange",
@@ -5655,6 +5685,11 @@
         "name": "expandedId",
         "required": false,
         "type": "string | null"
+      },
+      {
+        "name": "defaultExpandedPath",
+        "required": false,
+        "type": "readonly string[]"
       },
       {
         "name": "onGroupChange",
@@ -6616,6 +6651,16 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "triggerContent",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "escapeClipping",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "onOpenChange",
@@ -10334,6 +10379,11 @@
         "type": "string"
       },
       {
+        "name": "selectAllLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "selected",
         "required": false,
         "type": "string"
@@ -10600,6 +10650,16 @@
       },
       {
         "name": "dropzone",
+        "required": false,
+        "type": "boolean"
+      },
+      {
+        "name": "dropzoneLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "showPickerText",
         "required": false,
         "type": "boolean"
       },

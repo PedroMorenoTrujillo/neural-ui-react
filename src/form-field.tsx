@@ -46,18 +46,14 @@ export function FormField({
         {suffix && <span className="neu-form-field__suffix">{suffix}</span>}
       </div>
       {error && (
-        <small
-          className="neu-form-field__error"
-          id={field + '-error'}
-          role="alert"
-        >
+        <p className="neu-form-field__error" id={field + '-error'} role="alert">
           {error}
-        </small>
+        </p>
       )}
       {hint && (
-        <small className="neu-form-field__hint" id={field + '-hint'}>
+        <p className="neu-form-field__hint" id={field + '-hint'}>
           {hint}
-        </small>
+        </p>
       )}
     </div>
   );

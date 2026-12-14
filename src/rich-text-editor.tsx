@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from './icons.js';
 import { useId, useRef, useState } from 'react';
 import { Button } from './button.js';
 const groups = [
@@ -22,14 +23,14 @@ const labels = {
   url: 'Link URL',
 };
 const glyph = {
-  strong: 'B',
-  em: 'I',
-  u: 'U',
-  ul: '•',
-  ol: '1.',
-  link: '↗',
-  table: '▧',
-  clear: '×',
+  strong: 'bold',
+  em: 'italic',
+  u: 'underline',
+  ul: 'list-bullets',
+  ol: 'list-numbered',
+  link: 'link',
+  table: 'table',
+  clear: 'close',
 };
 export type RichTextEditorProps = {
   label: string;
@@ -247,9 +248,7 @@ export function RichTextEditor({
                     key={action}
                     disabled={!editable}
                     className="neu-button--icon-only"
-                    aria-label={
-                      action === 'ol' ? '1. ' + text[action] : text[action]
-                    }
+                    aria-label={text[action]}
                     title={text[action]}
                     size="sm"
                     tone="neutral"
@@ -259,7 +258,7 @@ export function RichTextEditor({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => perform(action)}
                   >
-                    {glyph[action]}
+                    <Icon name={glyph[action]} />
                   </Button>
                 ))}
               </div>

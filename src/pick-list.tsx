@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from './icons.js';
 import { Button } from './button.js';
 import { useRef, useState, useEffect } from 'react';
 import { useValue } from './use-value.js';
@@ -197,7 +198,7 @@ export function PickList({
                       drag.current = null;
                     }}
                   >
-                    ⠿
+                    <Icon name="grip" />
                   </span>
                 )}
                 <button
@@ -235,7 +236,7 @@ export function PickList({
                         if (other !== undefined) move(side, s, other);
                       }}
                     >
-                      <span aria-hidden="true">{delta < 0 ? '↑' : '↓'}</span>
+                      <Icon name={delta < 0 ? 'arrow-up' : 'arrow-down'} />
                     </Button>
                   );
                 })}
@@ -264,8 +265,9 @@ export function PickList({
               disabled={disabled || !candidates.length}
               onClick={() => transfer(side, candidates)}
             >
-              <span aria-hidden="true">
-                {(side ? '←' : '→').repeat(all ? 2 : 1)}
+              <span style={{ display: 'inline-flex' }}>
+                <Icon name={side ? 'arrow-left' : 'arrow-right'} />
+                {all && <Icon name={side ? 'arrow-left' : 'arrow-right'} />}
               </span>
             </button>
           );

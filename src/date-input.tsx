@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from './icons.js';
 import { useId, type ComponentPropsWithRef } from 'react';
 export type NativeDateInputProps = Omit<
   ComponentPropsWithRef<'input'>,
@@ -499,7 +500,7 @@ export function DateInput({
               disabled={disabled}
               onClick={() => choose('')}
             >
-              ×
+              <Icon name="close" />
             </button>
           )}
           <button
@@ -540,7 +541,7 @@ export function DateInput({
             style={{
               position: inline ? 'relative' : 'absolute',
               insetInlineStart: 0,
-              width: 'min(100%,21rem)',
+              width: inline && !range ? 'min(100%, 282px)' : 'min(100%,21rem)',
               maxHeight: 'min(90dvh, 40rem)',
               overflowY: 'auto',
               ...(inline ? {} : above ? { bottom: '100%' } : { top: '100%' }),
@@ -596,7 +597,7 @@ export function DateInput({
                     }
                     onClick={() => move(restrict(month(cursor, -step)))}
                   >
-                    ‹
+                    <Icon name="previous" />
                   </button>
                   {!period && showMonthYearPicker ? (
                     <span className="neu-date-input__cal-title neu-date-input__cal-title--pickers">
@@ -679,7 +680,7 @@ export function DateInput({
                     }
                     onClick={() => move(restrict(month(cursor, step)))}
                   >
-                    ›
+                    <Icon name="next" />
                   </button>
                 </div>
                 {period ? (

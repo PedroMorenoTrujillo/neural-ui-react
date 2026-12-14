@@ -11,6 +11,7 @@ export type TableColumn<Row> = {
   rowHeader?: boolean;
   cell: (row: Row) => ReactNode;
   filterInput?: ReactNode;
+  headerActions?: ReactNode;
   editor?: (row: Row) => ReactNode;
   width?: number;
   pinned?: boolean;
@@ -304,9 +305,19 @@ export function Table<Row>({
     onSortChange?.(value);
     setPage(0);
   }
+  const hasPager = !loading && (totalPages > 1 || !!renderPageSize);
+  const report = !hasPager
+    ? ''
+    : (labels?.range?.(
+        first + 1,
+        Math.min(first + visible.length, count),
+        count,
+      ) ??
+      [first + 1, Math.min(first + visible.length, count)].join('–') +
+        ' / ' +
+        count);
   const pager = (position: 'top' | 'bottom') =>
-    !loading &&
-    (totalPages > 1 || renderPageSize) && (
+    hasPager && (
       <nav
         className="neu-table2__pagination"
         aria-label={labels?.pagination ?? 'Pagination'}
@@ -385,24 +396,19 @@ export function Table<Row>({
           setPage(Math.max(0, Math.min(totalPages - 1, Math.trunc(n)))),
         )}
         {renderPageSize?.()}
-        <span
-          className="neu-table2__pagination-report"
-          aria-live={
-            announceChanges &&
-            (position === 'bottom' || paginationPosition === 'top')
-              ? 'polite'
-              : 'off'
-          }
-        >
-          {labels?.range?.(
-            first + 1,
-            Math.min(first + visible.length, count),
-            count,
-          ) ??
-            [first + 1, Math.min(first + visible.length, count)].join('–') +
-              ' / ' +
-              count}
-        </span>
+        {report && (
+          <span
+            className="neu-table2__pagination-report"
+            aria-live={
+              announceChanges &&
+              (position === 'bottom' || paginationPosition === 'top')
+                ? 'polite'
+                : 'off'
+            }
+          >
+            {report}
+          </span>
+        )}
       </nav>
     );
   const [roving, setRoving] = useState<[number, number]>([0, 0]);
@@ -540,14 +546,16 @@ export function Table<Row>({
                       {selection.selectPageLabel}
                     </span>
                   ) : (
-                    <Checkbox
-                      label=""
-                      indeterminate={mixed}
-                      aria-label={selection.selectPageLabel}
-                      disabled={loading || !selectable.length}
-                      checked={all}
-                      onChange={(e) => choose(selectable, e.target.checked)}
-                    />
+                    <span className="neu-table2__check">
+                      <Checkbox
+                        label=""
+                        indeterminate={mixed}
+                        aria-label={selection.selectPageLabel}
+                        disabled={loading || !selectable.length}
+                        checked={all}
+                        onChange={(e) => choose(selectable, e.target.checked)}
+                      />
+                    </span>
                   )}
                 </th>
               )}
@@ -624,6 +632,7 @@ export function Table<Row>({
                         {column.header}
                       </span>
                     )}
+                    {column.headerActions}
                   </div>
                 </th>
               ))}
@@ -636,28 +645,28 @@ export function Table<Row>({
             {filters && (
               <tr className="neu-table2__filter-row">
                 {selection && (
-                  <th
+                  <td
                     className="neu-table2__selection-column"
                     aria-hidden="true"
                   />
                 )}
                 {expansion && (
-                  <th
+                  <td
                     className="neu-table2__expansion-column"
                     aria-hidden="true"
                   />
                 )}
                 {columns.map((c) => (
-                  <th {...columnProps(c)} key={c.id} scope="col">
+                  <td {...columnProps(c)} key={c.id}>
                     {c.filterInput != null && (
                       <div className="neu-table2__row-filter">
                         {c.filterInput}
                       </div>
                     )}
-                  </th>
+                  </td>
                 ))}
                 {rowActions && (
-                  <th className="neu-table2__edit-column" aria-hidden="true" />
+                  <td className="neu-table2__edit-column" aria-hidden="true" />
                 )}
               </tr>
             )}
@@ -740,27 +749,29 @@ export function Table<Row>({
                                 onChange={() => selectRow(key, true, false)}
                               />
                             ) : (
-                              <Checkbox
-                                label=""
-                                aria-label={selection.label(row)}
-                                disabled={selection.isDisabled?.(row)}
-                                checked={selected.has(key)}
-                                onChange={(e) =>
-                                  selectRow(
-                                    key,
-                                    e.target.checked,
-                                    'shiftKey' in e.nativeEvent &&
-                                      !!e.nativeEvent.shiftKey,
-                                  )
-                                }
-                              />
+                              <span className="neu-table2__check">
+                                <Checkbox
+                                  label=""
+                                  aria-label={selection.label(row)}
+                                  disabled={selection.isDisabled?.(row)}
+                                  checked={selected.has(key)}
+                                  onChange={(e) =>
+                                    selectRow(
+                                      key,
+                                      e.target.checked,
+                                      'shiftKey' in e.nativeEvent &&
+                                        !!e.nativeEvent.shiftKey,
+                                    )
+                                  }
+                                />
+                              </span>
                             )}
                           </td>
                         )}
                         {expansion && (
                           <td className="neu-table2__expansion-column">
                             <button
-                              className="neu-action"
+                              className="neu-action neu-table2__disclosure"
                               type="button"
                               aria-label={expansion.label(row)}
                               aria-expanded={expanded.has(key)}
@@ -769,7 +780,17 @@ export function Table<Row>({
                               }
                               onClick={() => toggle(key)}
                             >
-                              {expanded.has(key) ? '−' : '+'}
+                              <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                              >
+                                <path d="M9 5l7 7-7 7" />
+                              </svg>
                             </button>
                           </td>
                         )}

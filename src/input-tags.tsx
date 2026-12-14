@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from './icons.js';
 import { useEffect, Fragment, useId, useState, useRef } from 'react';
 import { useValue } from './use-value.js';
 import { cx, type State } from './shared.js';
@@ -209,7 +210,7 @@ export function InputTags({
                   }
                 }}
               >
-                ×
+                <Icon name="close" />
               </button>
             )}
           </span>

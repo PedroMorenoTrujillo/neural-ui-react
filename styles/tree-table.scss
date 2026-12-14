@@ -191,3 +191,9 @@
   '.neu-tree-table2__viewport',
   '.neu-tree-table2__viewport--virtual'
 );
+
+.neu-tree-table2__check-all {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-end: var(--neu-space-2);
+}

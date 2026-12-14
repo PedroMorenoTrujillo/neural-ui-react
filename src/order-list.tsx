@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from './icons.js';
 import { Button } from './button.js';
 import { useRef, type DragEvent } from 'react';
 import { useValue } from './use-value.js';
@@ -126,7 +127,7 @@ export function OrderList({
                     drag.current = null;
                   }}
                 >
-                  ⠿
+                  <Icon name="grip" />
                 </span>
               )}
               <button
@@ -171,7 +172,7 @@ export function OrderList({
                       }
                     }}
                   >
-                    <span aria-hidden="true">{delta < 0 ? '↑' : '↓'}</span>
+                    <Icon name={delta < 0 ? 'arrow-up' : 'arrow-down'} />
                   </Button>
                 );
               })}

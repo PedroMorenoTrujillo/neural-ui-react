@@ -24,12 +24,38 @@ export function Breadcrumb({
             )}
             {i === items.length - 1 ? (
               <span className="neu-breadcrumb__current" aria-current="page">
-                {x.icon && <span aria-hidden="true">{x.icon} </span>}
+                {x.icon && (
+                  <>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        verticalAlign: 'middle',
+                        lineHeight: 0,
+                      }}
+                      aria-hidden="true"
+                    >
+                      {x.icon}
+                    </span>{' '}
+                  </>
+                )}
                 {x.label}
               </span>
             ) : !x.href ? (
               <span>
-                {x.icon && <span aria-hidden="true">{x.icon} </span>}
+                {x.icon && (
+                  <>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        verticalAlign: 'middle',
+                        lineHeight: 0,
+                      }}
+                      aria-hidden="true"
+                    >
+                      {x.icon}
+                    </span>{' '}
+                  </>
+                )}
                 {x.label}
               </span>
             ) : (
@@ -39,7 +65,20 @@ export function Breadcrumb({
                 target={x.external ? '_blank' : undefined}
                 rel={x.external ? 'noopener noreferrer' : undefined}
               >
-                {x.icon && <span aria-hidden="true">{x.icon} </span>}
+                {x.icon && (
+                  <>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        verticalAlign: 'middle',
+                        lineHeight: 0,
+                      }}
+                      aria-hidden="true"
+                    >
+                      {x.icon}
+                    </span>{' '}
+                  </>
+                )}
                 {x.label}
               </a>
             )}

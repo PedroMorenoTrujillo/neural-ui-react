@@ -174,50 +174,54 @@ export function FilterBuilder({
                 />
               </div>
             )}
-            <Button
-              size="sm"
-              tone="neutral"
-              variant="ghost"
-              onClick={() =>
-                change({
-                  ...group,
-                  rules: group.rules.filter((_, j) => i !== j),
-                })
-              }
-            >
-              {remove ?? t('Quitar', 'Remove')}
-            </Button>
+            {!readOnly && (
+              <Button
+                size="sm"
+                tone="neutral"
+                variant="ghost"
+                onClick={() =>
+                  change({
+                    ...group,
+                    rules: group.rules.filter((_, j) => i !== j),
+                  })
+                }
+              >
+                {remove ?? t('Quitar', 'Remove')}
+              </Button>
+            )}
           </div>
         ))}
-        <div className="neu-filter-builder__actions">
-          <Button
-            size="sm"
-            tone="neutral"
-            variant="outline"
-            disabled={!fields.length}
-            onClick={() =>
-              change({ ...group, rules: [...group.rules, fresh()] })
-            }
-          >
-            {add ?? t('Añadir condición', 'Add condition')}
-          </Button>
-          {expression && depth < maxDepth && (
+        {!readOnly && (
+          <div className="neu-filter-builder__actions">
             <Button
               size="sm"
               tone="neutral"
-              variant="ghost"
+              variant="outline"
               disabled={!fields.length}
               onClick={() =>
-                change({
-                  ...group,
-                  rules: [...group.rules, { join: 'and', rules: [fresh()] }],
-                })
+                change({ ...group, rules: [...group.rules, fresh()] })
               }
             >
-              {t('Añadir grupo', 'Add group')}
+              {add ?? t('Añadir condición', 'Add condition')}
             </Button>
-          )}
-        </div>
+            {expression && depth < maxDepth && (
+              <Button
+                size="sm"
+                tone="neutral"
+                variant="ghost"
+                disabled={!fields.length}
+                onClick={() =>
+                  change({
+                    ...group,
+                    rules: [...group.rules, { join: 'and', rules: [fresh()] }],
+                  })
+                }
+              >
+                {t('Añadir grupo', 'Add group')}
+              </Button>
+            )}
+          </div>
+        )}
       </fieldset>
     );
   }
