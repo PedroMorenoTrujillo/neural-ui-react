@@ -11,11 +11,12 @@
     margin-block-end: 0.5rem;
   }
 
-  .neu-tree-table2__search,
-  .neu-tree-table2__filter {
-    box-sizing: border-box;
-    max-inline-size: 100%;
-    font: inherit;
+  .neu-tree-table2__query-bar > .neu-input-host {
+    inline-size: min(100%, 20rem);
+  }
+
+  .neu-tree-table2__filter-row .neu-input-host {
+    min-inline-size: 8rem;
   }
 
   .neu-tree-table2__sort {

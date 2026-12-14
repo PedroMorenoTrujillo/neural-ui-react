@@ -66,3 +66,15 @@ neu-checkbox[hidden] {
 }
 
 .neu-checkbox__box--mixed .neu-checkbox__check-mark {opacity:1;transform:scale(1)}
+
+.neu-checkbox__error,
+.neu-checkbox__hint {
+  display: block;
+  margin-block-start: var(--neu-space-1, .25rem);
+  font-size: var(--neu-text-sm);
+  color: var(--neu-text-muted);
+}
+
+.neu-checkbox__error {
+  color: var(--neu-error-text, var(--neu-text));
+}

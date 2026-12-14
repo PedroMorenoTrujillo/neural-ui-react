@@ -1,4 +1,5 @@
 'use client';
+import { Input } from './input.js';
 import { Checkbox } from './checkbox.js';
 import { useEffect, useMemo } from 'react';
 import { Icon } from './icons.js';
@@ -255,11 +256,11 @@ export function TreeTable({
       {toolbar && <div className="neu-tree-table2__toolbar">{toolbar}</div>}
       {searchable && (
         <div className="neu-tree-table2__query-bar">
-          <input
+          <Input
+            label={searchLabel}
+            controlSize="sm"
             type="search"
             className="neu-tree-table2__search"
-            aria-label={searchLabel}
-            placeholder={searchLabel}
             value={query}
             onChange={(e) => {
               fold([]);
@@ -357,10 +358,11 @@ export function TreeTable({
               <tr className="neu-tree-table2__filter-row">
                 {headers.map((h, i) => (
                   <th key={i} scope="col">
-                    <input
+                    <Input
+                      label={filterLabel + ' ' + h}
+                      controlSize="sm"
                       type="text"
                       className="neu-tree-table2__filter"
-                      aria-label={filterLabel + ' ' + h}
                       value={filters[i]}
                       onChange={(e) => {
                         fold([]);

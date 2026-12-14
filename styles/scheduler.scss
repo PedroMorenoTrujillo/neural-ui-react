@@ -14,7 +14,8 @@
     }
     .neu-scheduler__day h3 { margin-block-start: 0; }
     .neu-scheduler__day ul { display: grid; gap: .5rem; padding-inline-start: 1.5rem; }
-    .neu-scheduler__day button { margin-inline-start: .5rem; }
+    .neu-scheduler__day > button + div { margin-block-start: .75rem; }
+    .neu-scheduler__day li { line-height: 1.6; }
+    .neu-scheduler__day li button { margin: .25rem .5rem; }
     .neu-scheduler__actions, .neu-scheduler__notice { grid-column: 1 / -1; }
 .neu-scheduler{min-width:0;width:100%}
-.neu-scheduler__day .neu-button {margin-inline-start:.5rem}

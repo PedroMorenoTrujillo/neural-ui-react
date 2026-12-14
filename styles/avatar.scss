@@ -51,7 +51,9 @@ $colors: (
 );
 
 .neu-avatar-host {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   vertical-align: middle;
   flex-shrink: 0;
   position: relative; // necesario para el status dot absoluto
