@@ -19,7 +19,11 @@ export function RadioGroup({
   direction?: 'row' | 'column';
   name?: string;
   required?: boolean;
-  options: readonly { value: string; label: string; disabled?: boolean }[];
+  options: readonly {
+    value: string;
+    label: React.ReactNode;
+    disabled?: boolean;
+  }[];
 }) {
   const id = useId(),
     [value, set] = useValue(state, '');

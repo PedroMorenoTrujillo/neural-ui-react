@@ -117,6 +117,19 @@ type Fields = {
   size?: 'sm' | 'md' | 'lg';
   variant?: 'outline' | 'solid';
   fluid?: boolean;
+  slots?: {
+    option?: (option: Option, selected: boolean) => React.ReactNode;
+    group?: (name: string) => React.ReactNode;
+    filter?: React.ReactNode;
+    empty?: React.ReactNode;
+    noResults?: React.ReactNode;
+    loader?: React.ReactNode;
+    clearIcon?: React.ReactNode;
+    dropdownIcon?: React.ReactNode;
+    loadingIcon?: React.ReactNode;
+    selected?: (option: Option) => React.ReactNode;
+    filterIcon?: React.ReactNode;
+  };
   header?: React.ReactNode;
   footer?: React.ReactNode;
   clearable?: boolean;
@@ -635,7 +648,8 @@ export function Select(props: SelectProps | MultiSelectProps) {
                 panel={panel}
               />
             ) : (
-              (items[0]?.label ??
+              ((items[0] && props.slots?.selected?.(items[0])) ??
+              items[0]?.label ??
               (placeholder && (
                 <span className="neu-select__placeholder">{placeholder}</span>
               )))
@@ -654,21 +668,27 @@ export function Select(props: SelectProps | MultiSelectProps) {
                 close(true);
               }}
             >
-              ×
+              <span aria-hidden="true">{props.slots?.clearIcon ?? '×'}</span>
             </button>
           )}
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="neu-select__chevron"
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
+          {loading && props.slots?.loadingIcon ? (
+            <span aria-hidden="true">{props.slots.loadingIcon}</span>
+          ) : props.slots?.dropdownIcon ? (
+            <span aria-hidden="true">{props.slots.dropdownIcon}</span>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="neu-select__chevron"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          )}
         </div>
         {open && (
           <div
@@ -694,6 +714,10 @@ export function Select(props: SelectProps | MultiSelectProps) {
             {header && <div className="neu-select__header">{header}</div>}
             {searchable && (
               <div className="neu-select__search">
+                {props.slots?.filter}
+                {props.slots?.filterIcon && (
+                  <span aria-hidden="true">{props.slots.filterIcon}</span>
+                )}
                 <input
                   ref={search}
                   className="neu-select__search-input"
@@ -783,7 +807,7 @@ export function Select(props: SelectProps | MultiSelectProps) {
                   <Fragment key={o.value}>
                     {o.group && o.group !== entries[i - 1]?.group && (
                       <div role="presentation" className="neu-select__group">
-                        {o.group}
+                        {props.slots?.group?.(o.group) ?? o.group}
                       </div>
                     )}
                     <div
@@ -814,7 +838,7 @@ export function Select(props: SelectProps | MultiSelectProps) {
                       onClick={() => choose(o)}
                     >
                       {multiple && <Mark checked={checked} />}
-                      {o.label}
+                      {props.slots?.option?.(o, checked) ?? o.label}
                       {!multiple && props.checkmark !== false && checked && (
                         <svg
                           aria-hidden="true"
@@ -839,17 +863,19 @@ export function Select(props: SelectProps | MultiSelectProps) {
               )}
               {loading && virtual && (
                 <div className="neu-select__loader" role="presentation">
-                  {loadingLabel}
+                  {props.slots?.loader ?? loadingLabel}
                 </div>
               )}
             </div>
             {!entries.length && !(loading && virtual) && (
               <div className="neu-select__empty" role="status">
                 {loading
-                  ? loadingLabel
+                  ? (props.slots?.loader ?? loadingLabel)
                   : term
-                    ? (props.noResultsLabel ?? emptyLabel)
-                    : emptyLabel}
+                    ? (props.slots?.noResults ??
+                      props.noResultsLabel ??
+                      emptyLabel)
+                    : (props.slots?.empty ?? emptyLabel)}
               </div>
             )}
             {footer && <div className="neu-select__footer">{footer}</div>}

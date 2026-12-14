@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useValue } from './use-value.js';
 import { type State } from './shared.js';
 export function ToggleButtonGroup({
+  renderItem,
   label,
   mode = 'single',
   selectedValues,
@@ -20,6 +21,7 @@ export function ToggleButtonGroup({
 }: State<string> & {
   items: readonly string[];
   disabledItems?: readonly string[];
+  renderItem?: (item: string) => React.ReactNode;
   label: string;
   mode?: 'single' | 'multiple';
   selectedValues?: readonly string[];
@@ -116,7 +118,7 @@ export function ToggleButtonGroup({
           onClick={() => choose(s)}
           aria-pressed={pressed(s)}
         >
-          {s}
+          {renderItem?.(s) ?? s}
         </button>
       ))}
     </div>

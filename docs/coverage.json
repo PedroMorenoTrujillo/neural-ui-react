@@ -34,7 +34,7 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly { id: string; title: string; content: ReactNode; disabled?: boolean; }[]"
+        "type": "readonly { id: string; title: ReactNode; content: ReactNode; disabled?: boolean; }[]"
       },
       {
         "name": "multiple",
@@ -276,6 +276,11 @@
         "name": "virtualScroll",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "slots",
+        "required": false,
+        "type": "{ clearIcon?: React.ReactNode; dropdownIcon?: React.ReactNode; loadingIcon?: React.ReactNode; group?: (name: string) => React.ReactNode; option?: (item: string) => React.ReactNode; loader?: React.ReactNode; empty?: React.ReactNode; }"
       },
       {
         "name": "header",
@@ -524,8 +529,13 @@
     ],
     "api": [
       {
+        "name": "children",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
         "name": "people",
-        "required": true,
+        "required": false,
         "type": "readonly { name: string; color?: ComponentProps<typeof Avatar>[\"color\"]; src?: string; }[]"
       },
       {
@@ -1029,6 +1039,11 @@
         "type": "((value: string) => void)"
       },
       {
+        "name": "renderEvent",
+        "required": false,
+        "type": "((event: CalendarEvent) => React.ReactNode)"
+      },
+      {
         "name": "month",
         "required": true,
         "type": "string"
@@ -1195,6 +1210,16 @@
         "name": "onValueChange",
         "required": false,
         "type": "((value: number) => void)"
+      },
+      {
+        "name": "header",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
       },
       {
         "name": "slides",
@@ -1407,6 +1432,11 @@
         "name": "emptyLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "slots",
+        "required": false,
+        "type": "{ option?: (item: Option) => React.ReactNode; selected?: (item: Option, group: Option) => React.ReactNode; header?: React.ReactNode; footer?: React.ReactNode; empty?: React.ReactNode; }"
       }
     ],
     "variants": [
@@ -2778,6 +2808,11 @@
         "type": "string"
       },
       {
+        "name": "disabledDates",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
         "name": "min",
         "required": false,
         "type": "string"
@@ -3507,6 +3542,11 @@
         "type": "readonly string[]"
       },
       {
+        "name": "renderEditor",
+        "required": false,
+        "type": "((rule: FilterRule, update: (value: string) => void, readOnly: boolean) => React.ReactNode)"
+      },
+      {
         "name": "add",
         "required": false,
         "type": "string"
@@ -3722,6 +3762,16 @@
         "name": "onTransform",
         "required": false,
         "type": "((settings: ViewerSettings) => void)"
+      },
+      {
+        "name": "renderImage",
+        "required": false,
+        "type": "((image: ViewerImage) => React.ReactNode)"
+      },
+      {
+        "name": "renderCaption",
+        "required": false,
+        "type": "((image: ViewerImage & { caption?: string; }) => React.ReactNode)"
       },
       {
         "name": "images",
@@ -4697,6 +4747,11 @@
         "type": "string"
       },
       {
+        "name": "slots",
+        "required": false,
+        "type": "{ header?: React.ReactNode; footer?: React.ReactNode; item?: (item: string) => React.ReactNode; option?: (item: string) => React.ReactNode; group?: (name: string) => React.ReactNode; removeIcon?: React.ReactNode; }"
+      },
+      {
         "name": "disabled",
         "required": false,
         "type": "boolean"
@@ -5250,6 +5305,11 @@
         "type": "boolean"
       },
       {
+        "name": "slots",
+        "required": false,
+        "type": "{ option?: (option: Option, selected: boolean) => React.ReactNode; group?: (name: string) => React.ReactNode; filter?: React.ReactNode; empty?: React.ReactNode; noResults?: React.ReactNode; loader?: React.ReactNode; indicator?: (selected: boolean) => React.ReactNode; }"
+      },
+      {
         "name": "header",
         "required": false,
         "type": "ReactNode"
@@ -5638,6 +5698,11 @@
         "name": "iconOnly",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "triggerContent",
+        "required": false,
+        "type": "ReactNode"
       },
       {
         "name": "showChevron",
@@ -6064,6 +6129,11 @@
         "name": "onValueChange",
         "required": false,
         "type": "((value: readonly string[]) => void)"
+      },
+      {
+        "name": "renderItem",
+        "required": false,
+        "type": "((item: string) => React.ReactNode)"
       },
       {
         "name": "label",
@@ -6574,6 +6644,11 @@
         "type": "readonly string[]"
       },
       {
+        "name": "renderItem",
+        "required": false,
+        "type": "((item: string) => React.ReactNode)"
+      },
+      {
         "name": "labels",
         "required": true,
         "type": "[string, string]"
@@ -6820,7 +6895,7 @@
       {
         "name": "label",
         "required": true,
-        "type": "string"
+        "type": "ReactNode"
       },
       {
         "name": "hint",
@@ -6908,7 +6983,7 @@
       {
         "name": "options",
         "required": true,
-        "type": "readonly { value: string; label: string; disabled?: boolean; }[]"
+        "type": "readonly { value: string; label: React.ReactNode; disabled?: boolean; }[]"
       }
     ],
     "variants": [
@@ -7299,9 +7374,14 @@
         "type": "string"
       },
       {
+        "name": "renderEvent",
+        "required": false,
+        "type": "((event: TimedAppointment) => React.ReactNode)"
+      },
+      {
         "name": "events",
         "required": true,
-        "type": "readonly (Appointment | TimedAppointment)[]"
+        "type": "readonly (TimedAppointment | Appointment)[]"
       },
       {
         "name": "series",
@@ -7434,6 +7514,11 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "iconContent",
+        "required": false,
+        "type": "ReactNode"
       },
       {
         "name": "icon",
@@ -7786,6 +7871,11 @@
         "type": "boolean"
       },
       {
+        "name": "slots",
+        "required": false,
+        "type": "{ option?: (option: Option, selected: boolean) => React.ReactNode; group?: (name: string) => React.ReactNode; filter?: React.ReactNode; empty?: React.ReactNode; noResults?: React.ReactNode; loader?: React.ReactNode; clearIcon?: React.ReactNode; dropdownIcon?: React.ReactNode; loadingIcon?: React.ReactNode; selected?: (option: Option) => React.ReactNode; filterIcon?: React.ReactNode; }"
+      },
+      {
         "name": "header",
         "required": false,
         "type": "ReactNode"
@@ -7947,6 +8037,11 @@
         "name": "closeLabel",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "header",
+        "required": false,
+        "type": "ReactNode"
       },
       {
         "name": "ariaLabel",
@@ -8223,6 +8318,11 @@
       "triggerClick"
     ],
     "api": [
+      {
+        "name": "triggerIcon",
+        "required": false,
+        "type": "ReactNode"
+      },
       {
         "name": "items",
         "required": true,
@@ -8525,6 +8625,11 @@
     ],
     "api": [
       {
+        "name": "footer",
+        "required": false,
+        "type": "ReactNode"
+      },
+      {
         "name": "icon",
         "required": false,
         "type": "ReactNode"
@@ -8718,6 +8823,11 @@
       "selectionChange"
     ],
     "api": [
+      {
+        "name": "slots",
+        "required": false,
+        "type": "{ caption?: ReactNode; summary?: ReactNode; footer?: ReactNode; empty?: ReactNode; error?: ReactNode; loading?: ReactNode; groupHeader?: ((key: string, rows: readonly Row[]) => ReactNode) | undefined; paginator?: (page: number, totalPages: number, go: (page: number) => void) => ReactNode; }"
+      },
       {
         "name": "toolbar",
         "required": false,
@@ -9016,7 +9126,7 @@
       {
         "name": "items",
         "required": true,
-        "type": "readonly { id: string; label: string; disabled?: boolean; badge?: ReactNode; content: ReactNode; }[]"
+        "type": "readonly { id: string; label: ReactNode; disabled?: boolean; badge?: ReactNode; content: ReactNode; }[]"
       }
     ],
     "variants": [
@@ -9473,6 +9583,11 @@
         "type": "readonly string[]"
       },
       {
+        "name": "renderItem",
+        "required": false,
+        "type": "((item: string) => React.ReactNode)"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -9871,6 +9986,11 @@
         "type": "string"
       },
       {
+        "name": "renderNode",
+        "required": false,
+        "type": "((node: Branch) => React.ReactNode)"
+      },
+      {
         "name": "nodes",
         "required": true,
         "type": "readonly Branch[]"
@@ -10249,6 +10369,11 @@
         "name": "nodes",
         "required": true,
         "type": "readonly Branch[]"
+      },
+      {
+        "name": "slots",
+        "required": false,
+        "type": "{ option?: (node: Branch) => React.ReactNode; selected?: (node: Branch) => React.ReactNode; empty?: React.ReactNode; }"
       },
       {
         "name": "multiple",
@@ -10717,6 +10842,11 @@
         "name": "defaultFiles",
         "required": false,
         "type": "File[]"
+      },
+      {
+        "name": "renderPreview",
+        "required": false,
+        "type": "((file: File) => React.ReactNode)"
       },
       {
         "name": "onFiles",

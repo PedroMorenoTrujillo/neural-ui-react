@@ -32,6 +32,7 @@ export type UploaderProps = {
   disabled?: boolean;
   files?: File[];
   defaultFiles?: File[];
+  renderPreview?: (file: File) => React.ReactNode;
   onFiles: (files: File[]) => void;
   onReject?: (files: File[]) => void;
   removeLabel?: string;
@@ -95,6 +96,7 @@ export function Uploader({
   maxBytes,
   files: controlled,
   defaultFiles,
+  renderPreview,
   onFiles,
   onReject,
   removeLabel = 'Remove',
@@ -335,6 +337,7 @@ export function Uploader({
                   }
                   key={i}
                 >
+                  {renderPreview?.(file)}
                   <div className="neu-uploader__item-main">
                     <span className="neu-uploader__item-name">{file.name}</span>
                     <span className="neu-uploader__item-meta">

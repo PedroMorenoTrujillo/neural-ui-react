@@ -193,7 +193,9 @@ export function CommandPalette({
                         </span>
                       )}
                       <span className="neu-cmd__item-text">
-                        <span className="neu-cmd__item-label">{i.label}</span>
+                        <span className="neu-cmd__item-label">
+                          {i.content ?? i.label}
+                        </span>
                         {i.description && (
                           <span className="neu-cmd__item-description">
                             {i.description}

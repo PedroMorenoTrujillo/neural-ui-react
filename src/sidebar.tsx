@@ -5,6 +5,7 @@ import type { DialogProps } from './dialog.js';
 import { Icon } from './icons.js';
 export function Sidebar({
   title,
+  header,
   ariaLabel,
   persistent = false,
   collapsed = false,
@@ -32,6 +33,7 @@ export function Sidebar({
   | 'footer'
   | 'closeLabel'
 > & {
+  header?: React.ReactNode;
   ariaLabel?: string;
   persistent?: boolean;
   collapsed?: boolean;
@@ -64,7 +66,7 @@ export function Sidebar({
       {!hideHeader && !collapsed && (
         <div className="neu-sidebar__header">
           <div id={id} className="neu-sidebar__title">
-            {title}
+            {header ?? title}
           </div>
           <button
             autoFocus={!persistent}

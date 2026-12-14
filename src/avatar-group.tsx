@@ -1,12 +1,14 @@
 import { Avatar } from './avatar.js';
 export function AvatarGroup({
-  people,
+  children,
+  people = [],
   max = 4,
   label,
   size,
   'aria-labelledby': labelledBy,
 }: {
-  people: readonly {
+  children?: React.ReactNode;
+  people?: readonly {
     name: string;
     color?: import('react').ComponentProps<typeof Avatar>['color'];
     src?: string;
@@ -23,6 +25,7 @@ export function AvatarGroup({
       aria-labelledby={labelledBy}
       aria-label={label}
     >
+      {children}
       {people.slice(0, max).map((p) => (
         <Avatar size={size} key={p.name} {...p} />
       ))}

@@ -41,6 +41,20 @@ export type TableExpansion<Row> = {
   render: (row: Row) => ReactNode;
 };
 export type TableProps<Row> = {
+  slots?: {
+    caption?: ReactNode;
+    summary?: ReactNode;
+    footer?: ReactNode;
+    empty?: ReactNode;
+    error?: ReactNode;
+    loading?: ReactNode;
+    groupHeader?: (key: string, rows: readonly Row[]) => ReactNode;
+    paginator?: (
+      page: number,
+      totalPages: number,
+      go: (page: number) => void,
+    ) => ReactNode;
+  };
   toolbar?: ReactNode;
   searchControl?: ReactNode;
   filterBuilder?: ReactNode;
@@ -104,6 +118,7 @@ export function Table<Row>({
   rows,
   columns: allColumns,
   toolbar,
+  slots,
   searchControl,
   filterBuilder,
   hiddenColumns,
@@ -316,86 +331,101 @@ export function Table<Row>({
       [first + 1, Math.min(first + visible.length, count)].join('–') +
         ' / ' +
         count);
+  const error = slots?.error != null;
   const pager = (position: 'top' | 'bottom') =>
+    !error &&
     hasPager && (
       <nav
         className="neu-table2__pagination"
         aria-label={labels?.pagination ?? 'Pagination'}
       >
-        {([-2, -1, 1, 2] as const).map((offset) => {
-          const backward = offset < 0;
-          const edge = Math.abs(offset) === 2;
-          const target = edge
-            ? backward
-              ? 0
-              : totalPages - 1
-            : active + offset;
-          const name = edge
-            ? backward
-              ? (labels?.firstPage ?? 'First page')
-              : (labels?.lastPage ?? 'Last page')
-            : backward
-              ? (labels?.previous ?? 'Previous')
-              : (labels?.next ?? 'Next');
-          return (
-            <Fragment key={offset}>
-              {offset === 1 &&
-                Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                  const index =
-                    Math.max(0, Math.min(active - 2, totalPages - 5)) + i;
-                  return (
-                    <Button
-                      key={index}
-                      size="sm"
-                      variant="ghost"
-                      className="neu-table2__page-number"
-                      aria-label={(labels?.page ?? 'Page') + ' ' + (index + 1)}
-                      aria-current={index === active ? 'page' : undefined}
-                      onClick={() => setPage(index)}
-                    >
-                      {index + 1}
-                    </Button>
-                  );
-                })}
-              <Button
-                size="sm"
-                variant="ghost"
-                className="neu-table2__page-control"
-                aria-label={name}
-                disabled={backward ? active === 0 : active + 1 >= totalPages}
-                onClick={() => setPage(target)}
-              >
-                <svg
-                  aria-hidden="true"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path
-                    d={
-                      backward
-                        ? edge
-                          ? 'M7 5v14m10-14-7 7 7 7'
-                          : 'm15 5-7 7 7 7'
-                        : edge
-                          ? 'M17 5v14M7 5l7 7-7 7'
-                          : 'm9 5 7 7-7 7'
+        {slots?.paginator ? (
+          slots.paginator(active, totalPages, (n) => {
+            if (Number.isFinite(n))
+              setPage(Math.max(0, Math.min(totalPages - 1, Math.trunc(n))));
+          })
+        ) : (
+          <>
+            {([-2, -1, 1, 2] as const).map((offset) => {
+              const backward = offset < 0;
+              const edge = Math.abs(offset) === 2;
+              const target = edge
+                ? backward
+                  ? 0
+                  : totalPages - 1
+                : active + offset;
+              const name = edge
+                ? backward
+                  ? (labels?.firstPage ?? 'First page')
+                  : (labels?.lastPage ?? 'Last page')
+                : backward
+                  ? (labels?.previous ?? 'Previous')
+                  : (labels?.next ?? 'Next');
+              return (
+                <Fragment key={offset}>
+                  {offset === 1 &&
+                    Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                      const index =
+                        Math.max(0, Math.min(active - 2, totalPages - 5)) + i;
+                      return (
+                        <Button
+                          key={index}
+                          size="sm"
+                          variant="ghost"
+                          className="neu-table2__page-number"
+                          aria-label={
+                            (labels?.page ?? 'Page') + ' ' + (index + 1)
+                          }
+                          aria-current={index === active ? 'page' : undefined}
+                          onClick={() => setPage(index)}
+                        >
+                          {index + 1}
+                        </Button>
+                      );
+                    })}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="neu-table2__page-control"
+                    aria-label={name}
+                    disabled={
+                      backward ? active === 0 : active + 1 >= totalPages
                     }
-                  />
-                </svg>
-              </Button>
-            </Fragment>
-          );
-        })}
-        {renderPageJump?.(active, totalPages, (n) =>
-          setPage(Math.max(0, Math.min(totalPages - 1, Math.trunc(n)))),
+                    onClick={() => setPage(target)}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path
+                        d={
+                          backward
+                            ? edge
+                              ? 'M7 5v14m10-14-7 7 7 7'
+                              : 'm15 5-7 7 7 7'
+                            : edge
+                              ? 'M17 5v14M7 5l7 7-7 7'
+                              : 'm9 5 7 7-7 7'
+                        }
+                      />
+                    </svg>
+                  </Button>
+                </Fragment>
+              );
+            })}
+            {renderPageJump?.(active, totalPages, (n) =>
+              setPage(Math.max(0, Math.min(totalPages - 1, Math.trunc(n)))),
+            )}
+            {renderPageSize?.()}
+          </>
         )}
-        {renderPageSize?.()}
         {report && (
           <span
             className="neu-table2__pagination-report"
@@ -535,7 +565,7 @@ export function Table<Row>({
           <caption
             className={showCaption ? undefined : 'neu-table2__visually-hidden'}
           >
-            {caption}
+            {slots?.caption ?? caption}
           </caption>
           <thead>
             <tr>
@@ -671,204 +701,226 @@ export function Table<Row>({
               </tr>
             )}
           </thead>
-          {sections.map(({ name: group, start, rows }) => (
-            <tbody key={group ?? 'rows'} onKeyDown={navigate}>
-              {!loading &&
-                win.spacer('before', 'neu-table2__virtual-spacer', span)}
-              {loading || !ordered.length ? (
-                <tr className="neu-table2__state-row">
-                  <td colSpan={span}>
-                    <span className="neu-table2__state" role="status">
-                      {loading
-                        ? (labels?.loading ?? 'Loading…')
-                        : (labels?.empty ?? 'No results')}
-                    </span>
-                  </td>
-                </tr>
-              ) : (
-                rows.map((row, offset) => {
-                  const index = start + offset;
-                  const key = getRowId(row),
-                    details = uid + '-' + index;
-                  return (
-                    <Fragment key={key}>
-                      {group !== undefined && offset === 0 && (
-                        <tr
-                          className="neu-table2__group-row"
-                          data-group-id={group}
-                        >
-                          <th colSpan={span} scope="rowgroup">
-                            {group}
-                          </th>
-                        </tr>
-                      )}
-                      <tr
-                        data-neu-row={index}
-                        tabIndex={
-                          navigation === 'rows'
-                            ? index === activeRow
-                              ? 0
-                              : -1
-                            : undefined
-                        }
-                        onFocus={
-                          navigation === 'rows'
-                            ? (e) => {
-                                if (e.target === e.currentTarget)
-                                  setRoving([index, 0]);
-                              }
-                            : undefined
-                        }
-                        onClick={
-                          selection?.selectOnRowClick
-                            ? (e) => {
-                                if (
-                                  (e.target as HTMLElement).closest(
-                                    'button,a,input,label,textarea,select,[contenteditable],[data-neu-selection-stop]',
-                                  )
-                                )
-                                  return;
-                                selectRow(key, !selected.has(key), e.shiftKey);
-                              }
-                            : undefined
-                        }
-                        style={win.style}
-                        aria-rowindex={
-                          windowed ? index + (filters ? 3 : 2) : undefined
-                        }
-                      >
-                        {selection && (
-                          <td className="neu-table2__selection-column">
-                            {single ? (
-                              <Radio
-                                label=""
-                                aria-label={selection.label(row)}
-                                name={uid + '-row'}
-                                disabled={selection.isDisabled?.(row)}
-                                checked={selected.has(key)}
-                                onChange={() => selectRow(key, true, false)}
-                              />
-                            ) : (
-                              <span className="neu-table2__check">
-                                <Checkbox
-                                  label=""
-                                  aria-label={selection.label(row)}
-                                  disabled={selection.isDisabled?.(row)}
-                                  checked={selected.has(key)}
-                                  onChange={(e) =>
-                                    selectRow(
-                                      key,
-                                      e.target.checked,
-                                      'shiftKey' in e.nativeEvent &&
-                                        !!e.nativeEvent.shiftKey,
-                                    )
-                                  }
-                                />
-                              </span>
-                            )}
-                          </td>
-                        )}
-                        {expansion && (
-                          <td className="neu-table2__expansion-column">
-                            <button
-                              className="neu-action neu-table2__disclosure"
-                              type="button"
-                              aria-label={expansion.label(row)}
-                              aria-expanded={expanded.has(key)}
-                              aria-controls={
-                                expanded.has(key) ? details : undefined
-                              }
-                              onClick={() => toggle(key)}
-                            >
-                              <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                aria-hidden="true"
-                              >
-                                <path d="M9 5l7 7-7 7" />
-                              </svg>
-                            </button>
-                          </td>
-                        )}
-                        {columns.map((c, col) => {
-                          const Cell = c.rowHeader ? 'th' : 'td';
-                          return (
-                            <Cell
-                              {...columnProps(c)}
-                              data-neu-cell={
-                                navigation === 'cells' ? col : undefined
-                              }
-                              tabIndex={
-                                navigation === 'cells'
-                                  ? index === activeRow && col === activeCol
-                                    ? 0
-                                    : -1
-                                  : undefined
-                              }
-                              onFocus={
-                                navigation === 'cells'
-                                  ? (e) => {
-                                      if (e.target === e.currentTarget)
-                                        setRoving([index, col]);
-                                    }
-                                  : undefined
-                              }
-                              scope={c.rowHeader ? 'row' : undefined}
-                              key={c.id}
-                              data-column-header={
-                                typeof c.header === 'string'
-                                  ? c.header
-                                  : undefined
-                              }
-                            >
-                              {c.editor ? (
-                                <span
-                                  className="neu-table2__editor"
-                                  data-neu-selection-stop=""
-                                >
-                                  {c.editor(row)}
-                                </span>
-                              ) : (
-                                c.cell(row)
-                              )}
-                            </Cell>
-                          );
-                        })}
-                        {rowActions && (
-                          <td className="neu-table2__edit-column">
-                            {rowActions.render(row)}
-                          </td>
-                        )}
-                      </tr>
-                      {expansion && expanded.has(key) && (
-                        <tr className="neu-table2__detail-row" id={details}>
-                          <td colSpan={span}>{expansion.render(row)}</td>
-                        </tr>
-                      )}
-                      {offset === rows.length - 1 &&
-                        groupFooter &&
-                        group !== undefined && (
+          {error ? (
+            <tbody>
+              <tr>
+                <td colSpan={span}>
+                  <div role="alert">{slots.error}</div>
+                </td>
+              </tr>
+            </tbody>
+          ) : (
+            sections.map(({ name: group, start, rows }) => (
+              <tbody key={group ?? 'rows'} onKeyDown={navigate}>
+                {!loading &&
+                  win.spacer('before', 'neu-table2__virtual-spacer', span)}
+                {loading || !ordered.length ? (
+                  <tr className="neu-table2__state-row">
+                    <td colSpan={span}>
+                      <span className="neu-table2__state" role="status">
+                        {loading
+                          ? (slots?.loading ?? labels?.loading ?? 'Loading…')
+                          : (slots?.empty ?? labels?.empty ?? 'No results')}
+                      </span>
+                    </td>
+                  </tr>
+                ) : (
+                  rows.map((row, offset) => {
+                    const index = start + offset;
+                    const key = getRowId(row),
+                      details = uid + '-' + index;
+                    return (
+                      <Fragment key={key}>
+                        {group !== undefined && offset === 0 && (
                           <tr
-                            className="neu-table2__group-footer"
+                            className="neu-table2__group-row"
                             data-group-id={group}
                           >
-                            <td colSpan={span}>{groupFooter(group, rows)}</td>
+                            <th colSpan={span} scope="rowgroup">
+                              {slots?.groupHeader?.(group, rows) ?? group}
+                            </th>
                           </tr>
                         )}
-                    </Fragment>
-                  );
-                })
-              )}
-              {!loading &&
-                win.spacer('after', 'neu-table2__virtual-spacer', span)}
-            </tbody>
-          ))}
+                        <tr
+                          data-neu-row={index}
+                          tabIndex={
+                            navigation === 'rows'
+                              ? index === activeRow
+                                ? 0
+                                : -1
+                              : undefined
+                          }
+                          onFocus={
+                            navigation === 'rows'
+                              ? (e) => {
+                                  if (e.target === e.currentTarget)
+                                    setRoving([index, 0]);
+                                }
+                              : undefined
+                          }
+                          onClick={
+                            selection?.selectOnRowClick
+                              ? (e) => {
+                                  if (
+                                    (e.target as HTMLElement).closest(
+                                      'button,a,input,label,textarea,select,[contenteditable],[data-neu-selection-stop]',
+                                    )
+                                  )
+                                    return;
+                                  selectRow(
+                                    key,
+                                    !selected.has(key),
+                                    e.shiftKey,
+                                  );
+                                }
+                              : undefined
+                          }
+                          style={win.style}
+                          aria-rowindex={
+                            windowed ? index + (filters ? 3 : 2) : undefined
+                          }
+                        >
+                          {selection && (
+                            <td className="neu-table2__selection-column">
+                              {single ? (
+                                <Radio
+                                  label=""
+                                  aria-label={selection.label(row)}
+                                  name={uid + '-row'}
+                                  disabled={selection.isDisabled?.(row)}
+                                  checked={selected.has(key)}
+                                  onChange={() => selectRow(key, true, false)}
+                                />
+                              ) : (
+                                <span className="neu-table2__check">
+                                  <Checkbox
+                                    label=""
+                                    aria-label={selection.label(row)}
+                                    disabled={selection.isDisabled?.(row)}
+                                    checked={selected.has(key)}
+                                    onChange={(e) =>
+                                      selectRow(
+                                        key,
+                                        e.target.checked,
+                                        'shiftKey' in e.nativeEvent &&
+                                          !!e.nativeEvent.shiftKey,
+                                      )
+                                    }
+                                  />
+                                </span>
+                              )}
+                            </td>
+                          )}
+                          {expansion && (
+                            <td className="neu-table2__expansion-column">
+                              <button
+                                className="neu-action neu-table2__disclosure"
+                                type="button"
+                                aria-label={expansion.label(row)}
+                                aria-expanded={expanded.has(key)}
+                                aria-controls={
+                                  expanded.has(key) ? details : undefined
+                                }
+                                onClick={() => toggle(key)}
+                              >
+                                <svg
+                                  width="16"
+                                  height="16"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M9 5l7 7-7 7" />
+                                </svg>
+                              </button>
+                            </td>
+                          )}
+                          {columns.map((c, col) => {
+                            const Cell = c.rowHeader ? 'th' : 'td';
+                            return (
+                              <Cell
+                                {...columnProps(c)}
+                                data-neu-cell={
+                                  navigation === 'cells' ? col : undefined
+                                }
+                                tabIndex={
+                                  navigation === 'cells'
+                                    ? index === activeRow && col === activeCol
+                                      ? 0
+                                      : -1
+                                    : undefined
+                                }
+                                onFocus={
+                                  navigation === 'cells'
+                                    ? (e) => {
+                                        if (e.target === e.currentTarget)
+                                          setRoving([index, col]);
+                                      }
+                                    : undefined
+                                }
+                                scope={c.rowHeader ? 'row' : undefined}
+                                key={c.id}
+                                data-column-header={
+                                  typeof c.header === 'string'
+                                    ? c.header
+                                    : undefined
+                                }
+                              >
+                                {c.editor ? (
+                                  <span
+                                    className="neu-table2__editor"
+                                    data-neu-selection-stop=""
+                                  >
+                                    {c.editor(row)}
+                                  </span>
+                                ) : (
+                                  c.cell(row)
+                                )}
+                              </Cell>
+                            );
+                          })}
+                          {rowActions && (
+                            <td className="neu-table2__edit-column">
+                              {rowActions.render(row)}
+                            </td>
+                          )}
+                        </tr>
+                        {expansion && expanded.has(key) && (
+                          <tr className="neu-table2__detail-row" id={details}>
+                            <td colSpan={span}>{expansion.render(row)}</td>
+                          </tr>
+                        )}
+                        {offset === rows.length - 1 &&
+                          groupFooter &&
+                          group !== undefined && (
+                            <tr
+                              className="neu-table2__group-footer"
+                              data-group-id={group}
+                            >
+                              <td colSpan={span}>{groupFooter(group, rows)}</td>
+                            </tr>
+                          )}
+                      </Fragment>
+                    );
+                  })
+                )}
+                {!loading &&
+                  win.spacer('after', 'neu-table2__virtual-spacer', span)}
+              </tbody>
+            ))
+          )}
+          {!error && slots?.footer != null && (
+            <tfoot>
+              <tr>
+                <td colSpan={span}>{slots.footer}</td>
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
+      {!error && slots?.summary}
       {paginationPosition !== 'top' && pager('bottom')}
     </div>
   );

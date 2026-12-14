@@ -37,6 +37,14 @@ export type InputTagsProps = State<readonly string[]> & {
   groupBy?: (item: string) => string;
   hint?: string;
   emptyLabel?: string;
+  slots?: {
+    header?: React.ReactNode;
+    footer?: React.ReactNode;
+    item?: (item: string) => React.ReactNode;
+    option?: (item: string) => React.ReactNode;
+    group?: (name: string) => React.ReactNode;
+    removeIcon?: React.ReactNode;
+  };
   disabled?: boolean;
   readOnly?: boolean;
   maxTags?: number;
@@ -72,6 +80,7 @@ export function InputTags({
   size = 'md',
   placeholder,
   removeLabel = 'Remove',
+  slots,
   suggestions = [],
   groupBy,
   hint,
@@ -195,7 +204,9 @@ export function InputTags({
       >
         {items.map((s, i) => (
           <span className="neu-input-tags__item" key={i}>
-            <span className="neu-input-tags__item-label">{s}</span>
+            <span className="neu-input-tags__item-label">
+              {slots?.item?.(s) ?? s}
+            </span>
             {!readOnly && (
               <button
                 type="button"
@@ -210,7 +221,9 @@ export function InputTags({
                   }
                 }}
               >
-                <Icon name="close" />
+                <span aria-hidden="true">
+                  {slots?.removeIcon ?? <Icon name="close" />}
+                </span>
               </button>
             )}
           </span>
@@ -322,6 +335,7 @@ export function InputTags({
             }
           }}
         >
+          {slots?.header}
           {!matches.length && !loading && (
             <div className="neu-input-tags__empty" role="status">
               {emptyLabel}
@@ -333,7 +347,7 @@ export function InputTags({
                 {groupBy &&
                   (i === 0 || groupBy(s) !== groupBy(matches[i - 1]!)) && (
                     <div className="neu-input-tags__group" role="presentation">
-                      {groupBy(s)}
+                      {slots?.group?.(groupBy(s)) ?? groupBy(s)}
                     </div>
                   )}
                 <button
@@ -350,11 +364,12 @@ export function InputTags({
                   }}
                   onClick={() => add([s])}
                 >
-                  {s}
+                  {slots?.option?.(s) ?? s}
                 </button>
               </Fragment>
             ))}{' '}
           </div>
+          {slots?.footer}
         </div>
       )}
     </div>

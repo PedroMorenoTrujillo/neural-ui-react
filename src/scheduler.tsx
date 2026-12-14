@@ -35,6 +35,7 @@ export type SchedulerProps = {
   timeZone?: string;
   locale?: 'es' | 'en';
   label: string;
+  renderEvent?: (event: TimedAppointment) => React.ReactNode;
   events: readonly (Appointment | TimedAppointment)[];
   series?: readonly WeeklySeries[];
   view?: 'day' | 'week';
@@ -53,6 +54,7 @@ type Draft = {
   whole: boolean;
 };
 export function Scheduler({
+  renderEvent,
   date,
   locale = 'en',
   label,
@@ -319,7 +321,7 @@ export function Scheduler({
               <ul>
                 {matches.map(({ event, start, end }) => (
                   <li key={event.id}>
-                    <strong>{event.title}</strong>{' '}
+                    <strong>{renderEvent?.(event) ?? event.title}</strong>{' '}
                     <time dateTime={new Date(event.start).toISOString()}>
                       {start.slice(11)}–{end.slice(11)}
                     </time>

@@ -1,10 +1,12 @@
 export function StatsCard({
+  footer,
   icon,
   label,
   value,
   change,
   comparison,
 }: {
+  footer?: React.ReactNode;
   icon?: import('react').ReactNode;
   label: string;
   value: string | number;
@@ -55,6 +57,7 @@ export function StatsCard({
             )}
           </div>
         )}
+        {footer}
       </div>
     </article>
   );

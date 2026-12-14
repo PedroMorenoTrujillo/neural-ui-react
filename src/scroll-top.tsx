@@ -2,6 +2,7 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { Icon } from './icons.js';
 export function ScrollTop({
+  iconContent,
   label,
   icon = 'chevron-up',
   target,
@@ -12,6 +13,7 @@ export function ScrollTop({
   onReturn,
 }: {
   label: string;
+  iconContent?: React.ReactNode;
   icon?: string;
   target?: string;
   container?: RefObject<HTMLElement | null>;
@@ -55,7 +57,7 @@ export function ScrollTop({
         onReturn?.();
       }}
     >
-      <Icon name={icon} size={18} />
+      {iconContent ?? <Icon name={icon} size={18} />}
     </button>
   );
 }

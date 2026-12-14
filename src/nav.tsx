@@ -8,6 +8,8 @@ type NavBadge = {
   badgeTone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 };
 export type NavLink = NavBadge & {
+  /** Identifies what the active link represents. Defaults to a page. */
+  currentType?: 'page' | 'location' | 'step';
   external?: boolean;
   href: string;
   label: string;
@@ -78,7 +80,7 @@ export function Nav({
       <a
         key={item.href}
         href={item.disabled ? undefined : item.href}
-        aria-current={active ? 'page' : undefined}
+        aria-current={active ? (item.currentType ?? 'page') : undefined}
         aria-disabled={item.disabled || undefined}
         aria-label={
           !collapsed

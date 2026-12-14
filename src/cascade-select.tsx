@@ -19,8 +19,16 @@ export type CascadeSelectProps = State<readonly [string, string]> & {
   clearable?: boolean;
   clearLabel?: string;
   emptyLabel?: string;
+  slots?: {
+    option?: (item: Option) => React.ReactNode;
+    selected?: (item: Option, group: Option) => React.ReactNode;
+    header?: React.ReactNode;
+    footer?: React.ReactNode;
+    empty?: React.ReactNode;
+  };
 };
 export function CascadeSelect({
+  slots,
   groups,
   breadcrumbLabel,
   rootLabel,
@@ -185,7 +193,10 @@ export function CascadeSelect({
               (!picked ? ' neu-cascade-select__placeholder' : '')
             }
           >
-            {picked ? chosen!.label + ' / ' + picked.label : placeholder}
+            {picked
+              ? (slots?.selected?.(picked, chosen!) ??
+                chosen!.label + ' / ' + picked.label)
+              : placeholder}
           </span>
           <svg
             className="neu-cascade-select__chevron"
@@ -217,6 +228,7 @@ export function CascadeSelect({
         )}
         {expanded && (
           <div className="neu-cascade-select__panel">
+            {slots?.header}
             {group && (
               <button
                 type="button"
@@ -282,7 +294,7 @@ export function CascadeSelect({
                   role="option"
                   aria-disabled="true"
                 >
-                  {emptyLabel}
+                  {slots?.empty ?? emptyLabel}
                 </div>
               )}
               {list.map((x, i) => (
@@ -304,7 +316,7 @@ export function CascadeSelect({
                   onMouseMove={() => move(i)}
                 >
                   <span className="neu-cascade-select__option-label">
-                    {x.label}
+                    {slots?.option?.(x) ?? x.label}
                   </span>
                   {!group && (
                     <span
@@ -317,6 +329,7 @@ export function CascadeSelect({
                 </div>
               ))}
             </div>
+            {slots?.footer}
           </div>
         )}
       </div>

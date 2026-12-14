@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement as h } from 'react';
+import { renderToString } from 'react-dom/server';
+import { Nav } from '../dist/nav.js';
+import { Table } from '../dist/table.js';
+import { Select } from '../dist/select.js';
+import { TreeSelect } from '../dist/tree-select.js';
+import { FilterBuilder } from '../dist/filter-builder.js';
+
+const city = { label: 'Madrid', value: 'm' };
+test('selected content resolves the single value on server render', () => {
+  for (const Control of [Select, TreeSelect]) {
+    const props = {
+      label: 'City',
+      defaultValue: 'm',
+      ...(Control === Select ? { options: [city] } : { nodes: [city] }),
+    };
+    const markup = renderToString(
+      h(Control, {
+        ...props,
+        slots: { selected: (item) => h('strong', null, item.label) },
+      }),
+    );
+    assert.match(markup, /<strong>Madrid<\/strong>/);
+    assert.match(markup, /role="combobox"/);
+    assert.match(renderToString(h(Control, props)), /Madrid/);
+  }
+});
+test('table state slots replace only their corresponding content', () => {
+  const base = {
+    caption: 'Trips',
+    rows: [city],
+    getRowId: (x) => x.value,
+    columns: [{ id: 'city', header: 'City', cell: (x) => x.label }],
+  };
+  const slots = {
+    loading: h('i', null, 'Wait'),
+    empty: 'Empty list',
+    footer: 'End of list',
+    summary: 'Summary',
+  };
+  const render = (props) =>
+    renderToString(h(Table, { ...base, slots, ...props }));
+  assert.match(render({}), /Madrid.*End of list.*Summary/);
+  assert.match(render({ rows: [] }), /Empty list/);
+  assert.match(render({ loading: true, rows: [] }), /<i>Wait<\/i>/);
+  const error = render({ slots: { ...slots, error: 'Check connection' } });
+  assert.match(error, /Check connection/);
+  assert.doesNotMatch(error, /Madrid|Empty list|End of list|Summary/);
+});
+test('a read-only custom editor receives the same rule and cannot update it', () => {
+  let update;
+  let changed = false;
+  const html = renderToString(
+    h(FilterBuilder, {
+      fields: ['city'],
+      value: [{ field: 'city', op: '=', value: 'm' }],
+      readOnly: true,
+      onValueChange: () => {
+        changed = true;
+      },
+      renderEditor: (rule, set, locked) => {
+        assert.equal(locked, true);
+        update = set;
+        return h('strong', null, rule.value);
+      },
+    }),
+  );
+  assert.match(html, /<strong>m<\/strong>/);
+  update('l');
+  assert.equal(changed, false);
+});
+
+test('Nav identifies the current section without changing ordinary page navigation', () => {
+  const links = [
+    { label: 'Order', href: '/order' },
+    { label: 'Shipping', href: '/order/shipping', currentType: 'location' },
+  ];
+  for (const [current, expected] of [
+    ['/order', 'page'],
+    ['/order/shipping', 'location'],
+  ]) {
+    const markup = renderToString(
+      h(Nav, { label: 'Navigation', current, items: links }),
+    );
+    assert.equal(markup.match(/aria-current=/g)?.length, 1);
+    assert.ok(markup.includes('aria-current="' + expected + '"'));
+  }
+});

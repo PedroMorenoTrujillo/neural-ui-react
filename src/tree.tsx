@@ -26,6 +26,7 @@ export type TreeProps = {
   onRetry?: (node: Branch) => void;
   retryLabel?: string;
 
+  renderNode?: (node: Branch) => React.ReactNode;
   nodes: readonly Branch[];
   emptyLabel?: string;
   onSelect?: (node: Branch) => void;
@@ -37,6 +38,7 @@ export type TreeProps = {
   defaultExpanded?: readonly string[];
 };
 export function Tree({
+  renderNode: renderLabel,
   label,
   indentSize = 18,
   invalidTreeLabel = 'Invalid tree data',
@@ -351,7 +353,9 @@ export function Tree({
           )}
           <span className="neu-tree__content">
             <span className="neu-tree__main">
-              <span className="neu-tree__label">{node.label}</span>
+              <span className="neu-tree__label">
+                {renderLabel?.(node) ?? node.label}
+              </span>
               {node.badge != null && (
                 <span className="neu-tree__badge">{node.badge}</span>
               )}

@@ -15,8 +15,16 @@ export type Branch = {
   disabled?: boolean;
   children?: readonly Branch[];
 };
-export type TreeSelectProps = Omit<SelectProps, 'options' | 'multiple'> & {
+export type TreeSelectProps = Omit<
+  SelectProps,
+  'options' | 'multiple' | 'slots'
+> & {
   nodes: readonly Branch[];
+  slots?: {
+    option?: (node: Branch) => React.ReactNode;
+    selected?: (node: Branch) => React.ReactNode;
+    empty?: React.ReactNode;
+  };
   multiple?: boolean;
   propagateSelection?: boolean;
   selectedKeys?: readonly string[];
@@ -42,6 +50,7 @@ function flatten(nodes: readonly Branch[], parent?: string, depth = 1): Row[] {
   ]);
 }
 export function TreeSelect({
+  slots,
   nodes,
   multiple = false,
   propagateSelection = false,
@@ -289,7 +298,8 @@ export function TreeSelect({
                   .filter(({ node }) => selectedSet.has(node.value))
                   .map(({ node }) => node.label)
                   .join(', ') || undefined
-              : selected?.label) ?? (
+              : selected &&
+                (slots?.selected?.(selected) ?? selected.label)) ?? (
               <span className="neu-tree-select__placeholder">
                 {placeholder}
               </span>
@@ -413,7 +423,7 @@ export function TreeSelect({
                           {expanded.includes(node.value) ? '−' : '+'}
                         </span>
                       )}
-                    {node.label}
+                    {slots?.option?.(node) ?? node.label}
                   </div>
                 );
               })}
@@ -428,7 +438,7 @@ export function TreeSelect({
           </div>
           {!rows.length && (
             <p className="neu-tree-select__empty" role="status">
-              {emptyLabel}
+              {slots?.empty ?? emptyLabel}
             </p>
           )}
           {footer != null && (

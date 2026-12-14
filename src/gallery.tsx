@@ -6,6 +6,8 @@ import { useValue } from './use-value.js';
 import { clamp, type State } from './shared.js';
 export function Gallery({
   images,
+  renderImage,
+  renderCaption,
   closeLabel,
   labels,
   contain = true,
@@ -29,6 +31,10 @@ export function Gallery({
     ComponentProps<typeof ImageViewer>,
     'closeLabel' | 'labels' | 'onOpenChange' | 'onTransform'
   > & {
+    renderImage?: (image: ViewerImage) => React.ReactNode;
+    renderCaption?: (
+      image: ViewerImage & { caption?: string },
+    ) => React.ReactNode;
     images: readonly (ViewerImage & { caption?: string })[];
     contain?: boolean;
     showThumbnails?: boolean;
@@ -111,29 +117,33 @@ export function Gallery({
               onIndexChange={move}
               triggerClassName="neu-gallery__preview"
               trigger={
-                <img
-                  className={
-                    'neu-gallery__image' +
-                    (contain ? ' neu-gallery__image--contain' : '')
-                  }
-                  src={img.src}
-                  loading={imageLoading}
-                  alt={img.alt}
-                  onError={() => onImageError?.(img)}
-                />
+                renderImage?.(img) ?? (
+                  <img
+                    className={
+                      'neu-gallery__image' +
+                      (contain ? ' neu-gallery__image--contain' : '')
+                    }
+                    src={img.src}
+                    loading={imageLoading}
+                    alt={img.alt}
+                    onError={() => onImageError?.(img)}
+                  />
+                )
               }
             />
           ) : (
-            <img
-              src={img.src}
-              alt={img.alt}
-              loading={imageLoading}
-              className={
-                'neu-gallery__image' +
-                (contain ? ' neu-gallery__image--contain' : '')
-              }
-              onError={() => onImageError?.(img)}
-            />
+            (renderImage?.(img) ?? (
+              <img
+                src={img.src}
+                alt={img.alt}
+                loading={imageLoading}
+                className={
+                  'neu-gallery__image' +
+                  (contain ? ' neu-gallery__image--contain' : '')
+                }
+                onError={() => onImageError?.(img)}
+              />
+            ))
           )}
           {showItemNavigators &&
             count > 1 &&
@@ -162,8 +172,10 @@ export function Gallery({
                 {index + 1} / {count}
               </span>
             )}
-            {img.caption && (
-              <p className="neu-gallery__caption">{img.caption}</p>
+            {(renderCaption || img.caption) && (
+              <p className="neu-gallery__caption">
+                {renderCaption?.(img) ?? img.caption}
+              </p>
             )}
           </div>
         </div>

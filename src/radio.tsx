@@ -3,7 +3,7 @@ import { useId, type ComponentPropsWithRef } from 'react';
 export type RadioProps = Omit<
   ComponentPropsWithRef<'input'>,
   'type' | 'children'
-> & { label: string; hint?: string; error?: string };
+> & { label: React.ReactNode; hint?: string; error?: string };
 export function Radio({
   label,
   hint,

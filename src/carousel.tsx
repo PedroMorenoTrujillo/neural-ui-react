@@ -5,6 +5,8 @@ import { useValue } from './use-value.js';
 import { clamp, type State } from './shared.js';
 export function Carousel({
   slides,
+  header,
+  footer,
   label,
   numVisible = 1,
   numScroll = 1,
@@ -23,6 +25,8 @@ export function Carousel({
   playLabel = 'Play',
   ...state
 }: State<number> & {
+  header?: ReactNode;
+  footer?: ReactNode;
   slides: readonly ReactNode[];
   numVisible?: number;
   numScroll?: number;
@@ -165,6 +169,7 @@ export function Carousel({
           );
         }}
       >
+        {header}
         <div className="neu-carousel__content">
           {nav(true)}
           <div
@@ -237,6 +242,7 @@ export function Carousel({
             )}
           </div>
         )}
+        {footer}
       </section>
     </div>
   );

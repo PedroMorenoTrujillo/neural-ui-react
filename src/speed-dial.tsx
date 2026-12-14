@@ -5,6 +5,7 @@ import { Icon } from './icons.js';
 import { useValue } from './use-value.js';
 
 export type SpeedDialProps = {
+  triggerIcon?: React.ReactNode;
   items: readonly MenuItem[];
   label: string;
   triggerId?: string;
@@ -31,6 +32,7 @@ export type SpeedDialProps = {
   animation?: boolean;
 };
 export function SpeedDial({
+  triggerIcon,
   items,
   label,
   triggerId,
@@ -162,7 +164,7 @@ export function SpeedDial({
               (open ? ' neu-speed-dial__trigger-icon--rotate' : '')
             }
           >
-            <Icon name="add" size={24} />
+            {triggerIcon ?? <Icon name="add" size={24} />}
           </span>
         </button>
         <div
@@ -223,7 +225,9 @@ export function SpeedDial({
                   <span aria-hidden="true">
                     {item.icon ?? item.label.slice(0, 1)}
                   </span>
-                  <span className="neu-speed-dial__label">{item.label}</span>
+                  <span className="neu-speed-dial__label">
+                    {item.content ?? item.label}
+                  </span>
                   {item.trailing && (
                     <span className="neu-speed-dial__badge">
                       {item.trailing}

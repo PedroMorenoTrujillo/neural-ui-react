@@ -5,6 +5,7 @@ import { useRef, type DragEvent } from 'react';
 import { useValue } from './use-value.js';
 import { cx, type State } from './shared.js';
 export type OrderListProps = State<readonly string[]> & {
+  renderItem?: (item: string) => React.ReactNode;
   label: string;
   up?: string;
   down?: string;
@@ -23,6 +24,7 @@ export type OrderListProps = State<readonly string[]> & {
   disabled?: boolean;
 };
 export function OrderList({
+  renderItem,
   label,
   up = 'Up',
   down = 'Down',
@@ -143,7 +145,7 @@ export function OrderList({
                   )
                 }
               >
-                {s}
+                {renderItem?.(s) ?? s}
               </button>
               {[-1, 1].map((delta) => {
                 const neighbor = visible[i + delta];

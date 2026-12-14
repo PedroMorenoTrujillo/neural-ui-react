@@ -27,6 +27,15 @@ export type AutocompleteProps = State<string> &
     staticLabel?: boolean;
     dropdown?: boolean;
     virtualScroll?: boolean;
+    slots?: {
+      clearIcon?: React.ReactNode;
+      dropdownIcon?: React.ReactNode;
+      loadingIcon?: React.ReactNode;
+      group?: (name: string) => React.ReactNode;
+      option?: (item: string) => React.ReactNode;
+      loader?: React.ReactNode;
+      empty?: React.ReactNode;
+    };
     header?: React.ReactNode;
     footer?: React.ReactNode;
     dropdownLabel?: string;
@@ -73,6 +82,7 @@ export function Autocomplete({
   dropdown = true,
   staticLabel = false,
   virtualScroll = false,
+  slots,
   header,
   footer,
   hint,
@@ -300,7 +310,9 @@ export function Autocomplete({
         )}
         {loading && (
           <span className="neu-autocomplete__loading-icon" aria-hidden="true">
-            <span className="neu-autocomplete__spinner" />
+            {slots?.loadingIcon ?? (
+              <span className="neu-autocomplete__spinner" />
+            )}
           </span>
         )}
         {clearable && !loading && text && !disabled && !readOnly && (
@@ -317,7 +329,7 @@ export function Autocomplete({
               document.getElementById(field)?.focus();
             }}
           >
-            ×
+            <span aria-hidden="true">{slots?.clearIcon ?? '×'}</span>
           </button>
         )}
         {dropdown && (
@@ -337,19 +349,23 @@ export function Autocomplete({
               show(!open);
             }}
           >
-            <svg
-              className="neu-autocomplete__chevron"
-              aria-hidden="true"
-              focusable="false"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
+            {slots?.dropdownIcon ? (
+              <span aria-hidden="true">{slots.dropdownIcon}</span>
+            ) : (
+              <svg
+                className="neu-autocomplete__chevron"
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            )}
           </button>
         )}
       </div>
@@ -426,7 +442,7 @@ export function Autocomplete({
                         className="neu-autocomplete__group"
                         role="presentation"
                       >
-                        {groupBy(x)}
+                        {slots?.group?.(groupBy(x)) ?? groupBy(x)}
                       </li>
                     )}
                   <li
@@ -449,7 +465,7 @@ export function Autocomplete({
                     }}
                     onClick={() => choose(x)}
                   >
-                    {x}
+                    {slots?.option?.(x) ?? x}
                   </li>
                 </Fragment>
               );
@@ -464,7 +480,7 @@ export function Autocomplete({
             )}
             {loading ? (
               <li className="neu-autocomplete__loader" role="presentation">
-                {loadingLabel}
+                {slots?.loader ?? loadingLabel}
               </li>
             ) : (
               !matches.length && (
@@ -473,7 +489,7 @@ export function Autocomplete({
                   aria-disabled="true"
                   className="neu-autocomplete__empty"
                 >
-                  {emptyLabel}
+                  {slots?.empty ?? emptyLabel}
                 </li>
               )
             )}

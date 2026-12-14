@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { cx } from './shared.js';
 import { useOptionWindow } from './option-window.js';
-import type { NativeSelectProps } from './select.js';
+import type { NativeSelectProps, Option } from './select.js';
 
 export type ListboxProps = Omit<
   NativeSelectProps,
@@ -48,6 +48,15 @@ export type ListboxProps = Omit<
     toggleAll?: boolean;
     toggleAllLabel?: string;
     checkbox?: boolean;
+    slots?: {
+      option?: (option: Option, selected: boolean) => React.ReactNode;
+      group?: (name: string) => React.ReactNode;
+      filter?: React.ReactNode;
+      empty?: React.ReactNode;
+      noResults?: React.ReactNode;
+      loader?: React.ReactNode;
+      indicator?: (selected: boolean) => React.ReactNode;
+    };
     header?: ReactNode;
     footer?: ReactNode;
     hint?: string;
@@ -71,6 +80,7 @@ export function Listbox({
   required,
   disabled,
   readOnly,
+  slots,
   header,
   footer,
   hint,
@@ -272,6 +282,7 @@ export function Listbox({
       {header != null && <div className="neu-listbox__header">{header}</div>}
       {searchable && (
         <div className="neu-listbox__filter">
+          {slots?.filter}
           <input
             type="search"
             className="neu-listbox__search"
@@ -467,7 +478,8 @@ export function Listbox({
                 (i === 0 ||
                   groupBy(option.value) !== groupBy(visible[i - 1]!.value)) && (
                   <div className="neu-listbox__group" role="presentation">
-                    {groupBy(option.value)}
+                    {slots?.group?.(groupBy(option.value)) ??
+                      groupBy(option.value)}
                   </div>
                 )}
               <div
@@ -552,11 +564,11 @@ export function Listbox({
                     )}
                     aria-hidden="true"
                   >
-                    {checked ? '✓' : ''}
+                    {slots?.indicator?.(checked) ?? (checked ? '✓' : '')}
                   </span>
                 )}
                 <span className="neu-listbox__option-content">
-                  {option.label}
+                  {slots?.option?.(option, checked) ?? option.label}
                 </span>
               </div>
             </Fragment>
@@ -576,10 +588,10 @@ export function Listbox({
           role="status"
         >
           {loading
-            ? loadingLabel
+            ? (slots?.loader ?? loadingLabel)
             : term
-              ? (noResultsLabel ?? emptyLabel)
-              : emptyLabel}
+              ? (slots?.noResults ?? noResultsLabel ?? emptyLabel)
+              : (slots?.empty ?? emptyLabel)}
         </div>
       )}
       {footer != null && <div className="neu-listbox__footer">{footer}</div>}

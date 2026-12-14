@@ -93,6 +93,8 @@ export type DateInputProps = State<string> & {
   staticLabel?: boolean;
   hint?: string;
   error?: string;
+  /** Civil dates (YYYY-MM-DD) unavailable for selection as days or range endpoints. */
+  disabledDates?: readonly string[];
   min?: string;
   max?: string;
   required?: boolean;
@@ -148,6 +150,7 @@ export function DateInput({
   error,
   min,
   max,
+  disabledDates,
   required,
   disabled,
   readOnly,
@@ -231,6 +234,8 @@ export function DateInput({
   const open = !!cursor && !disabled && !readOnly;
   const restrict = (s: string) =>
     min && s < min ? min : max && s > max ? max : s;
+  const unavailable = (day: string) =>
+    !period && !timeOnly && !!disabledDates?.includes(day);
   const title = (s: string, o: Intl.DateTimeFormatOptions) =>
     utc(s).toLocaleDateString(locale, {
       timeZone: 'UTC',
@@ -264,7 +269,7 @@ export function DateInput({
       if (next !== raw) set(next);
       return;
     }
-    if (s && (!valid(s) || s !== restrict(s))) {
+    if (s && (!valid(s) || s !== restrict(s) || unavailable(s))) {
       flag(true);
       return;
     }
@@ -303,7 +308,7 @@ export function DateInput({
   function close() {
     mark('');
     if (!inline) move('');
-    else move(valid(value) ? value : today);
+    else move(restrict(valid(value) ? value : today));
     input.current?.focus();
   }
   function show() {
@@ -338,9 +343,10 @@ export function DateInput({
       else document.getElementById(panel + cursor)?.focus();
   }, [cursor, open, panel, inline, timeOnly]);
   useEffect(() => {
-    if (inline && !disabled && !readOnly) move(valid(value) ? value : today);
+    if (inline && !disabled && !readOnly)
+      move(restrict(valid(value) ? value : today));
     else if (inline) move('');
-  }, [inline, disabled, readOnly, value, today]);
+  }, [inline, disabled, readOnly, value, today, min, max]);
   useEffect(() => {
     if (disabled || readOnly) move('');
   }, [disabled, readOnly]);
@@ -348,6 +354,7 @@ export function DateInput({
     input.current?.setCustomValidity(message ?? '');
   }, [message]);
   function choose(s: string) {
+    if (s && unavailable(s)) return;
     if (multiple) {
       const next = !s
         ? []
@@ -562,6 +569,8 @@ export function DateInput({
                       !valid(p.start) ||
                       !valid(p.end) ||
                       p.start > p.end ||
+                      unavailable(p.start) ||
+                      unavailable(p.end) ||
                       restrict(p.start) !== p.start ||
                       restrict(p.end) !== p.end
                     }
@@ -847,6 +856,16 @@ export function DateInput({
                                 tabIndex={s === cursor ? 0 : -1}
                                 role="gridcell"
                                 data-civil-date={s}
+                                // Keep excluded dates reachable with arrow keys so the reason for an unavailable day can be announced.
+                                aria-disabled={unavailable(s) || undefined}
+                                style={
+                                  unavailable(s)
+                                    ? {
+                                        textDecoration: 'line-through',
+                                        cursor: 'not-allowed',
+                                      }
+                                    : undefined
+                                }
                                 aria-selected={
                                   multiple
                                     ? dates.includes(s)
@@ -932,7 +951,7 @@ export function DateInput({
                     <button
                       type="button"
                       className="neu-date-input__cal-footer-btn neu-date-input__cal-footer-btn--today"
-                      disabled={today !== restrict(today)}
+                      disabled={today !== restrict(today) || unavailable(today)}
                       onClick={() => choose(today)}
                     >
                       {eu ? 'Hoy' : 'Today'}

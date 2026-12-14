@@ -4,6 +4,7 @@ import { Icon } from './icons.js';
 import { cx } from './shared.js';
 type Base = {
   label: string;
+  content?: ReactNode;
   icon?: ReactNode;
   badge?: ReactNode;
   disabled?: boolean;
@@ -94,7 +95,9 @@ export function MegaMenu({
             {item.icon}
           </span>
         )}
-        <span className="neu-mega-menu__label">{item.label}</span>
+        <span className="neu-mega-menu__label">
+          {item.content ?? item.label}
+        </span>
         {item.badge != null && (
           <span className="neu-mega-menu__badge">{item.badge}</span>
         )}
@@ -264,7 +267,9 @@ export function MegaMenu({
                         {item.icon}
                       </span>
                     )}
-                    <span className="neu-mega-menu__label">{item.label}</span>
+                    <span className="neu-mega-menu__label">
+                      {item.content ?? item.label}
+                    </span>
                     {item.badge != null && (
                       <span className="neu-mega-menu__badge">{item.badge}</span>
                     )}

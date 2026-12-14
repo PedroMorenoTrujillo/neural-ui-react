@@ -10,7 +10,7 @@ export function Accordion({
 }: State<readonly string[]> & {
   items: readonly {
     id: string;
-    title: string;
+    title: ReactNode;
     content: ReactNode;
     disabled?: boolean;
   }[];

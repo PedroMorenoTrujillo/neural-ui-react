@@ -3,6 +3,7 @@ import { useRef, useState, useEffect, useId } from 'react';
 import { Menu, type MenuProps } from './menu.js';
 import { Icon } from './icons.js';
 export function MenuButton({
+  triggerContent,
   items,
   label,
   onClose,
@@ -21,6 +22,7 @@ export function MenuButton({
     'size' | 'variant' | 'tone'
   >;
   iconOnly?: boolean;
+  triggerContent?: React.ReactNode;
   showChevron?: boolean;
 }) {
   const last = useRef(false);
@@ -92,7 +94,7 @@ export function MenuButton({
           }
         }}
       >
-        {!iconOnly && label}
+        {!iconOnly && (triggerContent ?? label)}
         {(iconOnly || showChevron) && <Icon name="down" />}
       </button>
       {open && (

@@ -6,6 +6,7 @@ import { useValue } from './use-value.js';
 import { cx, type State } from './shared.js';
 export type PickListProps = State<readonly string[]> & {
   options: readonly string[];
+  renderItem?: (item: string) => React.ReactNode;
   labels: [string, string];
   locked?: readonly string[];
   filter?: boolean;
@@ -26,6 +27,7 @@ export type PickListProps = State<readonly string[]> & {
 };
 type Side = 0 | 1;
 export function PickList({
+  renderItem,
   options,
   labels,
   locked = [],
@@ -216,7 +218,7 @@ export function PickList({
                     )
                   }
                 >
-                  {s}
+                  {renderItem?.(s) ?? s}
                 </button>
                 {[-1, 1].map((delta) => {
                   const other = shown[i + delta];

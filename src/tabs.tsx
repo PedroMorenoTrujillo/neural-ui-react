@@ -17,7 +17,7 @@ export function Tabs({
   activation?: 'manual' | 'automatic';
   items: readonly {
     id: string;
-    label: string;
+    label: ReactNode;
     disabled?: boolean;
     badge?: ReactNode;
     content: ReactNode;

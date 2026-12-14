@@ -43,6 +43,11 @@ export function matchesFilter(
 export type FilterBuilderProps = State<readonly FilterRule[]> & {
   readOnly?: boolean;
   fields: readonly string[];
+  renderEditor?: (
+    rule: FilterRule,
+    update: (value: string) => void,
+    readOnly: boolean,
+  ) => React.ReactNode;
   add?: string;
   remove?: string;
   locale?: 'es' | 'en';
@@ -54,6 +59,7 @@ export type FilterBuilderProps = State<readonly FilterRule[]> & {
 export function FilterBuilder({
   readOnly,
   fields,
+  renderEditor,
   add,
   remove,
   locale = 'en',
@@ -157,21 +163,31 @@ export function FilterBuilder({
                     }
                   />
                 </div>
-                <Input
-                  staticLabel
-                  controlSize="sm"
-                  label={t('Valor', 'Value')}
-                  value={r.value}
-                  hint={
-                    r.op === 'between'
-                      ? t(
-                          'Dos límites separados por coma. Ej. 2, 5',
-                          'Comma-separated limits, e.g. 2, 5',
-                        )
-                      : undefined
-                  }
-                  onChange={(e) => replace(i, { ...r, value: e.target.value })}
-                />
+                {renderEditor?.(
+                  r,
+                  (value) => {
+                    if (!readOnly) replace(i, { ...r, value });
+                  },
+                  !!readOnly,
+                ) ?? (
+                  <Input
+                    staticLabel
+                    controlSize="sm"
+                    label={t('Valor', 'Value')}
+                    value={r.value}
+                    hint={
+                      r.op === 'between'
+                        ? t(
+                            'Dos límites separados por coma. Ej. 2, 5',
+                            'Comma-separated limits, e.g. 2, 5',
+                          )
+                        : undefined
+                    }
+                    onChange={(e) =>
+                      replace(i, { ...r, value: e.target.value })
+                    }
+                  />
+                )}
               </div>
             )}
             {!readOnly && (

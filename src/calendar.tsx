@@ -12,6 +12,7 @@ export type CalendarEvent = {
   tone?: 'brand' | 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 };
 export type CalendarProps = State<string> & {
+  renderEvent?: (event: CalendarEvent) => React.ReactNode;
   month: string;
   locale?: string;
   previous?: string;
@@ -34,6 +35,7 @@ function shift(d: Date, days: number) {
   return copy;
 }
 export function Calendar({
+  renderEvent,
   month,
   locale = 'en',
   previous = 'Previous',
@@ -97,7 +99,9 @@ export function Calendar({
       (compact ? ' neu-calendar__event--compact' : '');
     const content = (
       <>
-        <span className="neu-calendar__event-title">{event.title}</span>
+        <span className="neu-calendar__event-title">
+          {renderEvent?.(event) ?? event.title}
+        </span>
         {event.meta && (
           <span className="neu-calendar__event-meta">{event.meta}</span>
         )}
