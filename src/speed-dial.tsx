@@ -23,7 +23,7 @@ export type SpeedDialProps = {
     | 'up-right'
     | 'down-left'
     | 'down-right';
-  type?: 'linear' | 'circle';
+  type?: 'linear' | 'circle' | 'semi-circle' | 'quarter-circle';
   radius?: number;
   mask?: boolean;
   disabled?: boolean;
@@ -173,7 +173,25 @@ export function SpeedDial({
           className="neu-speed-dial__list"
         >
           {items.map((item, i) => {
-            const a = (i * 2 * Math.PI) / items.length - Math.PI / 2;
+            const arc = type === 'semi-circle' ? Math.PI : Math.PI / 2;
+            const center =
+              ([
+                'right',
+                'down-right',
+                'down',
+                'down-left',
+                'left',
+                'up-left',
+                'up',
+                'up-right',
+              ].indexOf(direction) *
+                Math.PI) /
+              4;
+            const a =
+              type === 'circle'
+                ? (i * 2 * Math.PI) / items.length - Math.PI / 2
+                : center +
+                  (items.length < 2 ? 0 : (i / (items.length - 1) - 0.5) * arc);
             return (
               <div
                 key={item.id}

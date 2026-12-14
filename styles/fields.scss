@@ -145,6 +145,8 @@ select.neu-listbox__options {
 .neu-split-button .neu-split-button__trigger > .neu-split-button__chevron {
   width: 38px;
   height: 100%;
+  &.neu-button--sm { width: 30px; }
+  &.neu-button--lg { width: 46px; }
 }
 .neu-split-button .neu-split-button__trigger > .neu-split-button__chevron > span {
   inline-size: 16px;
@@ -178,4 +180,14 @@ select.neu-listbox__options {
 .neu-splitter__pane:focus-visible {
   outline: 2px solid var(--neu-border-focus, var(--neu-primary));
   outline-offset: -3px;
+}
+
+.neu-scroll-area__viewport:is([data-scrollbar='hover'], [data-scrollbar='scroll']) {
+  scrollbar-color: var(--neu-primary) var(--neu-surface-2);
+}
+@media (forced-colors: none) {
+  .neu-scroll-area__viewport[data-scrollbar='hover']:not(:hover):not(:focus-within),
+  .neu-scroll-area__viewport[data-scrollbar='scroll']:not([data-scrolling]):not(:focus-visible) {
+    scrollbar-color: transparent transparent;
+  }
 }

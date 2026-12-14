@@ -1,4 +1,5 @@
 'use client';
+import { Checkbox } from './checkbox.js';
 import { useEffect, useMemo } from 'react';
 import { Icon } from './icons.js';
 import { useValue } from './use-value.js';
@@ -75,7 +76,11 @@ export function TreeTable({
   filterable,
   filterLabel = 'Filter',
   sortable,
-  selectable,
+  selectable: canSelect,
+  selectionMode = canSelect ? 'single' : 'none',
+  checked,
+  defaultChecked,
+  onCheckedChange,
   selectionLabel = 'Select',
   selected,
   defaultSelected,
@@ -104,6 +109,10 @@ export function TreeTable({
   filterLabel?: string;
   sortable?: boolean;
   selectable?: boolean;
+  selectionMode?: 'none' | 'single' | 'checkbox';
+  checked?: readonly string[];
+  defaultChecked?: readonly string[];
+  onCheckedChange?: (keys: readonly string[]) => void;
   selectionLabel?: string;
   selected?: string;
   defaultSelected?: string;
@@ -141,6 +150,24 @@ export function TreeTable({
   const uid = useId(),
     body = useRef<HTMLTableSectionElement>(null),
     pending = useRef<number | null>(null);
+  const selectable = selectionMode !== 'none',
+    multi = selectionMode === 'checkbox';
+  const [marked, check] = useValue<readonly string[]>(
+    {
+      value: checked,
+      defaultValue: defaultChecked,
+      onValueChange: onCheckedChange,
+    },
+    [],
+  );
+  const toggleSelection = (id: string) =>
+    multi
+      ? check(
+          marked.includes(id)
+            ? marked.filter((k) => k !== id)
+            : [...marked, id],
+        )
+      : choose(id);
   const [choice, choose] = useValue<string>(
     {
       value: selected,
@@ -247,6 +274,7 @@ export function TreeTable({
       >
         <table
           role="treegrid"
+          aria-multiselectable={multi || undefined}
           aria-busy={loading}
           aria-rowcount={Math.max(1, visible.length) + (filterable ? 2 : 1)}
           aria-label={caption}
@@ -327,7 +355,13 @@ export function TreeTable({
                   data-row-index={index}
                   aria-rowindex={index + (filterable ? 3 : 2)}
                   style={win.style}
-                  aria-selected={selectable ? choice === n.id : undefined}
+                  aria-selected={
+                    multi
+                      ? marked.includes(n.id)
+                      : selectable
+                        ? choice === n.id
+                        : undefined
+                  }
                   aria-level={depth + 1}
                   aria-expanded={n.children?.length ? open : undefined}
                   onKeyDown={(e) => {
@@ -339,7 +373,7 @@ export function TreeTable({
                     // Descendant buttons and radios implement their own Space activation.
                     if (e.key === ' ' && selectable && e.target === current) {
                       e.preventDefault();
-                      choose(n.id);
+                      toggleSelection(n.id);
                       return;
                     }
                     let to = index;
@@ -381,7 +415,18 @@ export function TreeTable({
                           <Icon name={open ? 'down' : 'next'} />
                         </button>
                       ) : null}
-                      {selectable && (
+                      {multi && (
+                        <Checkbox
+                          label=""
+                          aria-label={selectionLabel + ' ' + n.label}
+                          tabIndex={
+                            n.children?.length && tabstop === n.id ? 0 : -1
+                          }
+                          checked={marked.includes(n.id)}
+                          onChange={() => toggleSelection(n.id)}
+                        />
+                      )}
+                      {selectable && !multi && (
                         <label
                           className={
                             'neu-tree-table2__selection-indicator neu-radio' +

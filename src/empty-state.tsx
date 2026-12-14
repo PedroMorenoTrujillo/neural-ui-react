@@ -32,7 +32,7 @@ export function EmptyState({
       <div className="neu-empty-state__inner">
         {icon && (
           <span
-            style={iconSize ? { width: iconSize, height: iconSize } : undefined}
+            style={iconSize ? { fontSize: iconSize } : undefined}
             className="neu-empty-state__icon"
           >
             {icon}

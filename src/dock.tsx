@@ -14,7 +14,8 @@ export function Dock({
   label,
   links,
   breakpoint = '960px',
-  vertical = false,
+  position,
+  vertical = position === 'left' || position === 'right',
   magnify = false,
   showLabels = false,
   onItemFocus,
@@ -25,6 +26,7 @@ export function Dock({
   links: readonly DockItem[];
   'aria-labelledby'?: string;
   breakpoint?: string;
+  position?: 'bottom' | 'top' | 'left' | 'right';
   vertical?: boolean;
   magnify?: boolean;
   showLabels?: boolean;
@@ -52,7 +54,7 @@ export function Dock({
       className={
         'neu-dock' +
         (mobile ? ' neu-dock--mobile' : '') +
-        (vertical ? ' neu-dock--left' : '') +
+        (' neu-dock--' + (position ?? (vertical ? 'left' : 'bottom'))) +
         (magnify ? ' neu-dock--magnify' : '')
       }
       aria-label={label}

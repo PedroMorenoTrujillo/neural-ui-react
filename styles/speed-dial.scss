@@ -163,6 +163,8 @@
   inset-inline-end: -0.25rem;
 }
 
+.neu-speed-dial--semi-circle .neu-speed-dial__item--visible,
+.neu-speed-dial--quarter-circle .neu-speed-dial__item--visible,
 .neu-speed-dial--circle .neu-speed-dial__item--visible {
   transform: translate(var(--neu-speed-x), var(--neu-speed-y)) scale(1);
 }

@@ -80,7 +80,8 @@ export type DateInputProps = State<string> & {
   dateFormat?: 'short' | 'medium' | 'long' | 'full' | 'numeric';
   labels?: Partial<DateLabels>;
   includeTime?: boolean;
-  mode?: 'date' | 'month' | 'year' | 'range';
+  /** Civil ISO dates, HH:mm for time, and comma-separated ISO dates for multiple. */
+  mode?: 'date' | 'month' | 'year' | 'range' | 'multiple' | 'time' | 'datetime';
   showWeekNumbers?: boolean;
   showMonthYearPicker?: boolean;
   showFooter?: boolean;
@@ -157,7 +158,7 @@ export function DateInput({
   defaultEndValue,
   onEndValueChange,
   presets = [],
-  includeTime = false,
+  includeTime: withTime = false,
   staticLabel = false,
   ...state
 }: DateInputProps) {
@@ -189,9 +190,14 @@ export function DateInput({
     field = id ?? uid,
     panel = uid + '-calendar',
     input = useRef<HTMLInputElement>(null);
+  const timeOnly = mode === 'time',
+    multiple = mode === 'multiple';
+  const includeTime =
+    timeOnly || mode === 'datetime' || (withTime && !multiple);
   const [raw, set] = useValue(state, ''),
-    value = includeTime ? raw.slice(0, 10) : raw,
-    time = includeTime ? raw.slice(11, 16) : '',
+    dates = multiple ? raw.split(',').filter(valid) : [],
+    value = multiple ? (dates[0] ?? '') : includeTime ? raw.slice(0, 10) : raw,
+    time = timeOnly ? raw : includeTime ? raw.slice(11, 16) : '',
     [draft, edit] = useState<string>(),
     [invalid, flag] = useState(false),
     [cursor, move] = useState(''),
@@ -246,6 +252,17 @@ export function DateInput({
   const first = start ? shift(start, -offset(start)) : '';
   const message = error || (invalid ? words.invalid : undefined);
   function commit(s: string, hour = time) {
+    if (timeOnly) {
+      if (s && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hour)) {
+        flag(true);
+        return;
+      }
+      flag(false);
+      edit(undefined);
+      const next = s ? hour : '';
+      if (next !== raw) set(next);
+      return;
+    }
     if (s && (!valid(s) || s !== restrict(s))) {
       flag(true);
       return;
@@ -257,6 +274,7 @@ export function DateInput({
   }
   function parse() {
     if (draft === undefined) return;
+    if (timeOnly) return commit(draft.trim(), draft.trim());
     const [day, hour, ...extra] = draft.trim().split(/,\s*|\s+/);
     const [a, b, y] = (day ?? '').split(/[./]/);
     if (!draft.trim()) return commit('');
@@ -314,8 +332,10 @@ export function DateInput({
       !inline ||
       document.getElementById(panel)?.contains(document.activeElement)
     )
-      document.getElementById(panel + cursor)?.focus();
-  }, [cursor, open, panel, inline]);
+      if (timeOnly)
+        document.getElementById(panel)?.querySelector('button')?.focus();
+      else document.getElementById(panel + cursor)?.focus();
+  }, [cursor, open, panel, inline, timeOnly]);
   useEffect(() => {
     if (inline && !disabled && !readOnly) move(valid(value) ? value : today);
     else if (inline) move('');
@@ -327,6 +347,17 @@ export function DateInput({
     input.current?.setCustomValidity(message ?? '');
   }, [message]);
   function choose(s: string) {
+    if (multiple) {
+      const next = !s
+        ? []
+        : dates.includes(s)
+          ? dates.filter((d) => d !== s)
+          : [...dates, s];
+      set(next.join(','));
+      if (s) move(s);
+      else close();
+      return;
+    }
     if (range) {
       if (s && !anchor) {
         mark(s);
@@ -340,7 +371,7 @@ export function DateInput({
   }
   return (
     <div
-      className="neu-date-input-host"
+      className={'neu-date-input-host neu-date-input-host--' + controlSize}
       style={{ position: 'relative' }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
@@ -410,22 +441,28 @@ export function DateInput({
             }
             autoComplete="off"
             disabled={disabled}
-            readOnly={readOnly || range || period}
+            readOnly={readOnly || range || period || multiple}
             onClick={() => {
-              if (period || range) show();
+              if (period || range || multiple) show();
             }}
             required={required}
             id={field}
             value={
               draft ??
-              (range
-                ? [formatted(value), formatted(end)].filter(Boolean).join(' – ')
-                : mode === 'year'
-                  ? value.slice(0, 4)
-                  : mode === 'month' && valid(value)
-                    ? title(value, { month: 'long', year: 'numeric' })
-                    : formatted(value)) +
-                (includeTime && value ? ', ' + (time || '00:00') : '')
+              (timeOnly
+                ? time
+                : multiple
+                  ? dates.map(formatted).join(', ')
+                  : (range
+                      ? [formatted(value), formatted(end)]
+                          .filter(Boolean)
+                          .join(' – ')
+                      : mode === 'year'
+                        ? value.slice(0, 4)
+                        : mode === 'month' && valid(value)
+                          ? title(value, { month: 'long', year: 'numeric' })
+                          : formatted(value)) +
+                    (includeTime && value ? ', ' + (time || '00:00') : ''))
             }
             onChange={(e) => {
               edit(e.target.value);
@@ -538,365 +575,386 @@ export function DateInput({
                 ))}
               </div>
             )}
-            <div className="neu-date-input__calendar">
-              <div className="neu-date-input__cal-nav">
-                <button
-                  className="neu-date-input__cal-arrow"
-                  type="button"
-                  aria-label={
-                    period ? (eu ? 'Anterior' : 'Previous') : words.previous
-                  }
-                  disabled={
-                    !!min &&
-                    min >=
-                      (period
-                        ? String(mode === 'year' ? pageYear : year).padStart(
-                            4,
-                            '0',
-                          ) + '-01-01'
-                        : start)
-                  }
-                  onClick={() => move(restrict(month(cursor, -step)))}
-                >
-                  ‹
-                </button>
-                {!period && showMonthYearPicker ? (
-                  <span className="neu-date-input__cal-title neu-date-input__cal-title--pickers">
-                    <select
-                      className="neu-date-input__picker"
-                      aria-label={eu ? 'Mes' : 'Month'}
-                      value={monthIndex}
-                      onChange={(e) =>
-                        move(
-                          restrict(
-                            month(cursor, Number(e.target.value) - monthIndex),
-                          ),
-                        )
-                      }
-                    >
-                      {Array.from({ length: 12 }, (_, i) => (
-                        <option key={i} value={i}>
-                          {title(month(start, i - monthIndex), {
-                            month: 'long',
-                          })}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      className="neu-date-input__picker"
-                      aria-label={eu ? 'Año' : 'Year'}
-                      value={year}
-                      onChange={(e) =>
-                        move(
-                          restrict(
-                            month(cursor, (Number(e.target.value) - year) * 12),
-                          ),
-                        )
-                      }
-                    >
-                      {Array.from(
-                        { length: span * 2 + 1 },
-                        (_, i) => year + i - span,
-                      )
-                        .filter((y) => y > 0 && y < 10000)
-                        .map((y) => (
-                          <option key={y} value={y}>
-                            {y}
+            {!timeOnly && (
+              <div className="neu-date-input__calendar">
+                <div className="neu-date-input__cal-nav">
+                  <button
+                    className="neu-date-input__cal-arrow"
+                    type="button"
+                    aria-label={
+                      period ? (eu ? 'Anterior' : 'Previous') : words.previous
+                    }
+                    disabled={
+                      !!min &&
+                      min >=
+                        (period
+                          ? String(mode === 'year' ? pageYear : year).padStart(
+                              4,
+                              '0',
+                            ) + '-01-01'
+                          : start)
+                    }
+                    onClick={() => move(restrict(month(cursor, -step)))}
+                  >
+                    ‹
+                  </button>
+                  {!period && showMonthYearPicker ? (
+                    <span className="neu-date-input__cal-title neu-date-input__cal-title--pickers">
+                      <select
+                        className="neu-date-input__picker"
+                        aria-label={eu ? 'Mes' : 'Month'}
+                        value={monthIndex}
+                        onChange={(e) =>
+                          move(
+                            restrict(
+                              month(
+                                cursor,
+                                Number(e.target.value) - monthIndex,
+                              ),
+                            ),
+                          )
+                        }
+                      >
+                        {Array.from({ length: 12 }, (_, i) => (
+                          <option key={i} value={i}>
+                            {title(month(start, i - monthIndex), {
+                              month: 'long',
+                            })}
                           </option>
                         ))}
-                    </select>
-                  </span>
-                ) : (
-                  <span
-                    aria-live="polite"
-                    className="neu-date-input__cal-title"
-                  >
-                    {mode === 'month'
-                      ? year
-                      : mode === 'year'
-                        ? pageYear + ' – ' + (pageYear + 11)
-                        : title(start, { month: 'long', year: 'numeric' })}
-                  </span>
-                )}
-                <button
-                  className="neu-date-input__cal-arrow"
-                  type="button"
-                  aria-label={period ? (eu ? 'Siguiente' : 'Next') : words.next}
-                  disabled={
-                    !!max &&
-                    max <
-                      (period
-                        ? String(
-                            mode === 'year' ? pageYear + 12 : year + 1,
-                          ).padStart(4, '0') + '-01-01'
-                        : month(start, 1))
-                  }
-                  onClick={() => move(restrict(month(cursor, step)))}
-                >
-                  ›
-                </button>
-              </div>
-              {period ? (
-                <div
-                  role="grid"
-                  aria-label={label}
-                  className={
-                    'neu-date-input__period-grid neu-date-input__period-grid--' +
-                    mode
-                  }
-                >
-                  {Array.from({ length: mode === 'month' ? 4 : 3 }, (_, r) => {
-                    const cols = mode === 'month' ? 3 : 4;
-                    return (
-                      <div
-                        role="row"
-                        className="neu-date-input__period-row"
-                        key={r}
-                      >
-                        {Array.from({ length: cols }, (_, c) => {
-                          const i = r * cols + c,
-                            y = mode === 'month' ? year : pageYear + i;
-                          const date =
-                            String(y).padStart(4, '0') +
-                            '-' +
-                            (mode === 'month'
-                              ? String(i + 1).padStart(2, '0')
-                              : '01') +
-                            '-01';
-                          const prefix = date.slice(
-                              0,
-                              mode === 'month' ? 7 : 4,
+                      </select>
+                      <select
+                        className="neu-date-input__picker"
+                        aria-label={eu ? 'Año' : 'Year'}
+                        value={year}
+                        onChange={(e) =>
+                          move(
+                            restrict(
+                              month(
+                                cursor,
+                                (Number(e.target.value) - year) * 12,
+                              ),
                             ),
-                            focus = cursor.startsWith(prefix),
-                            selected = value.startsWith(prefix);
-                          const text =
-                            mode === 'month'
-                              ? title(date, { month: 'short' })
-                              : String(y);
-                          return (
-                            <button
-                              role="gridcell"
-                              type="button"
-                              key={i}
-                              className="neu-date-input__period-cell"
-                              data-civil-month={
-                                mode === 'month' ? i + 1 : undefined
-                              }
-                              data-civil-year={mode === 'year' ? y : undefined}
-                              id={focus ? panel + cursor : undefined}
-                              tabIndex={focus ? 0 : -1}
-                              aria-selected={selected}
-                              disabled={!restrict(date).startsWith(prefix)}
-                              onClick={() => choose(restrict(date))}
-                              onKeyDown={(e) => {
-                                const direction =
-                                  getComputedStyle(e.currentTarget)
-                                    .direction === 'rtl'
-                                    ? -1
-                                    : 1;
-                                const shifts: Record<string, number> = {
-                                  ArrowDown: cols,
-                                  ArrowUp: -cols,
-                                  ArrowRight: direction,
-                                  ArrowLeft: -direction,
-                                  Home: -c,
-                                  End: cols - c - 1,
-                                  PageDown: 12,
-                                  PageUp: -12,
-                                };
-                                const delta = shifts[e.key];
-                                if (delta !== undefined) {
-                                  e.preventDefault();
-                                  move(
-                                    restrict(
-                                      month(
-                                        cursor,
-                                        delta * (mode === 'month' ? 1 : 12),
-                                      ),
-                                    ),
-                                  );
-                                }
-                              }}
-                            >
-                              {text}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <>
-                  <div
-                    className={cx(
-                      'neu-date-input__cal-weekdays',
-                      showWeekNumbers &&
-                        'neu-date-input__cal-weekdays--numbered',
-                    )}
-                    aria-hidden="true"
-                  >
-                    {showWeekNumbers && <span>#</span>}
-                    {Array.from({ length: 7 }, (_, i) => (
-                      <span key={i}>
-                        {title(shift(first, i), { weekday: 'short' })}
-                      </span>
-                    ))}
-                  </div>
-                  <div
-                    className={cx(
-                      'neu-date-input__cal-grid',
-                      showWeekNumbers && 'neu-date-input__cal-grid--numbered',
-                    )}
-                    role="grid"
-                    aria-label={title(start, {
-                      month: 'long',
-                      year: 'numeric',
-                    })}
-                  >
-                    {Array.from({ length: 6 }, (_, w) => (
-                      <div
-                        className="neu-date-input__cal-week"
-                        role="row"
-                        key={w}
+                          )
+                        }
                       >
-                        {showWeekNumbers && (
-                          <span
-                            aria-hidden="true"
-                            className="neu-date-input__week-number"
-                          >
-                            {(() => {
-                              const thursday = shift(first, w * 7 + 3);
-                              return (
-                                1 +
-                                Math.floor(
-                                  (utc(thursday).getTime() -
-                                    utc(
-                                      thursday.slice(0, 4) + '-01-01',
-                                    ).getTime()) /
-                                    604800000,
-                                )
-                              );
-                            })()}
-                          </span>
-                        )}
-                        {Array.from({ length: 7 }, (_, i) => {
-                          const s = shift(first, w * 7 + i);
-                          return (
-                            <button
-                              type="button"
-                              id={panel + s}
-                              key={s}
-                              disabled={
-                                s !== restrict(s) ||
-                                !s.startsWith(cursor.slice(0, 7))
-                              }
-                              tabIndex={s === cursor ? 0 : -1}
-                              role="gridcell"
-                              data-civil-date={s}
-                              aria-selected={
-                                value === s || (range && end === s)
-                              }
-                              aria-current={today === s ? 'date' : undefined}
-                              aria-label={title(s, { dateStyle: 'full' })}
-                              className={cx(
-                                'neu-date-input__cal-day',
-                                today === s && 'neu-date-input__cal-day--today',
-                                range &&
-                                  (anchor || value) === s &&
-                                  'neu-drp__cell--range-start',
-                                range &&
-                                  !anchor &&
-                                  end === s &&
-                                  'neu-drp__cell--range-end',
-                                range &&
-                                  !anchor &&
-                                  value &&
-                                  value < s &&
-                                  s < end &&
-                                  'neu-drp__cell--in-range',
-                                s === value &&
-                                  'neu-date-input__cal-day--selected',
-                                !s.startsWith(cursor.slice(0, 7)) &&
-                                  'neu-date-input__cal-day--other',
-                              )}
-                              onClick={() => choose(s)}
-                              onKeyDown={(e) => {
-                                const direction =
-                                  getComputedStyle(e.currentTarget)
-                                    .direction === 'rtl'
-                                    ? -1
-                                    : 1;
-                                const shifts: Record<string, number> = {
-                                  ArrowDown: 7,
-                                  ArrowUp: -7,
-                                  ArrowRight: direction,
-                                  ArrowLeft: -direction,
-                                  Home: -offset(s),
-                                  End: 6 - offset(s),
-                                };
-                                const step = shifts[e.key];
-                                if (step !== undefined) {
-                                  e.preventDefault();
-                                  move(restrict(shift(s, step)));
-                                }
-                                if (
-                                  e.key === 'PageUp' ||
-                                  e.key === 'PageDown'
-                                ) {
-                                  e.preventDefault();
-                                  move(
-                                    restrict(
-                                      month(s, e.key === 'PageUp' ? -1 : 1),
-                                    ),
-                                  );
-                                }
-                              }}
-                            >
-                              {utc(s).getUTCDate()}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-              {showFooter && (
-                <div className="neu-date-input__cal-footer">
+                        {Array.from(
+                          { length: span * 2 + 1 },
+                          (_, i) => year + i - span,
+                        )
+                          .filter((y) => y > 0 && y < 10000)
+                          .map((y) => (
+                            <option key={y} value={y}>
+                              {y}
+                            </option>
+                          ))}
+                      </select>
+                    </span>
+                  ) : (
+                    <span
+                      aria-live="polite"
+                      className="neu-date-input__cal-title"
+                    >
+                      {mode === 'month'
+                        ? year
+                        : mode === 'year'
+                          ? pageYear + ' – ' + (pageYear + 11)
+                          : title(start, { month: 'long', year: 'numeric' })}
+                    </span>
+                  )}
                   <button
+                    className="neu-date-input__cal-arrow"
                     type="button"
-                    className="neu-date-input__cal-footer-btn"
-                    onClick={() => choose('')}
+                    aria-label={
+                      period ? (eu ? 'Siguiente' : 'Next') : words.next
+                    }
+                    disabled={
+                      !!max &&
+                      max <
+                        (period
+                          ? String(
+                              mode === 'year' ? pageYear + 12 : year + 1,
+                            ).padStart(4, '0') + '-01-01'
+                          : month(start, 1))
+                    }
+                    onClick={() => move(restrict(month(cursor, step)))}
                   >
-                    {words.clear}
-                  </button>
-                  <button
-                    type="button"
-                    className="neu-date-input__cal-footer-btn neu-date-input__cal-footer-btn--today"
-                    disabled={today !== restrict(today)}
-                    onClick={() => choose(today)}
-                  >
-                    {eu ? 'Hoy' : 'Today'}
+                    ›
                   </button>
                 </div>
-              )}
-              {range && (
-                <p
-                  className="neu-date-input__range-announcement"
-                  aria-live="polite"
-                >
-                  {anchor
-                    ? formatted(anchor) +
-                      (eu
-                        ? ' · Selecciona la fecha final'
-                        : ' · Select end date')
-                    : eu
-                      ? 'Selecciona la fecha inicial'
-                      : 'Select start date'}
-                </p>
-              )}
-            </div>
+                {period ? (
+                  <div
+                    role="grid"
+                    aria-label={label}
+                    className={
+                      'neu-date-input__period-grid neu-date-input__period-grid--' +
+                      mode
+                    }
+                  >
+                    {Array.from(
+                      { length: mode === 'month' ? 4 : 3 },
+                      (_, r) => {
+                        const cols = mode === 'month' ? 3 : 4;
+                        return (
+                          <div
+                            role="row"
+                            className="neu-date-input__period-row"
+                            key={r}
+                          >
+                            {Array.from({ length: cols }, (_, c) => {
+                              const i = r * cols + c,
+                                y = mode === 'month' ? year : pageYear + i;
+                              const date =
+                                String(y).padStart(4, '0') +
+                                '-' +
+                                (mode === 'month'
+                                  ? String(i + 1).padStart(2, '0')
+                                  : '01') +
+                                '-01';
+                              const prefix = date.slice(
+                                  0,
+                                  mode === 'month' ? 7 : 4,
+                                ),
+                                focus = cursor.startsWith(prefix),
+                                selected = value.startsWith(prefix);
+                              const text =
+                                mode === 'month'
+                                  ? title(date, { month: 'short' })
+                                  : String(y);
+                              return (
+                                <button
+                                  role="gridcell"
+                                  type="button"
+                                  key={i}
+                                  className="neu-date-input__period-cell"
+                                  data-civil-month={
+                                    mode === 'month' ? i + 1 : undefined
+                                  }
+                                  data-civil-year={
+                                    mode === 'year' ? y : undefined
+                                  }
+                                  id={focus ? panel + cursor : undefined}
+                                  tabIndex={focus ? 0 : -1}
+                                  aria-selected={selected}
+                                  disabled={!restrict(date).startsWith(prefix)}
+                                  onClick={() => choose(restrict(date))}
+                                  onKeyDown={(e) => {
+                                    const direction =
+                                      getComputedStyle(e.currentTarget)
+                                        .direction === 'rtl'
+                                        ? -1
+                                        : 1;
+                                    const shifts: Record<string, number> = {
+                                      ArrowDown: cols,
+                                      ArrowUp: -cols,
+                                      ArrowRight: direction,
+                                      ArrowLeft: -direction,
+                                      Home: -c,
+                                      End: cols - c - 1,
+                                      PageDown: 12,
+                                      PageUp: -12,
+                                    };
+                                    const delta = shifts[e.key];
+                                    if (delta !== undefined) {
+                                      e.preventDefault();
+                                      move(
+                                        restrict(
+                                          month(
+                                            cursor,
+                                            delta * (mode === 'month' ? 1 : 12),
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  }}
+                                >
+                                  {text}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        );
+                      },
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <div
+                      className={cx(
+                        'neu-date-input__cal-weekdays',
+                        showWeekNumbers &&
+                          'neu-date-input__cal-weekdays--numbered',
+                      )}
+                      aria-hidden="true"
+                    >
+                      {showWeekNumbers && <span>#</span>}
+                      {Array.from({ length: 7 }, (_, i) => (
+                        <span key={i}>
+                          {title(shift(first, i), { weekday: 'short' })}
+                        </span>
+                      ))}
+                    </div>
+                    <div
+                      className={cx(
+                        'neu-date-input__cal-grid',
+                        showWeekNumbers && 'neu-date-input__cal-grid--numbered',
+                      )}
+                      role="grid"
+                      aria-multiselectable={multiple || undefined}
+                      aria-label={title(start, {
+                        month: 'long',
+                        year: 'numeric',
+                      })}
+                    >
+                      {Array.from({ length: 6 }, (_, w) => (
+                        <div
+                          className="neu-date-input__cal-week"
+                          role="row"
+                          key={w}
+                        >
+                          {showWeekNumbers && (
+                            <span
+                              aria-hidden="true"
+                              className="neu-date-input__week-number"
+                            >
+                              {(() => {
+                                const thursday = shift(first, w * 7 + 3);
+                                return (
+                                  1 +
+                                  Math.floor(
+                                    (utc(thursday).getTime() -
+                                      utc(
+                                        thursday.slice(0, 4) + '-01-01',
+                                      ).getTime()) /
+                                      604800000,
+                                  )
+                                );
+                              })()}
+                            </span>
+                          )}
+                          {Array.from({ length: 7 }, (_, i) => {
+                            const s = shift(first, w * 7 + i);
+                            return (
+                              <button
+                                type="button"
+                                id={panel + s}
+                                key={s}
+                                disabled={
+                                  s !== restrict(s) ||
+                                  !s.startsWith(cursor.slice(0, 7))
+                                }
+                                tabIndex={s === cursor ? 0 : -1}
+                                role="gridcell"
+                                data-civil-date={s}
+                                aria-selected={
+                                  multiple
+                                    ? dates.includes(s)
+                                    : value === s || (range && end === s)
+                                }
+                                aria-current={today === s ? 'date' : undefined}
+                                aria-label={title(s, { dateStyle: 'full' })}
+                                className={cx(
+                                  'neu-date-input__cal-day',
+                                  today === s &&
+                                    'neu-date-input__cal-day--today',
+                                  range &&
+                                    (anchor || value) === s &&
+                                    'neu-drp__cell--range-start',
+                                  range &&
+                                    !anchor &&
+                                    end === s &&
+                                    'neu-drp__cell--range-end',
+                                  range &&
+                                    !anchor &&
+                                    value &&
+                                    value < s &&
+                                    s < end &&
+                                    'neu-drp__cell--in-range',
+                                  (multiple
+                                    ? dates.includes(s)
+                                    : s === value) &&
+                                    'neu-date-input__cal-day--selected',
+                                  !s.startsWith(cursor.slice(0, 7)) &&
+                                    'neu-date-input__cal-day--other',
+                                )}
+                                onClick={() => choose(s)}
+                                onKeyDown={(e) => {
+                                  const direction =
+                                    getComputedStyle(e.currentTarget)
+                                      .direction === 'rtl'
+                                      ? -1
+                                      : 1;
+                                  const shifts: Record<string, number> = {
+                                    ArrowDown: 7,
+                                    ArrowUp: -7,
+                                    ArrowRight: direction,
+                                    ArrowLeft: -direction,
+                                    Home: -offset(s),
+                                    End: 6 - offset(s),
+                                  };
+                                  const step = shifts[e.key];
+                                  if (step !== undefined) {
+                                    e.preventDefault();
+                                    move(restrict(shift(s, step)));
+                                  }
+                                  if (
+                                    e.key === 'PageUp' ||
+                                    e.key === 'PageDown'
+                                  ) {
+                                    e.preventDefault();
+                                    move(
+                                      restrict(
+                                        month(s, e.key === 'PageUp' ? -1 : 1),
+                                      ),
+                                    );
+                                  }
+                                }}
+                              >
+                                {utc(s).getUTCDate()}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {showFooter && (
+                  <div className="neu-date-input__cal-footer">
+                    <button
+                      type="button"
+                      className="neu-date-input__cal-footer-btn"
+                      onClick={() => choose('')}
+                    >
+                      {words.clear}
+                    </button>
+                    <button
+                      type="button"
+                      className="neu-date-input__cal-footer-btn neu-date-input__cal-footer-btn--today"
+                      disabled={today !== restrict(today)}
+                      onClick={() => choose(today)}
+                    >
+                      {eu ? 'Hoy' : 'Today'}
+                    </button>
+                  </div>
+                )}
+                {range && (
+                  <p
+                    className="neu-date-input__range-announcement"
+                    aria-live="polite"
+                  >
+                    {anchor
+                      ? formatted(anchor) +
+                        (eu
+                          ? ' · Selecciona la fecha final'
+                          : ' · Select end date')
+                      : eu
+                        ? 'Selecciona la fecha inicial'
+                        : 'Select start date'}
+                  </p>
+                )}
+              </div>
+            )}
             {includeTime && (
               <ClockDrum
                 minuteStep={

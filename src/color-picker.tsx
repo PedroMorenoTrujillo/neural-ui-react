@@ -8,13 +8,15 @@ import {
   type CSSProperties,
   type ComponentPropsWithRef,
 } from 'react';
+const formats = ['HEX', 'RGB', 'HSL', 'OKLCH', 'HSV'] as const;
+type Format = (typeof formats)[number];
 export type ColorPickerProps = Omit<
   ComponentPropsWithRef<'input'>,
   'type' | 'children'
 > & {
   label: string;
   hideLabel?: boolean;
-  defaultMode?: 'HEX' | 'RGB' | 'HSV';
+  defaultMode?: Format;
   showChannels?: boolean;
   hint?: string;
   error?: string;
@@ -60,6 +62,64 @@ function fromHSV(h: number, s: number, v: number) {
     }),
   );
 }
+function oklch(rgb: number[], hint: number) {
+  const [r = 0, g = 0, b = 0] = rgb.map((byte) => {
+    const x = byte / 255;
+    return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  });
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const x = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const y = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const chroma = Math.hypot(x, y);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    chroma,
+    chroma < 1e-7 ? hint : (360 + (Math.atan2(y, x) * 180) / Math.PI) % 360,
+  ];
+}
+
+function fromOklch(lightness: number, chroma: number, hue: number) {
+  const radians = (hue * Math.PI) / 180;
+  const linear = (c: number) => {
+    const a = Math.cos(radians) * c,
+      b = Math.sin(radians) * c;
+    const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    return [
+      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+    ];
+  };
+  // Preserve hue and lightness when a requested chroma falls outside sRGB.
+  const inside = (c: number) =>
+    linear(c).every((x) => x >= -1e-7 && x <= 1.0000001);
+  let low = 0,
+    high = chroma;
+  if (!inside(chroma)) {
+    for (let i = 0; i < 20; i++) {
+      const mid = (low + high) / 2;
+      if (inside(mid)) low = mid;
+      else high = mid;
+    }
+    chroma = low;
+  }
+  return hex(
+    linear(chroma).map(
+      (x) =>
+        255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055),
+    ),
+  );
+}
+
+function fromHsl(h: number, s: number, l: number) {
+  const v = l + (s * Math.min(l, 100 - l)) / 100;
+  return fromHSV(h, v ? 200 * (1 - l / v) : 0, v);
+}
+
 export function ColorPicker({
   label,
   hideLabel,
@@ -89,12 +149,22 @@ export function ColorPicker({
   const [open, set] = useState(false),
     [color, change] = useState(String(props.defaultValue ?? '#000000')),
     [lastHue, hueChange] = useState(0),
-    [mode, format] = useState<'HEX' | 'RGB' | 'HSV'>(defaultMode),
+    [mode, format] = useState<Format>(defaultMode),
     [draft, edit] = useState<string | null>(null);
   const raw = String(props.value ?? color),
     value = valid(raw) ? raw : '#000000';
   const rgb = [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16));
   const { hue, saturation, brightness } = hsv(rgb, lastHue);
+  const lightness = brightness * (1 - saturation / 200);
+  const span = Math.min(lightness, 100 - lightness);
+  const channels =
+    mode === 'OKLCH'
+      ? oklch(rgb, lastHue)
+      : mode === 'HSL'
+        ? [hue, span ? (100 * (brightness - lightness)) / span : 0, lightness]
+        : mode === 'HSV'
+          ? [hue, saturation, brightness]
+          : rgb;
   const locked = !!(props.disabled || props.readOnly);
   const [localOpacity, setOpacity] = useState(defaultOpacity),
     [sampling, busy] = useState(false),
@@ -208,7 +278,11 @@ export function ColorPicker({
             ? (props['aria-label'] || label) + ' ' + displayValue
             : undefined
         }
-        aria-labelledby={props['aria-labelledby']}
+        aria-labelledby={
+          props['aria-labelledby']
+            ? props['aria-labelledby'] + ' ' + uid + '-display'
+            : undefined
+        }
         aria-invalid={props['aria-invalid'] || !!error}
         aria-describedby={help}
         ref={trigger}
@@ -226,9 +300,11 @@ export function ColorPicker({
             } as CSSProperties
           }
         />
-        {!hideLabel && label}{' '}
-        <span className="neu-cp__value-label neu-cp__hex-label">
-          {displayValue}
+        <span id={uid + '-display'}>
+          {!hideLabel && label}{' '}
+          <span className="neu-cp__value-label neu-cp__hex-label">
+            {displayValue}
+          </span>
         </span>
       </button>
       <div hidden={!open || props.disabled} id={uid + '-picker'}>
@@ -396,7 +472,7 @@ export function ColorPicker({
             role="group"
             aria-label={es ? 'Formato de color' : 'Color format'}
           >
-            {(['HEX', 'RGB', 'HSV'] as const).map((m) => (
+            {formats.map((m) => (
               <button
                 type="button"
                 key={m}
@@ -413,10 +489,18 @@ export function ColorPicker({
           </div>
           {showChannels && mode !== 'HEX' && (
             <div className="neu-cp__channels" role="group" aria-label={mode}>
-              {[...mode].map((c, i) => {
-                const values =
-                    mode === 'RGB' ? rgb : [hue, saturation, brightness],
-                  max = mode === 'RGB' ? 255 : i === 0 ? 359 : 100;
+              {[...(mode === 'OKLCH' ? 'LCH' : mode)].map((c, i) => {
+                const fractional = mode === 'OKLCH' && i < 2;
+                const max =
+                  mode === 'RGB'
+                    ? 255
+                    : fractional
+                      ? i === 0
+                        ? 1
+                        : 0.5
+                      : c === 'H'
+                        ? 360
+                        : 100;
                 return (
                   <label key={c} className="neu-cp__channel">
                     <span>{c}</span>
@@ -424,17 +508,24 @@ export function ColorPicker({
                       type="number"
                       min={0}
                       max={max}
-                      value={Math.round(values[i]!)}
+                      step={fractional ? 0.001 : 1}
+                      value={Number(channels[i]!.toFixed(fractional ? 3 : 0))}
                       readOnly={locked}
                       onChange={(e) => {
                         if (!Number.isFinite(e.target.valueAsNumber)) return;
-                        const next = [...values];
+                        const next = [...channels];
                         next[i] = bound(e.target.valueAsNumber, max);
-                        if (mode === 'HSV') hueChange(next[0]!);
+                        if (c === 'H') hueChange(next[i]! % 360);
+                        const convert =
+                          mode === 'HSL'
+                            ? fromHsl
+                            : mode === 'OKLCH'
+                              ? fromOklch
+                              : fromHSV;
                         commit(
                           mode === 'RGB'
                             ? hex(next)
-                            : fromHSV(next[0]!, next[1]!, next[2]!),
+                            : convert(next[0]!, next[1]!, next[2]!),
                         );
                       }}
                     />

@@ -30,6 +30,7 @@ export type TreeProps = {
   emptyLabel?: string;
   onSelect?: (node: Branch) => void;
   selected?: string;
+  selectionMode?: 'none' | 'single' | 'multiple' | 'checkbox';
   checked?: readonly string[];
   onCheckedChange?: (values: string[]) => void;
   defaultSelected?: string;
@@ -55,11 +56,18 @@ export function Tree({
   emptyLabel = 'No results',
   onSelect,
   selected,
-  checked,
+  checked: controlled,
+  selectionMode = controlled ? 'checkbox' : 'single',
   onCheckedChange,
   defaultSelected,
   defaultExpanded = [],
 }: TreeProps) {
+  const [pendingSelection, updateSelection] = useState<string[]>([]);
+  const showCheckbox = selectionMode === 'checkbox';
+  const checked =
+    showCheckbox || selectionMode === 'multiple'
+      ? (controlled ?? pendingSelection)
+      : undefined;
   const [expanded, expand] = useState(() => new Set(defaultExpanded));
   const [local, choose] = useState(defaultSelected);
   const [active, focus] = useState<string>();
@@ -109,14 +117,14 @@ export function Tree({
     });
   }
   function select(node: Branch) {
-    if (node.disabled) return;
-    if (checked)
-      onCheckedChange?.(
-        checked.includes(node.value)
-          ? checked.filter((k) => k !== node.value)
-          : [...checked, node.value],
-      );
-    else choose(node.value);
+    if (node.disabled || selectionMode === 'none') return;
+    if (checked) {
+      const next = checked.includes(node.value)
+        ? checked.filter((k) => k !== node.value)
+        : [...checked, node.value];
+      if (!controlled) updateSelection(next);
+      onCheckedChange?.(next);
+    } else choose(node.value);
     onSelect?.(node);
   }
 
@@ -170,8 +178,10 @@ export function Tree({
         role="treeitem"
         aria-expanded={branch ? open : undefined}
         aria-disabled={node.disabled}
-        aria-checked={checked ? marked : undefined}
-        aria-selected={checked ? undefined : marked}
+        aria-checked={showCheckbox ? marked : undefined}
+        aria-selected={
+          showCheckbox || selectionMode === 'none' ? undefined : marked
+        }
         aria-level={level}
         aria-setsize={size}
         aria-posinset={pos}
@@ -268,7 +278,10 @@ export function Tree({
         <div
           className={[
             'neu-tree__row',
-            marked && !checked && 'neu-tree__row--selected',
+            marked &&
+              !showCheckbox &&
+              selectionMode !== 'none' &&
+              'neu-tree__row--selected',
             node.disabled && 'neu-tree__row--disabled',
           ]
             .filter(Boolean)
@@ -308,7 +321,7 @@ export function Tree({
               aria-hidden="true"
             />
           )}
-          {checked && (
+          {showCheckbox && (
             <span className="neu-tree__checkbox" aria-hidden="true">
               <span
                 className={

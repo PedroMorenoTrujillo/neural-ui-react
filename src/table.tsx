@@ -1,5 +1,7 @@
 'use client';
 import { useTableWindow } from './table-window.js';
+import { Button } from './button.js';
+import { Radio } from './radio.js';
 import { Checkbox } from './checkbox.js';
 import { Fragment, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -20,6 +22,7 @@ export type TableSort = {
 };
 export type TableKey = string | number;
 export type TableSelection<Row> = {
+  mode?: 'single' | 'multiple';
   selected?: readonly TableKey[];
   defaultSelected?: readonly TableKey[];
   onChange?: (keys: readonly TableKey[]) => void;
@@ -67,6 +70,7 @@ export type TableProps<Row> = {
   showCaption?: boolean;
   pageSize?: number;
   paginationPosition?: 'top' | 'bottom' | 'both';
+  renderPageSize?: () => ReactNode;
   renderPageJump?: (
     page: number,
     total: number,
@@ -87,6 +91,9 @@ export type TableProps<Row> = {
     empty?: string;
     loading?: string;
     previous?: string;
+    firstPage?: string;
+    lastPage?: string;
+    page?: string;
     next?: string;
     pagination?: string;
     range?: (start: number, end: number, total: number) => string;
@@ -114,6 +121,7 @@ export function Table<Row>({
   stickyHeader,
   showCaption = true,
   pageSize = 10,
+  renderPageSize,
   renderPageJump,
   paginationPosition = 'bottom',
   announceChanges = true,
@@ -151,7 +159,9 @@ export function Table<Row>({
   const [opened, open] = useState<readonly TableKey[]>(
     expansion?.defaultExpanded ?? [],
   );
-  const selected = new Set(selection?.selected ?? picked),
+  const single = selection?.mode === 'single';
+  const selectionKeys = selection?.selected ?? picked;
+  const selected = new Set(single ? selectionKeys.slice(0, 1) : selectionKeys),
     expanded = new Set(expansion?.expanded ?? opened);
   const uid = useId(),
     server = totalRows !== undefined;
@@ -167,6 +177,14 @@ export function Table<Row>({
     onPageChange?.(index);
   }
   function choose(keys: TableKey[], checked: boolean) {
+    if (single) {
+      if (checked && keys.length) {
+        const only = [keys[0]!];
+        if (!selection?.selected) pick(only);
+        selection?.onChange?.(only);
+      }
+      return;
+    }
     const next = new Set(selected);
     keys.forEach((id) => (checked ? next.add(id) : next.delete(id)));
     const values = Array.from(next);
@@ -179,7 +197,7 @@ export function Table<Row>({
       anchor.current === undefined ? -1 : selectable.indexOf(anchor.current);
     const to = selectable.indexOf(key);
     if (to < 0) return;
-    if (shift && selection?.range && from >= 0) {
+    if (!single && shift && selection?.range && from >= 0) {
       choose(
         selectable.slice(Math.min(from, to), Math.max(from, to) + 1),
         checked,
@@ -274,19 +292,87 @@ export function Table<Row>({
   }
   const pager = (position: 'top' | 'bottom') =>
     !loading &&
-    totalPages > 1 && (
+    (totalPages > 1 || renderPageSize) && (
       <nav
         className="neu-table2__pagination"
         aria-label={labels?.pagination ?? 'Pagination'}
       >
-        <button
-          type="button"
-          disabled={active === 0}
-          onClick={() => setPage(active - 1)}
-        >
-          {labels?.previous ?? 'Previous'}
-        </button>
+        {([-2, -1, 1, 2] as const).map((offset) => {
+          const backward = offset < 0;
+          const edge = Math.abs(offset) === 2;
+          const target = edge
+            ? backward
+              ? 0
+              : totalPages - 1
+            : active + offset;
+          const name = edge
+            ? backward
+              ? (labels?.firstPage ?? 'First page')
+              : (labels?.lastPage ?? 'Last page')
+            : backward
+              ? (labels?.previous ?? 'Previous')
+              : (labels?.next ?? 'Next');
+          return (
+            <Fragment key={offset}>
+              {offset === 1 &&
+                Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  const index =
+                    Math.max(0, Math.min(active - 2, totalPages - 5)) + i;
+                  return (
+                    <Button
+                      key={index}
+                      size="sm"
+                      variant="ghost"
+                      className="neu-table2__page-number"
+                      aria-label={(labels?.page ?? 'Page') + ' ' + (index + 1)}
+                      aria-current={index === active ? 'page' : undefined}
+                      onClick={() => setPage(index)}
+                    >
+                      {index + 1}
+                    </Button>
+                  );
+                })}
+              <Button
+                size="sm"
+                variant="ghost"
+                className="neu-table2__page-control"
+                aria-label={name}
+                disabled={backward ? active === 0 : active + 1 >= totalPages}
+                onClick={() => setPage(target)}
+              >
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path
+                    d={
+                      backward
+                        ? edge
+                          ? 'M7 5v14m10-14-7 7 7 7'
+                          : 'm15 5-7 7 7 7'
+                        : edge
+                          ? 'M17 5v14M7 5l7 7-7 7'
+                          : 'm9 5 7 7-7 7'
+                    }
+                  />
+                </svg>
+              </Button>
+            </Fragment>
+          );
+        })}
+        {renderPageJump?.(active, totalPages, (n) =>
+          setPage(Math.max(0, Math.min(totalPages - 1, Math.trunc(n)))),
+        )}
+        {renderPageSize?.()}
         <span
+          className="neu-table2__pagination-report"
           aria-live={
             announceChanges &&
             (position === 'bottom' || paginationPosition === 'top')
@@ -303,16 +389,6 @@ export function Table<Row>({
               ' / ' +
               count}
         </span>
-        <button
-          type="button"
-          disabled={active + 1 === totalPages}
-          onClick={() => setPage(active + 1)}
-        >
-          {labels?.next ?? 'Next'}
-        </button>
-        {renderPageJump?.(active, totalPages, (n) =>
-          setPage(Math.max(0, Math.min(totalPages - 1, Math.trunc(n)))),
-        )}
       </nav>
     );
   const [roving, setRoving] = useState<[number, number]>([0, 0]);
@@ -445,14 +521,20 @@ export function Table<Row>({
             <tr>
               {selection && (
                 <th scope="col" className="neu-table2__selection-column">
-                  <Checkbox
-                    label=""
-                    indeterminate={mixed}
-                    aria-label={selection.selectPageLabel}
-                    disabled={loading || !selectable.length}
-                    checked={all}
-                    onChange={(e) => choose(selectable, e.target.checked)}
-                  />
+                  {single ? (
+                    <span className="neu-table2__visually-hidden">
+                      {selection.selectPageLabel}
+                    </span>
+                  ) : (
+                    <Checkbox
+                      label=""
+                      indeterminate={mixed}
+                      aria-label={selection.selectPageLabel}
+                      disabled={loading || !selectable.length}
+                      checked={all}
+                      onChange={(e) => choose(selectable, e.target.checked)}
+                    />
+                  )}
                 </th>
               )}
               {expansion && (
@@ -641,20 +723,31 @@ export function Table<Row>({
                     >
                       {selection && (
                         <td className="neu-table2__selection-column">
-                          <Checkbox
-                            label=""
-                            aria-label={selection.label(row)}
-                            disabled={selection.isDisabled?.(row)}
-                            checked={selected.has(key)}
-                            onChange={(e) =>
-                              selectRow(
-                                key,
-                                e.target.checked,
-                                'shiftKey' in e.nativeEvent &&
-                                  !!e.nativeEvent.shiftKey,
-                              )
-                            }
-                          />
+                          {single ? (
+                            <Radio
+                              label=""
+                              aria-label={selection.label(row)}
+                              name={uid + '-row'}
+                              disabled={selection.isDisabled?.(row)}
+                              checked={selected.has(key)}
+                              onChange={() => selectRow(key, true, false)}
+                            />
+                          ) : (
+                            <Checkbox
+                              label=""
+                              aria-label={selection.label(row)}
+                              disabled={selection.isDisabled?.(row)}
+                              checked={selected.has(key)}
+                              onChange={(e) =>
+                                selectRow(
+                                  key,
+                                  e.target.checked,
+                                  'shiftKey' in e.nativeEvent &&
+                                    !!e.nativeEvent.shiftKey,
+                                )
+                              }
+                            />
+                          )}
                         </td>
                       )}
                       {expansion && (

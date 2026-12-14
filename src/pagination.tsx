@@ -47,24 +47,17 @@ export function Pagination({
     visiblePages === undefined || !Number.isFinite(visiblePages)
       ? undefined
       : clamp(Math.trunc(visiblePages), 1, Math.min(count, 100));
-  const start = limit
-    ? clamp(page - Math.floor(limit / 2), 1, count - limit + 1)
-    : 1;
-  const numbers = limit
-    ? Array.from({ length: limit }, (_, i) => start + i)
-    : Array.from(
-        new Set([
-          1,
-          ...Array.from(
-            { length: Math.min(count, 4) },
-            (_, i) =>
-              Math.min(Math.max(1, count - 3), Math.max(1, page - 1)) + i,
-          ),
-          count,
-        ]),
-      )
-        .filter((n) => n > 0 && n <= count)
-        .sort((a, b) => a - b);
+  const width = limit ?? Math.min(5, count);
+  // Keep the first, current and last pages reachable as the window moves.
+  const inside = count > width && width >= 3;
+  const length = inside ? width - 2 : width;
+  const start = clamp(
+    page - Math.floor(length / 2),
+    inside ? 2 : 1,
+    count - length + (inside ? 0 : 1),
+  );
+  const windowPages = Array.from({ length }, (_, i) => start + i);
+  const numbers = inside ? [1, ...windowPages, count] : windowPages;
   return (
     <nav className="neu-pagination" aria-label={label}>
       {pageSize && (
@@ -79,8 +72,11 @@ export function Pagination({
               value: String(n),
             }))}
             onValueChange={(v) => {
-              pageSize.onChange(Number(v));
-              set(1);
+              const size = Number(v);
+              if (!Number.isFinite(size) || size <= 0) return;
+              const first = (page - 1) * pageSize.value;
+              pageSize.onChange(size);
+              set(Math.floor(first / size) + 1);
             }}
           />
         </div>
@@ -97,7 +93,11 @@ export function Pagination({
       </button>
       {numbers.flatMap((n, i) => [
         i > 0 && n - numbers[i - 1]! > 1 ? (
-          <span key={'gap' + n} className="neu-pagination__ellipsis">
+          <span
+            aria-hidden="true"
+            key={'gap' + n}
+            className="neu-pagination__ellipsis"
+          >
             …
           </span>
         ) : null,

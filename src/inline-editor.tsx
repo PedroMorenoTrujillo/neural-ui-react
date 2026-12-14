@@ -1,12 +1,15 @@
 'use client';
 import { useState, useRef } from 'react';
+import { Select, type Option } from './select.js';
 import { useValue } from './use-value.js';
 import { type State } from './shared.js';
 export function InlineEditor({
   label,
   save = 'Save',
   cancel = 'Cancel',
-  multiline = false,
+  type = 'text',
+  options = [],
+  multiline = type === 'textarea',
   disabled,
   readOnly,
   required,
@@ -23,6 +26,8 @@ export function InlineEditor({
   label: string;
   save?: string;
   cancel?: string;
+  type?: 'text' | 'textarea' | 'date' | 'number' | 'select';
+  options?: readonly Option[];
   multiline?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
@@ -105,7 +110,7 @@ export function InlineEditor({
             edit(null);
           }}
           onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing) return;
+            if (e.nativeEvent.isComposing || e.defaultPrevented) return;
             if (e.key === 'Enter' && multiline && (e.ctrlKey || e.metaKey)) {
               e.preventDefault();
               e.currentTarget.requestSubmit();
@@ -127,10 +132,19 @@ export function InlineEditor({
               value={draft}
               onChange={(e) => edit(e.target.value)}
             />
+          ) : type === 'select' ? (
+            <Select
+              {...fields}
+              label={label}
+              autoFocus={!startInEdit || restore.current}
+              value={draft}
+              options={options}
+              onValueChange={edit}
+            />
           ) : (
             <input
               className="neu-inline-editor__control"
-              type="text"
+              type={type === 'textarea' ? 'text' : type}
               {...fields}
               autoFocus={!startInEdit || restore.current}
               aria-label={label}

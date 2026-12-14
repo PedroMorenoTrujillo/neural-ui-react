@@ -1660,7 +1660,7 @@
       {
         "name": "defaultMode",
         "required": false,
-        "type": "\"HEX\" | \"RGB\" | \"HSV\""
+        "type": "\"HEX\" | \"RGB\" | \"HSL\" | \"OKLCH\" | \"HSV\""
       },
       {
         "name": "showChannels",
@@ -2705,7 +2705,7 @@
       {
         "name": "mode",
         "required": false,
-        "type": "\"month\" | \"date\" | \"year\" | \"range\""
+        "type": "\"time\" | \"multiple\" | \"month\" | \"date\" | \"year\" | \"range\" | \"datetime\""
       },
       {
         "name": "showWeekNumbers",
@@ -3162,6 +3162,11 @@
         "type": "string"
       },
       {
+        "name": "position",
+        "required": false,
+        "type": "\"bottom\" | \"top\" | \"left\" | \"right\""
+      },
+      {
         "name": "vertical",
         "required": false,
         "type": "boolean"
@@ -3192,7 +3197,9 @@
         "type": "((item: DockItem) => void)"
       }
     ],
-    "variants": []
+    "variants": [
+      "position"
+    ]
   },
   {
     "slug": "empty-state",
@@ -3979,6 +3986,16 @@
         "type": "string"
       },
       {
+        "name": "type",
+        "required": false,
+        "type": "\"number\" | \"select\" | \"textarea\" | \"text\" | \"date\""
+      },
+      {
+        "name": "options",
+        "required": false,
+        "type": "readonly Option[]"
+      },
+      {
         "name": "multiline",
         "required": false,
         "type": "boolean"
@@ -4040,6 +4057,7 @@
       }
     ],
     "variants": [
+      "type",
       "disabled",
       "size"
     ]
@@ -7304,7 +7322,7 @@
       {
         "name": "variant",
         "required": false,
-        "type": "\"hidden\" | \"auto\" | \"always\""
+        "type": "\"hidden\" | \"auto\" | \"always\" | \"hover\" | \"scroll\""
       },
       {
         "name": "enhanced",
@@ -8188,12 +8206,12 @@
       {
         "name": "direction",
         "required": false,
-        "type": "\"up\" | \"down\" | \"left\" | \"right\" | \"up-left\" | \"up-right\" | \"down-left\" | \"down-right\""
+        "type": "\"left\" | \"right\" | \"up\" | \"down\" | \"up-left\" | \"up-right\" | \"down-left\" | \"down-right\""
       },
       {
         "name": "type",
         "required": false,
-        "type": "\"circle\" | \"linear\""
+        "type": "\"circle\" | \"linear\" | \"semi-circle\" | \"quarter-circle\""
       },
       {
         "name": "radius",
@@ -8778,7 +8796,12 @@
       {
         "name": "paginationPosition",
         "required": false,
-        "type": "\"bottom\" | \"both\" | \"top\""
+        "type": "\"bottom\" | \"top\" | \"both\""
+      },
+      {
+        "name": "renderPageSize",
+        "required": false,
+        "type": "(() => ReactNode)"
       },
       {
         "name": "renderPageJump",
@@ -8828,7 +8851,7 @@
       {
         "name": "labels",
         "required": false,
-        "type": "{ hidden?: string; show?: (column: string) => string; details?: string; empty?: string; loading?: string; previous?: string; next?: string; pagination?: string; range?: (start: number, end: number, total: number) => string; }"
+        "type": "{ hidden?: string; show?: (column: string) => string; details?: string; empty?: string; loading?: string; previous?: string; firstPage?: string; lastPage?: string; page?: string; next?: string; pagination?: string; range?: (start: number, end: number, total: number) => string; }"
       }
     ],
     "variants": [
@@ -9798,6 +9821,11 @@
         "type": "string"
       },
       {
+        "name": "selectionMode",
+        "required": false,
+        "type": "\"multiple\" | \"none\" | \"single\" | \"checkbox\""
+      },
+      {
         "name": "checked",
         "required": false,
         "type": "readonly string[]"
@@ -9818,7 +9846,9 @@
         "type": "readonly string[]"
       }
     ],
-    "variants": []
+    "variants": [
+      "selectionMode"
+    ]
   },
   {
     "slug": "tree-select",
@@ -10279,6 +10309,26 @@
         "type": "boolean"
       },
       {
+        "name": "selectionMode",
+        "required": false,
+        "type": "\"none\" | \"single\" | \"checkbox\""
+      },
+      {
+        "name": "checked",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "defaultChecked",
+        "required": false,
+        "type": "readonly string[]"
+      },
+      {
+        "name": "onCheckedChange",
+        "required": false,
+        "type": "((keys: readonly string[]) => void)"
+      },
+      {
         "name": "selectionLabel",
         "required": false,
         "type": "string"
@@ -10395,6 +10445,7 @@
       }
     ],
     "variants": [
+      "selectionMode",
       "loading",
       "density",
       "borders",

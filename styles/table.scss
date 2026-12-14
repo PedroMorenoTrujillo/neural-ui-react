@@ -274,7 +274,7 @@
     '.neu-table2__viewport--virtual'
   );
 }
-.neu-react-table :is(.neu-table2__pagination button, .neu-action) {
+.neu-react-table .neu-action {
   background: transparent;
   border: 0;
   border-radius: var(--neu-radius-sm);
@@ -307,7 +307,12 @@
 }
 .neu-react-table .neu-table2__pagination {
   flex-wrap: wrap;
-  gap: var(--neu-space-2);
+  gap: var(--neu-table-space-xs, .25rem);
+  .neu-table2__page-size { inline-size: 4.75rem; margin-inline-start: .5rem; }
+  .neu-table2__page-control, .neu-table2__page-number { min-inline-size: 2.25rem; min-block-size: 2.25rem; }
+  .neu-table2__page-number[aria-current] { background: var(--neu-primary-soft); color: var(--neu-primary); font-weight: 600; }
+  .neu-table2__pagination-report { color: var(--neu-text-muted); margin-inline-start: .75rem; }
+  &:dir(rtl) .neu-table2__page-control svg { transform: scaleX(-1); }
 }
 .neu-react-table .neu-table2__pagination .neu-input-host {
   max-inline-size: 8rem;
