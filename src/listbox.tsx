@@ -351,9 +351,16 @@ export function Listbox({
         aria-busy={loading}
         style={{
           ...windowed.viewport.style,
+          ...{
+            '--neu-listbox-item-size': virtualScrollItemSize
+              ? virtualScrollItemSize + 'px'
+              : undefined,
+          },
           maxHeight:
-            windowed.viewport.style?.maxHeight ??
             scrollHeight ??
+            (windowed.viewport.style && virtualScrollViewportItems
+              ? windowed.viewport.style.maxHeight
+              : undefined) ??
             (size === undefined
               ? '18rem'
               : 'calc(' +
@@ -539,7 +546,10 @@ export function Listbox({
                   checkmark ||
                   (highlightOnSelect === false && checked)) && (
                   <span
-                    className="neu-listbox__indicator neu-listbox__indicator--checkbox"
+                    className={cx(
+                      'neu-listbox__indicator',
+                      checkbox && 'neu-listbox__indicator--checkbox',
+                    )}
                     aria-hidden="true"
                   >
                     {checked ? '✓' : ''}

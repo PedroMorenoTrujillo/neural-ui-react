@@ -289,7 +289,7 @@ export function Uploader({
             aria-describedby={descriptionIds}
             onClick={choose}
           >
-            <span aria-hidden="true">↑</span>
+            <Icon name="arrow-up" />
             {showPickerText && chooseLabel}
           </Button>
         )}

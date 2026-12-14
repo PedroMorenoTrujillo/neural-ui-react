@@ -17,7 +17,7 @@
 .neu-compare__indicator::before { position: absolute; inset-block: 0; inset-inline-start: var(--neu-compare-percent); width: 2px; background: var(--neu-primary-fg, #fff); content: ''; }
 .neu-compare--vertical .neu-compare__indicator::before { inset-block-start: var(--neu-compare-percent); inset-inline: 0; width: auto; height: 2px; }
 .neu-compare__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
-.neu-compare--disabled { opacity: .6; }
+.neu-compare--disabled .neu-compare__handle { opacity: .6; }
 .neu-compare--disabled .neu-compare__handle, .neu-compare--disabled .neu-compare__input { cursor: not-allowed; }
 .neu-compare__handle:focus-within { box-shadow: var(--neu-focus-ring, 0 0 0 3px rgb(0 122 255 / .15)); }
 @media (pointer: coarse) { .neu-compare__handle { width: 2.75rem; height: 2.75rem; } }

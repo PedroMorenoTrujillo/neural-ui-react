@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from './icons.js';
 import { useValue } from './use-value.js';
 import { clamp, type State } from './shared.js';
 export function Stepper({
@@ -52,7 +53,7 @@ export function Stepper({
               <span className="neu-stepper__indicator">
                 {i < active || completed?.includes(i) ? (
                   <>
-                    <span aria-hidden="true">✓</span>
+                    <Icon name="check" />
                     <span className="neu-stepper__position">{i + 1}</span>
                   </>
                 ) : (

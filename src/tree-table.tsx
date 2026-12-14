@@ -270,6 +270,13 @@ export function TreeTable({
       )}
       <div
         {...win.viewport}
+        style={
+          win.style
+            ? {
+                maxHeight: `var(--neu-tree-table-viewport-height, ${win.viewport.style?.maxHeight}px)`,
+              }
+            : undefined
+        }
         data-responsive={responsive}
         className={
           'neu-tree-table2__viewport' +

@@ -39,14 +39,19 @@ export function Alert({
           className="neu-alert__icon"
           style={{ inlineSize: '1.1em' }}
         >
-          {icon ??
-            (tone === 'success'
-              ? '✓'
-              : tone === 'danger'
-                ? '×'
-                : tone === 'warning'
-                  ? '!'
-                  : 'i')}
+          {icon ?? (
+            <Icon
+              name={
+                tone === 'success'
+                  ? 'check'
+                  : tone === 'danger'
+                    ? 'close'
+                    : tone === 'warning'
+                      ? 'warning'
+                      : 'info'
+              }
+            />
+          )}
         </span>
       )}
       <div className="neu-alert__body">

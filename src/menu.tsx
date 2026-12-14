@@ -26,6 +26,7 @@ export type MenuEntry =
   | (Base & { href: string });
 export type MenuProps = {
   context?: boolean;
+  emptyLabel?: string;
   label: string;
   items: readonly MenuEntry[];
   horizontal?: boolean;
@@ -42,6 +43,7 @@ export function Menu(props: MenuProps) {
 
 function Level({
   context,
+  emptyLabel,
   items,
   label,
   horizontal = false,
@@ -98,7 +100,7 @@ function Level({
   return (
     <div
       id={id}
-      role={horizontal ? 'menubar' : 'menu'}
+      role={!items.length ? 'status' : horizontal ? 'menubar' : 'menu'}
       className={
         split
           ? 'neu-split-button__dropdown'
@@ -176,6 +178,19 @@ function Level({
         }
       }}
     >
+      {!items.length && emptyLabel && (
+        <span
+          style={{
+            position: 'absolute',
+            inlineSize: 1,
+            blockSize: 1,
+            overflow: 'hidden',
+            clipPath: 'inset(50%)',
+          }}
+        >
+          {emptyLabel}
+        </span>
+      )}
       {items.map((item, index) => {
         const open = group === item.id,
           childId = prefix + '-' + index;
@@ -310,6 +325,7 @@ function Level({
                     defaultExpandedPath={
                       openedByUser ? undefined : defaultExpandedPath?.slice(1)
                     }
+                    emptyLabel={emptyLabel}
                     back={collapse}
                     onClose={finish}
                   />

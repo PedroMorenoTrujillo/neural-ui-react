@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from './icons.js';
 import { useId, useState, type ComponentPropsWithRef } from 'react';
 export type NumberInputProps = Omit<
   ComponentPropsWithRef<'input'>,
@@ -57,7 +58,7 @@ export function NumberInput({
       onClick={() => step(up)}
     >
       {layout === 'horizontal' ? (
-        <span aria-hidden="true">{up ? '+' : '−'}</span>
+        <Icon name={up ? 'add' : 'minus'} />
       ) : (
         <svg
           className="neu-number-input__chevron"

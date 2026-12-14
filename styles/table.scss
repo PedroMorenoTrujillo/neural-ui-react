@@ -309,7 +309,16 @@
   flex-wrap: wrap;
   .neu-table2__page-size { inline-size: 4.75rem; margin-inline-start: .5rem; }
   .neu-table2__page-control, .neu-table2__page-number { min-inline-size: 2.25rem; min-block-size: 2.25rem; font: inherit; }
-  .neu-table2__page-number[aria-current] { background: var(--neu-primary-soft); color: var(--neu-primary); font-weight: 600; }
+  .neu-table2__page-number[aria-current] {
+    background: var(--neu-primary-soft);
+    color: var(--neu-primary-dark, var(--neu-text));
+    font-weight: 600;
+
+    :where([data-theme='dark'], .dark) & {
+      color: var(--neu-text);
+      color: color-mix(in srgb, var(--neu-primary-light, var(--neu-primary)) 85%, var(--neu-text));
+    }
+  }
   .neu-table2__pagination-report { color: var(--neu-text-muted); margin-inline-start: .75rem; }
   &:dir(rtl) .neu-table2__page-control svg { transform: scaleX(-1); }
 }
@@ -366,6 +375,7 @@
       font: inherit;
       font-weight: 400;
     }
+    > .neu-table2__move-column { min-block-size: calc(1lh + .5rem + 2px); }
     > .neu-table2__resize-handle { padding: 0; cursor: col-resize; touch-action: none; }
     > .neu-input-host { min-inline-size: 7rem; }
     > .neu-floating-anchor > .neu-button {

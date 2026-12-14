@@ -2250,6 +2250,11 @@
         "type": "boolean"
       },
       {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "label",
         "required": true,
         "type": "string"
@@ -5502,6 +5507,11 @@
         "type": "boolean"
       },
       {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "items",
         "required": true,
         "type": "readonly MenuEntry[]"
@@ -5558,6 +5568,11 @@
         "name": "context",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
       },
       {
         "name": "label",
@@ -5655,6 +5670,11 @@
         "name": "context",
         "required": false,
         "type": "boolean"
+      },
+      {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
       },
       {
         "name": "label",
@@ -9215,6 +9235,11 @@
         "type": "string"
       },
       {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "expandedId",
         "required": false,
         "type": "string | null"
@@ -10051,6 +10076,11 @@
         "type": "((value: string) => void)"
       },
       {
+        "name": "emptyLabel",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "variant",
         "required": false,
         "type": "\"outline\" | \"solid\""
@@ -10197,11 +10227,6 @@
       },
       {
         "name": "searchPlaceholder",
-        "required": false,
-        "type": "string"
-      },
-      {
-        "name": "emptyLabel",
         "required": false,
         "type": "string"
       },

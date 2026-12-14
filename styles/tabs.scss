@@ -107,9 +107,12 @@ neu-tab-panel {
 }
 
 :where([data-theme='dark'], .dark) {
-  .neu-tabs__tab--active,
-  .neu-tabs__tab-badge {
+  .neu-tabs__tab--active {
     color: var(--neu-primary-light, var(--neu-primary));
+  }
+  .neu-tabs__tab-badge {
+    color: var(--neu-text);
+    color: color-mix(in srgb, var(--neu-primary-light, var(--neu-primary)) 85%, var(--neu-text));
   }
 }
 

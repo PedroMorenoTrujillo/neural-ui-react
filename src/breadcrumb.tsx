@@ -15,75 +15,50 @@ export function Breadcrumb({
   return (
     <nav className="neu-breadcrumb" aria-label={label}>
       <ol className="neu-breadcrumb__list">
-        {items.map((x, i) => (
-          <li className="neu-breadcrumb__item" key={x.href ?? x.label}>
-            {i > 0 && (
-              <span className="neu-breadcrumb__separator" aria-hidden="true">
-                {separator}
-              </span>
-            )}
-            {i === items.length - 1 ? (
-              <span className="neu-breadcrumb__current" aria-current="page">
-                {x.icon && (
-                  <>
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        verticalAlign: 'middle',
-                        lineHeight: 0,
-                      }}
-                      aria-hidden="true"
-                    >
-                      {x.icon}
-                    </span>{' '}
-                  </>
-                )}
-                {x.label}
-              </span>
-            ) : !x.href ? (
-              <span>
-                {x.icon && (
-                  <>
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        verticalAlign: 'middle',
-                        lineHeight: 0,
-                      }}
-                      aria-hidden="true"
-                    >
-                      {x.icon}
-                    </span>{' '}
-                  </>
-                )}
-                {x.label}
-              </span>
-            ) : (
-              <a
-                className="neu-breadcrumb__link"
-                href={x.href}
-                target={x.external ? '_blank' : undefined}
-                rel={x.external ? 'noopener noreferrer' : undefined}
+        {items.map((x, i) => {
+          const label = x.icon ? (
+            <>
+              <span
+                aria-hidden="true"
+                style={{
+                  display: 'inline-flex',
+                  verticalAlign: 'middle',
+                  lineHeight: 0,
+                }}
               >
-                {x.icon && (
-                  <>
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        verticalAlign: 'middle',
-                        lineHeight: 0,
-                      }}
-                      aria-hidden="true"
-                    >
-                      {x.icon}
-                    </span>{' '}
-                  </>
-                )}
-                {x.label}
-              </a>
-            )}
-          </li>
-        ))}
+                {x.icon}
+              </span>
+              {' ' + x.label}
+            </>
+          ) : (
+            x.label
+          );
+          return (
+            <li className="neu-breadcrumb__item" key={x.href ?? x.label}>
+              {i === items.length - 1 ? (
+                <span className="neu-breadcrumb__current" aria-current="page">
+                  {label}
+                </span>
+              ) : !x.href ? (
+                <span>{label}</span>
+              ) : (
+                <a
+                  className="neu-breadcrumb__link"
+                  href={x.href}
+                  target={x.external ? '_blank' : undefined}
+                  rel={x.external ? 'noopener noreferrer' : undefined}
+                >
+                  {label}
+                </a>
+              )}
+              {i + 1 < items.length && (
+                <span className="neu-breadcrumb__separator" aria-hidden="true">
+                  {separator}
+                </span>
+              )}
+            </li>
+          );
+        })}
       </ol>
     </nav>
   );

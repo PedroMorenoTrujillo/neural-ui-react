@@ -15,11 +15,13 @@ function entries(branches: readonly (MenuBranch | MenuEntry)[]): MenuEntry[] {
 export function TieredMenu({
   items,
   label,
+  emptyLabel,
   expandedId,
   onGroupChange,
 }: {
   items: readonly (MenuBranch | MenuEntry)[];
   label: string;
+  emptyLabel?: string;
   expandedId?: MenuProps['expandedId'];
   onGroupChange?: MenuProps['onGroupChange'];
 }) {
@@ -27,6 +29,7 @@ export function TieredMenu({
     <nav aria-label={label} className="neu-tiered-menu">
       <Menu
         tiered
+        emptyLabel={emptyLabel}
         expandedId={expandedId}
         label={label}
         items={entries(items)}
