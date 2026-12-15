@@ -14,6 +14,8 @@ export type IconResolver = (
 export const IconProvider = createContext<IconResolver | undefined>(undefined);
 
 const paths: Record<string, string> = {
+  // Neural Icons · edit (outline). Keep the built-in fallback independent of the provider.
+  edit: 'M4.25 19.75 5 15.5 15.9 4.6a1.9 1.9 0 0 1 2.7 0l.8.8a1.9 1.9 0 0 1 0 2.7L8.5 19l-4.25.75ZM14.5 6l3.5 3.5M4.75 15.75 8.25 19.25',
   close: 'M5 5l14 14M19 5L5 19',
   previous: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
@@ -74,7 +76,6 @@ const glyphs: Record<string, string> = {
   notifications: '•',
   'list-unordered': '•',
   'empty-inbox': '—',
-  edit: '✎',
   upload: '↑',
   download: '↓',
   'zoom-in': '+',
@@ -117,7 +118,12 @@ export type IconProps = {
   strokeWidth?: number;
   label?: string;
 };
-export function Icon({ name, size = 16, strokeWidth = 2, label }: IconProps) {
+export function Icon({
+  name,
+  size = 16,
+  strokeWidth = name === 'edit' ? 1.75 : 2,
+  label,
+}: IconProps) {
   const resolve = useContext(IconProvider);
   const key = Object.hasOwn(aliases, name) ? aliases[name]! : name;
   const context = { key: name, size, strokeWidth, label: label ?? null };
@@ -141,10 +147,8 @@ export function Icon({ name, size = 16, strokeWidth = 2, label }: IconProps) {
       <span
         aria-hidden="true"
         style={{
-          display: 'inline-grid',
-          placeItems: 'center',
-          width: size,
-          height: size,
+          display: 'inline-block',
+          textAlign: 'center',
           font: 'inherit',
           whiteSpace: 'nowrap',
           lineHeight: 1,
