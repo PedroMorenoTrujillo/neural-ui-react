@@ -1,6 +1,6 @@
 # Neural UI React
 
-Vista previa privada de `@neural-ui/react` en TypeScript estricto. La referencia de diseño y accesibilidad es Neural UI v2.5.0, fijada en `f8ff29df23a9726d074839ef9b3fb6cf41d52593`. El catálogo bilingüe del showcase se fijó en `bd0f56b`. La distribución no monta Angular ni requiere Neural Icons.
+Vista previa privada de `@neural-ui/react` en TypeScript estricto. La referencia de diseño y accesibilidad es Neural UI v2.5.0, fijada en `f8ff29df23a9726d074839ef9b3fb6cf41d52593`. El catálogo bilingüe del showcase se fijó en `bd0f56b`. La integración con Neural Icons es opcional.
 
 ## Uso
 
