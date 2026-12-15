@@ -70,11 +70,15 @@
 }
 
 .neu-cmd__search-icon {
+  display: inline-flex;
+  align-items: center;
   font-size: 1rem;
   flex-shrink: 0;
 }
 
 .neu-cmd__input {
+  border-radius: var(--neu-radius, .5rem);
+  padding: var(--neu-space-2, .5rem);
   @include text.ellipsis;
   flex: 1;
   border: none;

@@ -1,3 +1,6 @@
+@use 'dialog';
+@use 'input';
+@use 'button';
 // ============================================================
 // NeuralUI — Rich Text Editor
 // ============================================================
@@ -231,4 +234,12 @@
 .neu-rich-text-editor--disabled .neu-rich-text-editor__surface {
   cursor: not-allowed;
   background: var(--neu-surface-2, #f8fafc);
+}
+
+.neu-rich-text-editor__link-dialog {
+  --neu-dialog-footer-wrap: wrap;
+  .neu-dialog__footer > button {
+    flex: 1 0 auto;
+    max-inline-size: 100%;
+  }
 }

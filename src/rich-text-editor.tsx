@@ -1,6 +1,8 @@
 'use client';
 import { Icon } from './icons.js';
-import { useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { Dialog } from './dialog.js';
+import { Input } from './input.js';
 import { Button } from './button.js';
 const groups = [
   ['strong', 'em', 'u'],
@@ -88,8 +90,9 @@ export function RichTextEditor({
   const id = useId(),
     ref = useRef<HTMLDivElement>(null),
     last = useRef<Range | null>(null),
-    dialog = useRef<HTMLDialogElement>(null),
+    pendingLink = useRef<string | null>(null),
     url = useRef<HTMLInputElement>(null);
+  const [linkOpen, setLinkOpen] = useState(false);
   const [focused, setFocused] = useState(false),
     [active, setActive] = useState<Action>('strong');
   const editable = !readOnly && !disabled;
@@ -112,8 +115,7 @@ export function RichTextEditor({
       sel = window.getSelection();
     if (!el || !sel || !editable) return;
     if (action === 'link' && !value) {
-      dialog.current?.showModal();
-      url.current?.focus();
+      setLinkOpen(true);
       return;
     }
     let r = last.current;
@@ -193,6 +195,22 @@ export function RichTextEditor({
     remember();
     emit();
   }
+  function insertLink() {
+    const field = url.current;
+    if (!field?.reportValidity() || !/^https?:\/\//i.test(field.value)) return;
+    pendingLink.current = field.value;
+    setLinkOpen(false);
+  }
+
+  // Restore the selection after Dialog releases the inert editor.
+  useLayoutEffect(() => {
+    if (!editable && linkOpen) setLinkOpen(false);
+    if (linkOpen || pendingLink.current === null) return;
+    const href = pendingLink.current;
+    pendingLink.current = null;
+    perform('link', href);
+  }, [linkOpen, editable]);
+
   return (
     <div
       className={'neu-rich-text-editor-host neu-rich-text-editor-host--' + size}
@@ -289,39 +307,44 @@ export function RichTextEditor({
               ))}
             </div>
           )}
-          {editable && (
-            <dialog
-              ref={dialog}
-              aria-label={text.link}
-              onClose={() => ref.current?.focus()}
+          {editable && linkOpen && (
+            <Dialog
+              className="neu-rich-text-editor__link-dialog"
+              size="sm"
+              title={text.link}
+              open={linkOpen}
+              onOpenChange={setLinkOpen}
+              initialFocus={url}
+              showCloseButton={false}
+              footer={
+                <>
+                  <Button
+                    variant="outline"
+                    tone="neutral"
+                    onClick={() => setLinkOpen(false)}
+                  >
+                    {text.cancel}
+                  </Button>
+                  <Button onClick={insertLink}>{text.link}</Button>
+                </>
+              }
             >
-              <form
-                className="neu-stack"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const href = url.current?.value;
-                  if (!href || !/^https?:\/\//i.test(href)) return;
-                  dialog.current?.close();
-                  perform('link', href);
-                  e.currentTarget.reset();
+              <Input
+                label={text.url}
+                staticLabel
+                ref={url}
+                type="url"
+                required
+                pattern="https?://.+"
+                placeholder="https://"
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    insertLink();
+                  }
                 }}
-              >
-                <label>
-                  {text.url}
-                  <input
-                    ref={url}
-                    type="url"
-                    required
-                    pattern="https?://.+"
-                    placeholder="https://"
-                  />
-                </label>
-                <Button type="submit">{text.link}</Button>
-                <Button tone="neutral" onClick={() => dialog.current?.close()}>
-                  {text.cancel}
-                </Button>
-              </form>
-            </dialog>
+              />
+            </Dialog>
           )}
           <div
             className="neu-rich-text-editor__surface"

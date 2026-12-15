@@ -53,7 +53,7 @@ export function NativeDateInput({
   );
 }
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { useValue } from './use-value.js';
 import { cx, type State } from './shared.js';
 
@@ -204,8 +204,7 @@ export function DateInput({
     time = timeOnly ? raw : includeTime ? raw.slice(11, 16) : '',
     [draft, edit] = useState<string>(),
     [invalid, flag] = useState(false),
-    [cursor, move] = useState(''),
-    [above, flip] = useState(false);
+    [cursor, move] = useState('');
   const range = mode === 'range',
     period = mode === 'year' || mode === 'month';
   const [end, setEnd] = useValue(
@@ -313,12 +312,6 @@ export function DateInput({
   }
   function show() {
     if (readOnly || disabled) return;
-    const rect = input.current?.getBoundingClientRect();
-    flip(
-      !!rect &&
-        window.innerHeight - rect.bottom < 370 &&
-        rect.top > window.innerHeight - rect.bottom,
-    );
     const now = new Date();
     move(
       restrict(
@@ -332,6 +325,37 @@ export function DateInput({
       ),
     );
   }
+  // Date, time and range panels have different heights. Keep the whole
+  // surface in the available viewport and scroll its content if needed.
+  useLayoutEffect(() => {
+    if (!open || inline) return;
+    const popup = document.getElementById(panel);
+    const anchor = popup?.parentElement;
+    if (!popup || !anchor) return;
+    const viewport = window.visualViewport;
+    function place() {
+      if (!popup || !anchor) return;
+      const rect = anchor.getBoundingClientRect();
+      const top = viewport?.offsetTop ?? 0;
+      const above = rect.top - top;
+      const below =
+        top + (viewport?.height ?? window.innerHeight) - rect.bottom;
+      const up = below < popup.scrollHeight + 14 && above > below;
+      const space = Math.max(0, Math.floor((up ? above : below) - 12));
+      popup.style.top = up ? 'auto' : 'calc(100% + 4px)';
+      popup.style.bottom = up ? 'calc(100% + 4px)' : 'auto';
+      popup.style.maxHeight = 'min(40rem, ' + space + 'px)';
+    }
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    viewport?.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+      viewport?.removeEventListener('resize', place);
+    };
+  }, [open, inline, panel]);
   useEffect(() => {
     if (!open) mark('');
     else if (
@@ -551,7 +575,6 @@ export function DateInput({
               width: inline && !range ? 'min(100%, 282px)' : 'min(100%,21rem)',
               maxHeight: 'min(90dvh, 40rem)',
               overflowY: 'auto',
-              ...(inline ? {} : above ? { bottom: '100%' } : { top: '100%' }),
             }}
           >
             {range && presets.length > 0 && (

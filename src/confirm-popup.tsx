@@ -17,7 +17,7 @@ export function ConfirmPopup({
   onConfirm: () => void;
 }) {
   return (
-    <Popover label={label} confirmation>
+    <Popover label={label} confirmation escapeClipping>
       {(close) => (
         <>
           {title && <strong>{title}</strong>}

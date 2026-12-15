@@ -64,6 +64,19 @@
     max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
+.neu-bottom-sheet > footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--neu-space-3, .75rem);
+  border-top: 1px solid var(--neu-border);
+  padding: 1rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+.neu-bottom-sheet > footer > button {
+  min-height: 44px;
+}
+
 @media (forced-colors: active) {
   .neu-bottom-sheet {
     border: 1px solid CanvasText;

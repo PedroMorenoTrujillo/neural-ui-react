@@ -91,7 +91,7 @@ export function CommandPalette({
           <input
             id={id + '-query'}
             className="neu-cmd__input"
-            placeholder={label}
+            placeholder={es ? 'Buscar comando' : 'Find command'}
             ref={search}
             role="combobox"
             aria-expanded="true"

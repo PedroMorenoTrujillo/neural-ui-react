@@ -272,9 +272,9 @@ export function ImageViewer({
                   ')',
               }}
             />
-            <div className="neu-iv__caption" aria-live="polite">
-              {current.alt}
-            </div>
+          </div>
+          <div className="neu-iv__caption" aria-live="polite">
+            {current.alt}
           </div>
           <label className="neu-iv__zoom">
             Zoom

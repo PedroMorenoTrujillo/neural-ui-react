@@ -11,8 +11,9 @@
 
 .neu-iv__overlay {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
   height: 100%;
   width: 100%;
 }
@@ -28,6 +29,10 @@
 }
 
 .neu-iv__counter {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
   flex-shrink: 0;
   white-space: nowrap;
   font-size: 0.875rem;
@@ -67,7 +72,7 @@
 
 /* ── Stage (image container) ──────────────────────────────────── */
 .neu-iv__stage {
-  flex: 1;
+  min-block-size: 0;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -82,7 +87,7 @@
 
 .neu-iv__img {
   max-width: 90%;
-  max-height: 80vh;
+  max-height: min(100%, 80vh);
   object-fit: contain;
   transform-origin: center;
   transition: transform 60ms linear;
@@ -92,8 +97,11 @@
 
 /* ── Caption ────────────────────────────────────────────────── */
 .neu-iv__caption {
+  max-block-size: 20dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
   flex-shrink: 0;
-  padding: 10px 16px;
+  padding: 10px 16px 0;
   text-align: center;
   font-size: 0.875rem;
   color: var(--neu-image-viewer-caption);
@@ -103,6 +111,7 @@
 .neu-iv__arrow {
   all: unset;
   position: absolute;
+  grid-area: 2 / 1 / 3 / 2;
   top: 50%;
   transform: translateY(-50%);
   width: 48px;
@@ -111,13 +120,13 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--neu-image-viewer-arrow-bg);
+  background: color-mix(in srgb, var(--neu-image-viewer-arrow-bg) 25%, var(--neu-image-viewer-bg));
   color: #fff;
   cursor: pointer;
   transition: background 120ms;
 
   &:hover:not(:disabled) {
-    background: var(--neu-image-viewer-arrow-hover);
+    background: color-mix(in srgb, var(--neu-image-viewer-arrow-hover) 25%, var(--neu-image-viewer-bg));
   }
 
   &:focus-visible {
@@ -158,6 +167,7 @@
   }
 }
 
+dialog.neu-iv::backdrop { background: var(--neu-image-viewer-bg); }
 dialog.neu-iv:not([open]){display:none}
 dialog.neu-iv{margin:0;padding:0;border:0;width:100%;height:100dvh;max-height:none;max-width:none;color:var(--neu-image-viewer-fg,white)}
 .neu-iv__zoom{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px}

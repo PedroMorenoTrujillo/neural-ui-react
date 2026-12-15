@@ -11,8 +11,32 @@
     }
 .neu-tour h2 { margin: 0; font-size: 1.125rem; }
 .neu-tour p { margin-block: .5rem 1rem; }
-    .neu-tour__progress { margin-block: 0 .4rem; color: var(--neu-text-muted, currentColor); font-size: .8125rem; font-weight: 600; }
-    .neu-tour__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.neu-tour .neu-tour__progress {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 0 .4rem;
+  color: var(--neu-text-muted, currentColor);
+  font-size: .8125rem;
+  font-weight: 600;
+}
+
+.neu-tour__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--neu-space-2, .5rem);
+
+  > button {
+    min-block-size: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-inline: var(--neu-space-2, .5rem);
+  }
+
+  > button:first-child:nth-last-child(3) {
+    grid-column: 1 / -1;
+  }
+}
     .neu-tour__marker {
       position: fixed;
       pointer-events: none;
