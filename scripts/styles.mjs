@@ -7,6 +7,10 @@ for (const file of readdirSync('styles').filter((x) =>
     { 'index.scss': 'styles', 'theme.scss': 'tokens' }[file] ??
     file.slice(0, -5);
   let css = compile('styles/' + file).css;
+  // A light panel inside a dark page must restore the base token values.
+  if (out === 'styles' || out === 'tokens') {
+    css = css.replace(/^:root \{/m, ':root, [data-theme="light"]:where(:not([data-neu-theme="high-contrast"] *)) {');
+  }
   // React renders the host and the component root as one native element.
   // Lower specificity lets the BEM root choose its own display mode.
   css = css

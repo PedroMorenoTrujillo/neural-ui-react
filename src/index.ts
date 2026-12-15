@@ -1,5 +1,6 @@
 export * from './icons.js';
 export * from './shared.js';
+export * from './preset.js';
 export * from './accordion.js';
 export * from './alert.js';
 export * from './autocomplete.js';

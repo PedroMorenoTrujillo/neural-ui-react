@@ -3,7 +3,7 @@ const json = (f) => JSON.parse(readFileSync(f));
 const pkg = json('package.json'),
   components = json('docs/angular-v2-catalog.json').components;
 const active = components.filter((c) => existsSync('src/' + c.slug + '.tsx'));
-const entries = ['icons', 'shared', ...active.map((c) => c.slug)];
+const entries = ['icons', 'shared', 'preset', ...active.map((c) => c.slug)];
 const entry = (s) => ({
   types: './dist/' + s + '.d.ts',
   import: './dist/' + s + '.js',
