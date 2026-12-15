@@ -2,7 +2,7 @@
   "name": "@neural-ui/react",
   "version": "0.0.1-preview.0",
   "private": true,
-  "description": "Neural UI React · private port of Angular v2 design system",
+  "description": "Neural UI components for React",
   "license": "MIT",
   "type": "module",
   "files": [
@@ -13,8 +13,8 @@
     "**/*.css"
   ],
   "peerDependencies": {
-    "react": "19.0.9 || 19.3.1",
-    "react-dom": "19.0.9 || 19.3.1"
+    "react": ">=19.0.9 <20",
+    "react-dom": ">=19.0.9 <20"
   },
   "exports": {
     ".": {
