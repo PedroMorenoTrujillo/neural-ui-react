@@ -16,7 +16,7 @@ export function VirtualList<T>({
   renderItem,
   getKey,
   emptyLabel,
-  overscan = 3,
+  overscan = 2,
   onRangeChange,
 }: {
   items: readonly T[];
@@ -35,7 +35,7 @@ export function VirtualList<T>({
   const size = Number.isFinite(rowHeight) ? Math.max(1, rowHeight) : 1;
   const buffer = Number.isFinite(overscan)
     ? Math.max(0, Math.floor(overscan))
-    : 3;
+    : 2;
   const offsets = useMemo(() => {
     if (!getRowHeight) return;
     const values = [0];

@@ -250,15 +250,8 @@ export function TreeTable({
       (row.querySelector('button') ?? row).focus();
     }
   });
-  return (
+  const table = (
     <div className="neu-tree-table2">
-      {toolbar && (
-        <div className="neu-tree-table2__toolbar">
-          {typeof toolbar === 'function'
-            ? toolbar(visible.map(({ n }) => n))
-            : toolbar}
-        </div>
-      )}
       {searchable && (
         <div className="neu-tree-table2__query-bar">
           <Input
@@ -520,5 +513,17 @@ export function TreeTable({
         </table>
       </div>
     </div>
+  );
+  return (
+    <>
+      {toolbar && (
+        <div className="neu-tree-table2__toolbar">
+          {typeof toolbar === 'function'
+            ? toolbar(visible.map(({ n }) => n))
+            : toolbar}
+        </div>
+      )}
+      {table}
+    </>
   );
 }

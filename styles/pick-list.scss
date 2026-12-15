@@ -188,6 +188,7 @@
 .neu-pick-list__layout { inline-size: 100%; }
 .neu-pick-list__actions button, .neu-pick-list__item button:not(.neu-pick-list__option), .neu-order-list__item button:not(.neu-order-list__option) {
   display: inline-grid; place-items: center; padding-inline: 0; min-inline-size: 1.875rem;
+  inline-size: 1.875rem;
   span { font-size: .875rem; line-height: 1; }
 }
 .neu-pick-list__actions button:dir(rtl) span { transform: scaleX(-1); }

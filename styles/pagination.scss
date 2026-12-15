@@ -1,3 +1,4 @@
+@use 'button';
 // ============================================================
 // NeuralUI — Pagination Component Styles
 // ViewEncapsulation.None — prefijo BEM .neu-pagination
@@ -103,4 +104,12 @@
 
 .neu-pagination__btn--nav:dir(rtl) svg {
   transform: scaleX(-1);
+}
+
+.neu-pagination--compact {
+  display: flex;
+  inline-size: 100%;
+  justify-content: space-between;
+  padding: 0;
+  gap: var(--neu-space-3);
 }

@@ -415,6 +415,11 @@ export function DateInput({
         }
       }}
     >
+      {staticLabel && (
+        <label className="neu-date-input__label" htmlFor={field}>
+          {label}
+        </label>
+      )}
       <div
         className={cx(
           staticLabel
@@ -428,11 +433,6 @@ export function DateInput({
           (!!message || externalInvalid) && 'neu-date-input--error',
         )}
       >
-        {staticLabel && (
-          <label className="neu-date-input__label" htmlFor={field}>
-            {label}
-          </label>
-        )}
         <div className="neu-date-input__trigger">
           <svg
             className="neu-date-input__icon"

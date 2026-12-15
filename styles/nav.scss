@@ -326,6 +326,9 @@ neu-nav {
 
   // ---- Icono del ítem / Item icon ----
   &__item-icon {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
     flex-shrink: 0;
     color: var(--neu-text-disabled);
     transition: color var(--neu-transition);

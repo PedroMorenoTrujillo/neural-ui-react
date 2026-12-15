@@ -1,4 +1,5 @@
 'use client';
+import { Badge } from './badge.js';
 import { type ReactNode, useEffect, useRef, useId, useState } from 'react';
 import { Icon } from './icons.js';
 import { cx } from './shared.js';
@@ -98,9 +99,14 @@ export function MegaMenu({
         <span className="neu-mega-menu__label">
           {item.content ?? item.label}
         </span>
-        {item.badge != null && (
-          <span className="neu-mega-menu__badge">{item.badge}</span>
-        )}
+        {item.badge != null &&
+          (typeof item.badge === 'number' || typeof item.badge === 'string' ? (
+            <Badge className="neu-mega-menu__badge" size="sm">
+              {item.badge}
+            </Badge>
+          ) : (
+            <span className="neu-mega-menu__badge">{item.badge}</span>
+          ))}
       </>
     );
     if (disabled || item.disabled)
@@ -232,7 +238,7 @@ export function MegaMenu({
             aria-label={toggleLabel}
             onClick={() => mobileChange(!active)}
           >
-            <Icon name="menu" size={16} />
+            <Icon name="menu" size={18} />
           </button>
         )}
         <ul
@@ -270,9 +276,17 @@ export function MegaMenu({
                     <span className="neu-mega-menu__label">
                       {item.content ?? item.label}
                     </span>
-                    {item.badge != null && (
-                      <span className="neu-mega-menu__badge">{item.badge}</span>
-                    )}
+                    {item.badge != null &&
+                      (typeof item.badge === 'number' ||
+                      typeof item.badge === 'string' ? (
+                        <Badge className="neu-mega-menu__badge" size="sm">
+                          {item.badge}
+                        </Badge>
+                      ) : (
+                        <span className="neu-mega-menu__badge">
+                          {item.badge}
+                        </span>
+                      ))}
                     <svg
                       width="16"
                       height="16"

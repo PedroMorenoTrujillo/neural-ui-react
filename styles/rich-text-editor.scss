@@ -15,6 +15,7 @@
 }
 
 .neu-rich-text-editor {
+  container-type: inline-size;
   display: grid;
   gap: var(--neu-space-2, 0.5rem);
   color: var(--neu-text);
@@ -242,4 +243,8 @@
     flex: 1 0 auto;
     max-inline-size: 100%;
   }
+}
+
+@container (max-width: 22rem) {
+  .neu-rich-text-editor__toolbar { column-gap: .125rem; padding-inline: .25rem; }
 }

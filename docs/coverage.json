@@ -585,6 +585,11 @@
         "type": "ReactNode"
       },
       {
+        "name": "className",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "tone",
         "required": false,
         "type": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\""
@@ -6272,6 +6277,11 @@
         "name": "label",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "compact",
+        "required": false,
+        "type": "boolean"
       },
       {
         "name": "visiblePages",

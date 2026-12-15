@@ -1,3 +1,4 @@
+@use 'badge';
 .neu-mega-menu {
   display: block;
   inline-size: 100%;
@@ -200,3 +201,5 @@
 .neu-mega-menu__nav{box-sizing:border-box}
 .neu-mega-menu__toggle::before{content:'';block-size:1lh;inline-size:0;margin-inline-end:-.5rem}
 .neu-mega-menu__chevron{display:inline-flex}
+
+.neu-mega-menu__icon { display: inline-flex; align-items: center; line-height: 1; }

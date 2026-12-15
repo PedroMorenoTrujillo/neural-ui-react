@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Tone } from './shared.js';
 export function Badge({
   children,
+  className,
   tone = 'neutral',
   pill = true,
   dot = false,
@@ -9,6 +10,7 @@ export function Badge({
   size = 'md',
 }: {
   children: ReactNode;
+  className?: string;
   tone?: Exclude<Tone, 'brand'>;
   dot?: boolean;
   pill?: boolean;
@@ -19,6 +21,7 @@ export function Badge({
     <span
       className={[
         'neu-badge',
+        className,
         'neu-badge--' + tone,
         'neu-badge--' + size,
         pill && 'neu-badge--pill',

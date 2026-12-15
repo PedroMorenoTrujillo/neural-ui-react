@@ -86,7 +86,7 @@ export function Splitter({
         'neu-splitter neu-splitter--' + (vertical ? 'vertical' : 'horizontal')
       }
     >
-      <Pane style={{ flex: '0 0 ' + pct + '%' }}>{first}</Pane>
+      <Pane style={{ flex: pct + ' 1 0px' }}>{first}</Pane>
       <div
         role="separator"
         aria-label={label}
@@ -147,7 +147,7 @@ export function Splitter({
       >
         <span className="neu-splitter__handle-dots" />
       </div>
-      <Pane style={{ flex: 1 }}>{second}</Pane>
+      <Pane style={{ flex: 100 - pct + ' 1 0px' }}>{second}</Pane>
     </div>
   );
 }

@@ -305,7 +305,7 @@ export function Uploader({
             aria-describedby={descriptionIds}
             onClick={choose}
           >
-            <Icon name="upload" />
+            <Icon name="upload" size={14} />
             {showPickerText && chooseLabel}
           </Button>
         )}

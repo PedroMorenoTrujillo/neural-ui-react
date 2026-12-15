@@ -1,4 +1,5 @@
 'use client';
+import { Badge } from './badge.js';
 import { useEffect, useState, type ReactNode } from 'react';
 export type DockItem = {
   label: string;
@@ -127,18 +128,27 @@ export function Dock({
                 >
                   {x.label}
                 </span>
-                {x.badge != null && (
-                  <span className="neu-dock__badge">
-                    {x.badgeLabel ? (
-                      <>
-                        <span aria-hidden="true">{x.badge}</span>
-                        <span className="neu-dock__hidden">{x.badgeLabel}</span>
-                      </>
-                    ) : (
-                      x.badge
-                    )}
-                  </span>
-                )}
+                {x.badge != null &&
+                  (!x.badgeLabel &&
+                  (typeof x.badge === 'string' ||
+                    typeof x.badge === 'number') ? (
+                    <Badge className="neu-dock__badge" size="sm">
+                      {x.badge}
+                    </Badge>
+                  ) : (
+                    <span className="neu-dock__badge">
+                      {x.badgeLabel ? (
+                        <>
+                          <span aria-hidden="true">{x.badge}</span>
+                          <span className="neu-dock__hidden">
+                            {x.badgeLabel}
+                          </span>
+                        </>
+                      ) : (
+                        x.badge
+                      )}
+                    </span>
+                  ))}
               </>
             );
             return (

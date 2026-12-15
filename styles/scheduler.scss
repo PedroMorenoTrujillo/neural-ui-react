@@ -12,10 +12,9 @@
       min-inline-size: 0; border: 1px solid var(--neu-border, currentColor);
       border-radius: .5rem; padding: .75rem;
     }
-    .neu-scheduler__day h3 { margin-block-start: 0; }
+    .neu-scheduler__day h3 { margin-block: 0 .5rem; font-size: 1.1rem; line-height: 1.35; }
     .neu-scheduler__day ul { display: grid; gap: .5rem; padding-inline-start: 1.5rem; }
-    .neu-scheduler__day > button + div { margin-block-start: .75rem; }
     .neu-scheduler__day li { line-height: 1.6; }
-    .neu-scheduler__day li button { margin: .25rem .5rem; }
+    .neu-scheduler__day button { margin-inline-start: .5rem; }
     .neu-scheduler__actions, .neu-scheduler__notice { grid-column: 1 / -1; }
 .neu-scheduler{min-width:0;width:100%}

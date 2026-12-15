@@ -412,7 +412,7 @@ function DocumentViewer({
         </Button>
         {count && documentState ? (
           <a
-            className="tool neu-button neu-button--neutral neu-button--ghost"
+            className="tool neu-button neu-button--sm neu-button--neutral neu-button--ghost"
             download={filename}
             href={documentState.url}
             aria-label={es ? 'Descargar PDF' : 'Download PDF'}

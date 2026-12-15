@@ -1,4 +1,5 @@
 'use client';
+import { Button } from './button.js';
 import { Select } from './select.js';
 import { useValue } from './use-value.js';
 import { clamp, type State } from './shared.js';
@@ -21,6 +22,7 @@ function PageArrow({ previous = false }: { previous?: boolean }) {
 }
 export function Pagination({
   label,
+  compact = false,
   visiblePages,
   pages,
   previous = 'Previous',
@@ -29,6 +31,7 @@ export function Pagination({
   ...state
 }: State<number> & {
   label: string;
+  compact?: boolean;
   visiblePages?: number;
   pages: number;
   pageSize?: {
@@ -59,7 +62,12 @@ export function Pagination({
   const windowPages = Array.from({ length }, (_, i) => start + i);
   const numbers = inside ? [1, ...windowPages, count] : windowPages;
   return (
-    <nav className="neu-pagination" aria-label={label}>
+    <nav
+      className={
+        compact ? 'neu-pagination neu-pagination--compact' : 'neu-pagination'
+      }
+      aria-label={label}
+    >
       {pageSize && (
         <div className="neu-pagination__size">
           <Select
@@ -82,47 +90,73 @@ export function Pagination({
         </div>
       )}
 
-      <button
-        type="button"
-        aria-label={previous}
-        className="neu-pagination__btn neu-pagination__btn--nav"
-        disabled={page <= 1}
-        onClick={() => set(page - 1)}
-      >
-        <PageArrow previous />
-      </button>
-      {numbers.flatMap((n, i) => [
-        i > 0 && n - numbers[i - 1]! > 1 ? (
-          <span
-            aria-hidden="true"
-            key={'gap' + n}
-            className="neu-pagination__ellipsis"
+      {compact ? (
+        <>
+          <Button
+            size="sm"
+            tone="neutral"
+            disabled={page <= 1}
+            onClick={() => set(page - 1)}
           >
-            …
+            {previous}
+          </Button>
+          <span aria-live="polite" aria-atomic="true">
+            {page} / {count}
           </span>
-        ) : null,
-        <button
-          key={n}
-          type="button"
-          className={
-            'neu-pagination__btn' +
-            (n === page ? ' neu-pagination__btn--active' : '')
-          }
-          aria-current={n === page ? 'page' : undefined}
-          onClick={() => set(n)}
-        >
-          {n}
-        </button>,
-      ])}
-      <button
-        type="button"
-        className="neu-pagination__btn neu-pagination__btn--nav"
-        aria-label={next}
-        disabled={page >= count}
-        onClick={() => set(page + 1)}
-      >
-        <PageArrow />
-      </button>
+          <Button
+            size="sm"
+            tone="neutral"
+            disabled={page >= count}
+            onClick={() => set(page + 1)}
+          >
+            {next}
+          </Button>
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            aria-label={previous}
+            className="neu-pagination__btn neu-pagination__btn--nav"
+            disabled={page <= 1}
+            onClick={() => set(page - 1)}
+          >
+            <PageArrow previous />
+          </button>
+          {numbers.flatMap((n, i) => [
+            i > 0 && n - numbers[i - 1]! > 1 ? (
+              <span
+                aria-hidden="true"
+                key={'gap' + n}
+                className="neu-pagination__ellipsis"
+              >
+                …
+              </span>
+            ) : null,
+            <button
+              key={n}
+              type="button"
+              className={
+                'neu-pagination__btn' +
+                (n === page ? ' neu-pagination__btn--active' : '')
+              }
+              aria-current={n === page ? 'page' : undefined}
+              onClick={() => set(n)}
+            >
+              {n}
+            </button>,
+          ])}
+          <button
+            type="button"
+            className="neu-pagination__btn neu-pagination__btn--nav"
+            aria-label={next}
+            disabled={page >= count}
+            onClick={() => set(page + 1)}
+          >
+            <PageArrow />
+          </button>
+        </>
+      )}
     </nav>
   );
 }
