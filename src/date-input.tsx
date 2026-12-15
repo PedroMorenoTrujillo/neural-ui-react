@@ -1029,7 +1029,7 @@ export function DateInput({
               <ClockDrum
                 minuteStep={
                   Number.isFinite(minuteStep)
-                    ? Math.max(1, Math.min(59, Math.floor(minuteStep)))
+                    ? Math.max(1, Math.min(60, Math.floor(minuteStep)))
                     : 1
                 }
                 time={time || '00:00'}

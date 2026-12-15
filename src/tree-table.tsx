@@ -103,7 +103,7 @@ export function TreeTable({
   responsive = 'contained-scroll',
   indentSize = 18,
 }: {
-  toolbar?: ReactNode;
+  toolbar?: ReactNode | ((visibleRows: readonly TreeRow[]) => ReactNode);
   searchable?: boolean;
   searchLabel?: string;
   filterable?: boolean;
@@ -252,7 +252,13 @@ export function TreeTable({
   });
   return (
     <div className="neu-tree-table2">
-      {toolbar && <div className="neu-tree-table2__toolbar">{toolbar}</div>}
+      {toolbar && (
+        <div className="neu-tree-table2__toolbar">
+          {typeof toolbar === 'function'
+            ? toolbar(visible.map(({ n }) => n))
+            : toolbar}
+        </div>
+      )}
       {searchable && (
         <div className="neu-tree-table2__query-bar">
           <Input

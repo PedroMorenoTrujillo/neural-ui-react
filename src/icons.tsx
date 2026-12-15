@@ -63,6 +63,8 @@ const paths: Record<string, string> = {
   search: 'M18 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 5 6',
   bookmark: 'M6 4h12v17l-6-4-6 4z',
   share: 'M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2',
+  // Keep the decorative list number out of the button's visible text label.
+  'list-ordered': 'M7 9l4-3v12M7 18h8m3 0h.01',
   trash: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
   move: 'M8 4L4 8l4 4M4 8h13M16 12l4 4-4 4m4-4H7',
   save: 'M4 3h12l5 5v13H3V3h1M7 3v6h9V3M7 21v-8h10v8',
@@ -88,7 +90,6 @@ const glyphs: Record<string, string> = {
   'format-bold': 'B',
   'format-italic': 'I',
   'format-underline': 'U',
-  'list-ordered': '1.',
   'insert-link': '↗',
   'external-link': '↗',
   'trend-up': '↗',

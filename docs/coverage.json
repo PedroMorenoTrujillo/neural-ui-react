@@ -2896,6 +2896,11 @@
         "type": "string"
       },
       {
+        "name": "step",
+        "required": false,
+        "type": "number"
+      },
+      {
         "name": "invalid",
         "required": false,
         "type": "boolean"
@@ -3872,6 +3877,11 @@
         "name": "alt",
         "required": true,
         "type": "string"
+      },
+      {
+        "name": "aspectRatio",
+        "required": false,
+        "type": "number"
       },
       {
         "name": "zoomLabel",
@@ -4913,6 +4923,11 @@
         "name": "instructions",
         "required": false,
         "type": "string"
+      },
+      {
+        "name": "moveAnnouncement",
+        "required": false,
+        "type": "((move: KanbanMove) => string)"
       },
       {
         "name": "invalidLabel",
@@ -10471,7 +10486,7 @@
       {
         "name": "toolbar",
         "required": false,
-        "type": "ReactNode"
+        "type": "ReactNode | ((visibleRows: readonly TreeRow[]) => ReactNode)"
       },
       {
         "name": "searchable",

@@ -1,5 +1,12 @@
 'use client';
-import { useState, useId, useRef, useEffect, type CSSProperties } from 'react';
+import {
+  useState,
+  useId,
+  useRef,
+  useEffect,
+  type CSSProperties,
+  type KeyboardEvent,
+} from 'react';
 import { useValue } from './use-value.js';
 import type { State } from './shared.js';
 export type TaskCard = {
@@ -9,14 +16,33 @@ export type TaskCard = {
   priority?: 'low' | 'medium' | 'high' | 'urgent';
   tags?: readonly string[];
   assignee?: string;
+  disabled?: boolean;
   description?: string;
   meta?: string;
   dueDate?: string;
 };
+export type KanbanMove = {
+  action: 'target' | 'cancel' | 'request';
+  card: TaskCard;
+  column: string;
+  position: number;
+};
+function describeMove({ action, card, column, position }: KanbanMove) {
+  if (action === 'cancel') return 'Move cancelled for ' + card.title;
+  return (
+    (action === 'target' ? 'Destination for ' : 'Move requested for ') +
+    card.title +
+    ', ' +
+    column +
+    ', position ' +
+    position
+  );
+}
 export type KanbanProps = State<readonly TaskCard[]> & {
   columns: readonly string[];
   moveLabel?: string;
   instructions?: string;
+  moveAnnouncement?: (move: KanbanMove) => string;
   invalidLabel?: string;
   emptyLabel?: string;
   columnWidth?: number;
@@ -29,7 +55,8 @@ export type KanbanProps = State<readonly TaskCard[]> & {
 export function Kanban({
   columns,
   moveLabel = 'Move',
-  instructions = 'Use Move to choose a destination column.',
+  instructions = 'Press Space or Enter to start moving a card. Use arrows, Home or End to choose a position. Press Space or Enter to confirm or Escape to cancel.',
+  moveAnnouncement = describeMove,
   invalidLabel = 'Invalid board',
   emptyLabel = 'No cards',
   columnWidth = 240,
@@ -45,6 +72,20 @@ export function Kanban({
   const [moving, begin] = useState<string>(),
     restore = useRef<string | null>(null),
     buttons = useRef(new Map<string, HTMLButtonElement>());
+  const targets = useRef(new Map<string, HTMLElement>());
+  const restoreCard = useRef<string | null>(null);
+  const [target, setTarget] = useState<{
+    id: string;
+    column: string;
+    index: number;
+  }>();
+  const [message, announce] = useState('');
+  useEffect(() => {
+    if (restoreCard.current !== null) {
+      targets.current.get(restoreCard.current)?.focus();
+      restoreCard.current = null;
+    }
+  }, [target, cards]);
   useEffect(() => {
     if (restore.current) {
       buttons.current.get(restore.current)?.focus();
@@ -57,8 +98,83 @@ export function Kanban({
   }
   function move(id: string, column: string) {
     const card = cards.find((x) => x.id === id);
-    if (!card || column === card.column || !columns.includes(column)) return;
+    if (
+      !card ||
+      card.disabled ||
+      column === card.column ||
+      !columns.includes(column)
+    )
+      return;
     set(cards.map((x) => (x === card ? { ...x, column } : x)));
+  }
+  function handleKey(
+    event: KeyboardEvent<HTMLElement>,
+    card: TaskCard,
+    index: number,
+  ) {
+    const { key } = event;
+    const activate = key === ' ' || key === 'Enter';
+    const current = target?.id === card.id ? target : undefined;
+    if (
+      card.disabled ||
+      (!activate &&
+        (!current ||
+          ![
+            'ArrowLeft',
+            'ArrowRight',
+            'ArrowUp',
+            'ArrowDown',
+            'Home',
+            'End',
+            'Escape',
+          ].includes(key)))
+    )
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (activate && event.repeat) return;
+    const id = card.id;
+    let column = current?.column ?? card.column;
+    if (!columns.includes(column)) column = card.column;
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+      const delta = (key === 'ArrowRight') !== rtl ? 1 : -1;
+      column = columns[columns.indexOf(column) + delta] ?? column;
+    }
+    const others = cards.filter(
+      (item) => item !== card && item.column === column,
+    );
+    const step = key === 'ArrowUp' ? -1 : key === 'ArrowDown' ? 1 : 0;
+    const offset =
+      key === 'Home'
+        ? 0
+        : key === 'End'
+          ? others.length
+          : Math.max(
+              0,
+              Math.min(others.length, (current?.index ?? index) + step),
+            );
+    const action =
+      key === 'Escape' ? 'cancel' : activate && current ? 'request' : 'target';
+    announce(moveAnnouncement({ action, card, column, position: offset + 1 }));
+    if (action === 'target') {
+      setTarget({ id, column, index: offset });
+      return;
+    }
+    setTarget(undefined);
+    if (action === 'cancel' || (card.column === column && index === offset))
+      return;
+    const next = cards.filter((item) => item !== card);
+    const before = others[offset],
+      last = others.at(-1);
+    const insertion = before
+      ? next.indexOf(before)
+      : last
+        ? next.indexOf(last) + 1
+        : next.length;
+    next.splice(insertion, 0, { ...card, column });
+    restoreCard.current = id;
+    set(next);
   }
   const names = new Set(columns),
     ids = new Set<string>();
@@ -84,6 +200,9 @@ export function Kanban({
     >
       <p id={uid} className="neu-kanban__sr-only">
         {instructions}
+      </p>
+      <p className="neu-kanban__sr-only" aria-live="polite" aria-atomic="true">
+        {message}
       </p>
       {columns.map((col) => {
         const list = cards.filter((c) => c.column === col),
@@ -127,10 +246,10 @@ export function Kanban({
               {!list.length && (
                 <p className="neu-kanban__empty">{emptyLabel}</p>
               )}
-              {list.map((c) => (
+              {list.map((c, index) => (
                 <div
                   key={c.id}
-                  draggable
+                  draggable={!c.disabled}
                   onDragStart={(e) =>
                     e.dataTransfer.setData('application/x-neu-card', c.id)
                   }
@@ -139,6 +258,35 @@ export function Kanban({
                   <article
                     className="neu-kanban__card"
                     data-neu-kanban-card-id={c.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-disabled={c.disabled || undefined}
+                    aria-pressed={target?.id === c.id}
+                    aria-description={
+                      col +
+                      ', ' +
+                      (index + 1) +
+                      '/' +
+                      list.length +
+                      '. ' +
+                      instructions
+                    }
+                    aria-keyshortcuts="Enter Space ArrowUp ArrowDown ArrowLeft ArrowRight Home End Escape"
+                    ref={(node) => {
+                      if (node) targets.current.set(c.id, node);
+                      else targets.current.delete(c.id);
+                    }}
+                    onClick={() => {
+                      if (!c.disabled) {
+                        setTarget(undefined);
+                        begin(moving === c.id ? undefined : c.id);
+                        buttons.current.get(c.id)?.focus();
+                      }
+                    }}
+                    onBlur={() => {
+                      if (target?.id === c.id) setTarget(undefined);
+                    }}
+                    onKeyDown={(event) => handleKey(event, c, index)}
                   >
                     <div className="neu-kanban__card-header">
                       {c.priority && (
@@ -204,6 +352,7 @@ export function Kanban({
                     <button
                       type="button"
                       className="neu-kanban__move-trigger"
+                      disabled={c.disabled}
                       ref={(el) => {
                         if (el) buttons.current.set(c.id, el);
                         else buttons.current.delete(c.id);
@@ -259,6 +408,7 @@ export function Kanban({
                     {showSelect && (
                       <select
                         aria-label={c.title}
+                        disabled={c.disabled}
                         className="neu-control"
                         value={col}
                         onChange={(e) => {

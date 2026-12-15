@@ -376,6 +376,7 @@ function DocumentViewer({
   ): ReactNode => (
     <Button
       className="tool"
+      size="sm"
       variant="ghost"
       tone="neutral"
       title={name}
@@ -399,6 +400,7 @@ function DocumentViewer({
         <Button
           ref={searchButton}
           className="tool"
+          size="sm"
           variant="ghost"
           tone="neutral"
           aria-label={es ? 'Buscar en PDF' : 'Search PDF'}

@@ -292,7 +292,13 @@ export function TreeSelect({
           }
           onClick={() => (open ? close() : start())}
         >
-          <span className="neu-tree-select__value">
+          <span
+            className={cx(
+              'neu-tree-select__value',
+              !(multiple ? keys.length : selected) &&
+                'neu-tree-select__placeholder',
+            )}
+          >
             {(multiple
               ? all
                   .filter(({ node }) => selectedSet.has(node.value))

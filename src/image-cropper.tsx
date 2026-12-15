@@ -6,6 +6,7 @@ import { Button } from './button.js';
 type CropperProps = {
   src: string;
   alt: string;
+  aspectRatio?: number;
   zoomLabel?: string;
   cropLabel?: string;
   locale?: 'es' | 'en';
@@ -17,6 +18,7 @@ export function ImageCropper(props: CropperProps) {
 function CropArea({
   src,
   alt,
+  aspectRatio = 1,
   zoomLabel = 'Zoom',
   onCrop,
   cropLabel = 'Crop',
@@ -36,22 +38,35 @@ function CropArea({
     [dimensions, ready] = useState<{ width: number; height: number }>(),
     [error, fail] = useState(false);
   const { width, height } = dimensions ?? { width: 1, height: 1 },
-    side = Math.min(width, height) / zoom;
-  const left = (width - side) * position.x,
-    top = (height - side) * position.y;
+    ratio = Number.isFinite(aspectRatio) && aspectRatio > 0 ? aspectRatio : 1,
+    cropWidth = Math.min(width, height * ratio) / zoom,
+    cropHeight = cropWidth / ratio;
+  const left = (width - cropWidth) * position.x,
+    top = (height - cropHeight) * position.y;
   const clamp = (v: number) => Math.max(0, Math.min(1, v));
   function crop() {
     const el = image.current;
     if (!el || !dimensions) return;
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 320;
+    canvas.width = Math.max(1, Math.round(320 * Math.min(1, ratio)));
+    canvas.height = Math.max(1, Math.round(320 / Math.max(1, ratio)));
     try {
       const context = canvas.getContext('2d');
       if (!context) {
         fail(true);
         return;
       }
-      context.drawImage(el, left, top, side, side, 0, 0, 320, 320);
+      context.drawImage(
+        el,
+        left,
+        top,
+        cropWidth,
+        cropHeight,
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
       const png = canvas.toDataURL();
       onCrop(png);
     } catch (e) {
@@ -66,7 +81,7 @@ function CropArea({
           'neu-image-cropper__viewport' +
           (dimensions ? ' neu-image-cropper__viewport--ready' : '')
         }
-        style={{ '--neu-crop-ratio': 1 } as CSSProperties}
+        style={{ '--neu-crop-ratio': ratio } as CSSProperties}
         role={dimensions ? 'img' : undefined}
         aria-label={dimensions ? alt : undefined}
         onPointerDown={(e) => {
@@ -78,20 +93,20 @@ function CropArea({
           if (!drag.current || !e.currentTarget.hasPointerCapture(e.pointerId))
             return;
           const start = drag.current,
-            factor = side / e.currentTarget.getBoundingClientRect().width;
+            factor = cropWidth / e.currentTarget.getBoundingClientRect().width;
           move({
             x:
-              width > side
+              width > cropWidth
                 ? clamp(
                     (start.left + (start.x - e.clientX) * factor) /
-                      (width - side),
+                      (width - cropWidth),
                   )
                 : 0.5,
             y:
-              height > side
+              height > cropHeight
                 ? clamp(
                     (start.top + (start.y - e.clientY) * factor) /
-                      (height - side),
+                      (height - cropHeight),
                   )
                 : 0.5,
           });
@@ -118,8 +133,8 @@ function CropArea({
           }}
           onError={() => fail(true)}
           style={{
-            width: (100 * width) / side + '%',
-            height: (100 * height) / side + '%',
+            width: (100 * width) / cropWidth + '%',
+            height: (100 * height) / cropHeight + '%',
             transform:
               'translate(' +
               (-100 * left) / width +

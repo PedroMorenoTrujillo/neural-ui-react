@@ -7,6 +7,7 @@ import type { State } from './shared.js';
 export type DateRange = readonly [string, string];
 export type DateTimeRangeInputProps = State<DateRange> & {
   label: string;
+  step?: number;
   invalid?: boolean;
   floatingLabel?: boolean;
   startLabel: string;
@@ -20,6 +21,7 @@ export type DateTimeRangeInputProps = State<DateRange> & {
 };
 export function DateTimeRangeInput({
   label,
+  step = 1,
   invalid,
   floatingLabel,
   startLabel,
@@ -55,6 +57,7 @@ export function DateTimeRangeInput({
               invalid={invalid}
               staticLabel={!floatingLabel}
               includeTime
+              step={step}
               value={range[i]}
               min={low?.slice(0, 10)}
               max={high?.slice(0, 10)}

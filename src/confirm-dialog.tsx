@@ -1,5 +1,12 @@
 'use client';
-import { useId } from 'react';
+import {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+} from 'react';
 import { ModalFrame } from './modal-frame.js';
 import type { DialogProps } from './dialog.js';
 export function ConfirmDialog({
@@ -78,4 +85,57 @@ export function ConfirmDialog({
       </div>
     </ModalFrame>
   );
+}
+
+export type ConfirmationOptions = Omit<
+  ComponentProps<typeof ConfirmDialog>,
+  'open' | 'onOpenChange' | 'onConfirm'
+>;
+type Request = {
+  options: ConfirmationOptions;
+  resolve: (accepted: boolean) => void;
+  id: number;
+};
+
+/** Render dialog once. Requests run in order, and unmounting cancels outstanding requests. */
+export function useConfirmDialog() {
+  const queue = useRef<Request[]>([]);
+  const mounted = useRef(false);
+  const nextId = useRef(0);
+  const [active, setActive] = useState<Request>();
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      for (const request of queue.current.splice(0)) request.resolve(false);
+    };
+  }, []);
+  const confirm = useCallback(
+    (options: ConfirmationOptions) =>
+      new Promise<boolean>((resolve) => {
+        if (!mounted.current) return resolve(false);
+        const request = { options, resolve, id: ++nextId.current };
+        if (queue.current.push(request) === 1) setActive(request);
+      }),
+    [],
+  );
+  function finish(accepted: boolean) {
+    // Accept also fires onOpenChange(false). Never let it cancel the next request.
+    if (!active || active !== queue.current[0]) return;
+    queue.current.shift();
+    setActive(queue.current[0]);
+    active.resolve(accepted);
+  }
+  const dialog = active ? (
+    <ConfirmDialog
+      {...active.options}
+      key={active.id}
+      open
+      onConfirm={() => finish(true)}
+      onOpenChange={(open) => {
+        if (!open) finish(false);
+      }}
+    />
+  ) : null;
+  return { confirm, dialog };
 }
