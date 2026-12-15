@@ -20,8 +20,6 @@
   border-radius: var(--neu-radius);
 }
 @media (prefers-reduced-motion: reduce) {
-  .neu-accordion__panel,
-  .neu-accordion__body,
   .neu-progress__fill {
     transition: none;
   }

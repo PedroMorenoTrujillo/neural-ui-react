@@ -56,15 +56,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .neu-accordion__header,
-  .neu-accordion__chevron,
-  .neu-accordion__panel,
-  .neu-accordion__body {
-    transition: none;
-  }
-}
-
 .neu-accordion__title {
   font-size: var(--neu-text-base);
   font-weight: 600;
@@ -87,10 +78,15 @@
 .neu-accordion__panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  // Hide only once the grid has folded. The panel becomes inert immediately.
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0.28s linear;
 
   .neu-accordion__item--expanded > & {
     grid-template-rows: 1fr;
+    visibility: inherit;
   }
 }
 
@@ -99,11 +95,20 @@
   font-size: var(--neu-text-sm);
   color: var(--neu-text-muted);
   line-height: 1.7;
-  padding: 0;
-  transition: padding 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  min-block-size: 0;
+  padding: 0 var(--neu-space-5);
+  transition: padding-bottom 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 
   .neu-accordion__item--expanded > .neu-accordion__panel > & {
-    padding: var(--neu-space-4) var(--neu-space-5);
-    padding-top: 0;
+    padding-bottom: var(--neu-space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neu-accordion__header,
+  .neu-accordion__chevron,
+  .neu-accordion__panel,
+  .neu-accordion__body {
+    transition: none;
   }
 }
