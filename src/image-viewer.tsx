@@ -142,7 +142,7 @@ export function ImageViewer({
                     change({ ...settings, zoom: Math.max(1, zoom - 0.25) })
                   }
                 >
-                  <Icon name="minus" />
+                  <Icon size={24} name="zoom-out" />
                 </button>
               )}
               {labels?.zoomIn && (
@@ -155,7 +155,7 @@ export function ImageViewer({
                     change({ ...settings, zoom: Math.min(max, zoom + 0.25) })
                   }
                 >
-                  <Icon name="add" />
+                  <Icon size={24} name="zoom-in" />
                 </button>
               )}
               {labels?.rotateLeft && (
@@ -167,9 +167,7 @@ export function ImageViewer({
                     change({ ...settings, degrees: (degrees + 270) % 360 })
                   }
                 >
-                  <span style={{ transform: 'scaleX(-1)' }}>
-                    <Icon name="rotate" />
-                  </span>
+                  <Icon size={24} name="rotate-counterclockwise" />
                 </button>
               )}
               {labels?.flipVertical && (
@@ -182,9 +180,7 @@ export function ImageViewer({
                     change({ ...settings, flippedY: !settings.flippedY })
                   }
                 >
-                  <span style={{ transform: 'rotate(90deg)' }}>
-                    <Icon name="flip" />
-                  </span>
+                  <Icon size={24} name="flip-vertical" />
                 </button>
               )}
               {labels?.download && (
@@ -213,7 +209,7 @@ export function ImageViewer({
                     }
                   }}
                 >
-                  <Icon name="download" />
+                  <Icon size={24} name="download" />
                 </button>
               )}
               <button
@@ -224,7 +220,7 @@ export function ImageViewer({
                   change({ ...settings, degrees: (degrees + 90) % 360 })
                 }
               >
-                <Icon name="rotate" />
+                <Icon size={24} name="rotate-clockwise" />
               </button>
               <button
                 className="neu-iv__btn"
@@ -233,7 +229,7 @@ export function ImageViewer({
                 aria-pressed={flipped}
                 onClick={() => change({ ...settings, flipped: !flipped })}
               >
-                <Icon name="flip" />
+                <Icon size={24} name="flip-horizontal" />
               </button>
               <button
                 className="neu-iv__btn"
@@ -241,7 +237,7 @@ export function ImageViewer({
                 aria-label={labels?.reset ?? 'Reset'}
                 onClick={() => change(reset)}
               >
-                <Icon name="reset" />
+                <Icon size={24} name="reset-transform" />
               </button>
               <button
                 className="neu-iv__btn neu-iv__btn--close"
@@ -250,7 +246,7 @@ export function ImageViewer({
                 aria-label={closeLabel ?? 'Close'}
                 onClick={() => toggle(false)}
               >
-                <Icon name="close" />
+                <Icon size={24} name="close" />
               </button>
             </div>
           </div>
@@ -298,7 +294,7 @@ export function ImageViewer({
                 disabled={!circular && index === 0}
                 onClick={() => navigate(index - 1)}
               >
-                <Icon name="previous" />
+                <Icon size={24} name="previous" />
               </button>
               <button
                 type="button"
@@ -307,7 +303,7 @@ export function ImageViewer({
                 disabled={!circular && index === slides.length - 1}
                 onClick={() => navigate(index + 1)}
               >
-                <Icon name="next" />
+                <Icon size={24} name="next" />
               </button>
             </>
           )}

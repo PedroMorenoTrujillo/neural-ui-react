@@ -23,6 +23,7 @@
     },
     "./styles.css": "./dist/styles.css",
     "./styles/tokens.css": "./dist/tokens.css",
+    "./token-manifest.json": "./dist/token-manifest.json",
     "./catalog.json": "./dist/catalog.json",
     "./coverage.json": "./dist/coverage.json",
     "./icons": {
@@ -36,6 +37,30 @@
     "./preset": {
       "types": "./dist/preset.d.ts",
       "import": "./dist/preset.js"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "import": "./dist/config.js"
+    },
+    "./url-state": {
+      "types": "./dist/url-state.d.ts",
+      "import": "./dist/url-state.js"
+    },
+    "./animate-on-scroll": {
+      "types": "./dist/animate-on-scroll.d.ts",
+      "import": "./dist/animate-on-scroll.js"
+    },
+    "./drag-drop": {
+      "types": "./dist/drag-drop.d.ts",
+      "import": "./dist/drag-drop.js"
+    },
+    "./key-filter": {
+      "types": "./dist/key-filter.d.ts",
+      "import": "./dist/key-filter.js"
+    },
+    "./ripple": {
+      "types": "./dist/ripple.d.ts",
+      "import": "./dist/ripple.js"
     },
     "./accordion": {
       "types": "./dist/accordion.d.ts",

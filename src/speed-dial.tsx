@@ -164,7 +164,7 @@ export function SpeedDial({
               (open ? ' neu-speed-dial__trigger-icon--rotate' : '')
             }
           >
-            {triggerIcon ?? <Icon name="add" size={24} />}
+            {triggerIcon ?? <Icon name="add" size={21.6} />}
           </span>
         </button>
         <div

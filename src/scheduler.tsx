@@ -1,4 +1,6 @@
 'use client';
+import { useNeuralConfig } from './config.js';
+
 import { useId, useState, useRef, useEffect } from 'react';
 import { Button } from './button.js';
 import {
@@ -56,9 +58,9 @@ type Draft = {
 export function Scheduler({
   renderEvent,
   date,
-  locale = 'en',
+  locale: localeProp,
   label,
-  timeZone = 'UTC',
+  timeZone: timeZoneProp,
   events,
   series = [],
   view,
@@ -69,6 +71,11 @@ export function Scheduler({
   onEventChange,
   onSeriesChange,
 }: SchedulerProps) {
+  const config = useNeuralConfig();
+  const locale =
+    localeProp ?? (config.locale?.toLowerCase().startsWith('es') ? 'es' : 'en');
+  const timeZone = timeZoneProp ?? config.timeZone ?? 'UTC';
+
   const es = locale === 'es',
     uid = useId(),
     [anchor, move] = useState(date),

@@ -75,7 +75,7 @@ export function Sidebar({
             aria-label={closeLabel}
             onClick={() => onOpenChange(false)}
           >
-            <Icon name="close" />
+            <Icon name="close" size={18} />
           </button>
         </div>
       )}

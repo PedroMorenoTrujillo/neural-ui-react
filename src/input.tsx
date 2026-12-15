@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from './icons.js';
 import { useId, type ReactNode, type ComponentPropsWithRef } from 'react';
 export type InputProps = Omit<ComponentPropsWithRef<'input'>, 'children'> & {
   label: string;
@@ -89,6 +90,7 @@ export function Input({
           className={'neu-input__' + (error ? 'error' : 'hint')}
           role={error ? 'alert' : undefined}
         >
+          {error && <Icon name="validation-error" size={13} />}
           {error || hint}
         </span>
       )}

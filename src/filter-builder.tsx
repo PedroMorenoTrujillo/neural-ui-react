@@ -1,4 +1,6 @@
 'use client';
+import { useNeuralConfig } from './config.js';
+
 import { Button } from './button.js';
 import { Select } from './select.js';
 import { Input } from './input.js';
@@ -62,13 +64,17 @@ export function FilterBuilder({
   renderEditor,
   add,
   remove,
-  locale = 'en',
+  locale: localeProp,
   label,
   expression,
   onExpressionChange,
   maxDepth = 3,
   ...state
 }: FilterBuilderProps) {
+  const config = useNeuralConfig();
+  const locale =
+    localeProp ?? (config.locale?.toLowerCase().startsWith('es') ? 'es' : 'en');
+
   const [rules, set] = useValue<readonly FilterRule[]>(state, []);
   const t = (a: string, b: string) => (locale === 'es' ? a : b);
   const options = (names: Record<string, string>) =>

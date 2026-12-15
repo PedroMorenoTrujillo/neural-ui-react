@@ -1,4 +1,6 @@
 'use client';
+import { useNeuralConfig } from './config.js';
+
 import { useState, useRef, useEffect, useId } from 'react';
 import { ModalFrame } from './modal-frame.js';
 import { Icon } from './icons.js';
@@ -8,7 +10,7 @@ export function CommandPalette({
   items,
   shortcut = false,
   closeLabel,
-  locale = 'en',
+  locale: localeProp,
 }: {
   label: string;
   shortcut?: boolean;
@@ -16,6 +18,10 @@ export function CommandPalette({
   locale?: 'es' | 'en';
   closeLabel?: string;
 }) {
+  const config = useNeuralConfig();
+  const locale =
+    localeProp ?? (config.locale?.toLowerCase().startsWith('es') ? 'es' : 'en');
+
   const [open, set] = useState(false),
     [query, edit] = useState('');
   const search = useRef<HTMLInputElement>(null),

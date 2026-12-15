@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import type { Tone } from './shared.js';
 import { Icon } from './icons.js';
+import { StatusIcon } from './status-icon.js';
 export function Alert({
   children,
   tone = 'info',
@@ -39,19 +40,7 @@ export function Alert({
           className="neu-alert__icon"
           style={{ inlineSize: '1.1em' }}
         >
-          {icon ?? (
-            <Icon
-              name={
-                tone === 'success'
-                  ? 'check'
-                  : tone === 'danger'
-                    ? 'close'
-                    : tone === 'warning'
-                      ? 'warning'
-                      : 'info'
-              }
-            />
-          )}
+          {icon ?? <StatusIcon tone={tone} size={17.6} />}
         </span>
       )}
       <div className="neu-alert__body">
@@ -65,7 +54,7 @@ export function Alert({
           aria-label={closeLabel}
           onClick={onDismiss}
         >
-          <Icon name="close" />
+          <Icon name="close" size={14} />
         </button>
       )}
     </div>

@@ -7,7 +7,7 @@ import { Button } from './button.js';
 const groups = [
   ['strong', 'em', 'u'],
   ['ul', 'ol'],
-  ['link', 'table'],
+  ['link', 'image', 'table'],
   ['clear'],
 ] as const;
 type Action = (typeof groups)[number][number];
@@ -18,6 +18,8 @@ const labels = {
   ul: 'Bulleted list',
   ol: 'Numbered list',
   link: 'Insert link',
+  image: 'Add image by URL',
+  imageUrl: 'Image URL',
   table: 'Insert table',
   clear: 'Clear formatting',
   variables: 'Variables',
@@ -25,14 +27,15 @@ const labels = {
   url: 'Link URL',
 };
 const glyph = {
-  strong: 'bold',
-  em: 'italic',
-  u: 'underline',
-  ul: 'list-bullets',
-  ol: 'list-numbered',
-  link: 'link',
+  strong: 'format-bold',
+  em: 'format-italic',
+  u: 'format-underline',
+  ul: 'list-unordered',
+  ol: 'list-ordered',
+  link: 'insert-link',
+  image: 'insert-image',
   table: 'table',
-  clear: 'close',
+  clear: 'clear-format',
 };
 export type RichTextEditorProps = {
   label: string;
@@ -90,9 +93,11 @@ export function RichTextEditor({
   const id = useId(),
     ref = useRef<HTMLDivElement>(null),
     last = useRef<Range | null>(null),
-    pendingLink = useRef<string | null>(null),
+    pendingInsert = useRef<{ kind: 'link' | 'image'; value: string } | null>(
+      null,
+    ),
     url = useRef<HTMLInputElement>(null);
-  const [linkOpen, setLinkOpen] = useState(false);
+  const [prompt, setPrompt] = useState<'link' | 'image' | null>(null);
   const [focused, setFocused] = useState(false),
     [active, setActive] = useState<Action>('strong');
   const editable = !readOnly && !disabled;
@@ -110,12 +115,12 @@ export function RichTextEditor({
     onTextChange?.(el.innerText);
     onHtmlChange?.(el.innerHTML);
   }
-  function perform(action: Action | 'insert' | 'image', value = '') {
+  function perform(action: Action | 'insert', value = '') {
     const el = ref.current,
       sel = window.getSelection();
     if (!el || !sel || !editable) return;
-    if (action === 'link' && !value) {
-      setLinkOpen(true);
+    if ((action === 'link' || action === 'image') && !value) {
+      setPrompt(action);
       return;
     }
     let r = last.current;
@@ -195,21 +200,22 @@ export function RichTextEditor({
     remember();
     emit();
   }
-  function insertLink() {
+  function insertUrl() {
     const field = url.current;
     if (!field?.reportValidity() || !/^https?:\/\//i.test(field.value)) return;
-    pendingLink.current = field.value;
-    setLinkOpen(false);
+    if (!prompt) return;
+    pendingInsert.current = { kind: prompt, value: field.value };
+    setPrompt(null);
   }
 
   // Restore the selection after Dialog releases the inert editor.
   useLayoutEffect(() => {
-    if (!editable && linkOpen) setLinkOpen(false);
-    if (linkOpen || pendingLink.current === null) return;
-    const href = pendingLink.current;
-    pendingLink.current = null;
-    perform('link', href);
-  }, [linkOpen, editable]);
+    if (!editable && prompt) setPrompt(null);
+    if (prompt || pendingInsert.current === null) return;
+    const { kind, value } = pendingInsert.current;
+    pendingInsert.current = null;
+    perform(kind, value);
+  }, [prompt, editable]);
 
   return (
     <div
@@ -307,13 +313,15 @@ export function RichTextEditor({
               ))}
             </div>
           )}
-          {editable && linkOpen && (
+          {editable && prompt && (
             <Dialog
               className="neu-rich-text-editor__link-dialog"
               size="sm"
-              title={text.link}
-              open={linkOpen}
-              onOpenChange={setLinkOpen}
+              title={text[prompt]}
+              open
+              onOpenChange={(open) => {
+                if (!open) setPrompt(null);
+              }}
               initialFocus={url}
               showCloseButton={false}
               footer={
@@ -321,16 +329,16 @@ export function RichTextEditor({
                   <Button
                     variant="outline"
                     tone="neutral"
-                    onClick={() => setLinkOpen(false)}
+                    onClick={() => setPrompt(null)}
                   >
                     {text.cancel}
                   </Button>
-                  <Button onClick={insertLink}>{text.link}</Button>
+                  <Button onClick={insertUrl}>{text[prompt]}</Button>
                 </>
               }
             >
               <Input
-                label={text.url}
+                label={prompt === 'image' ? text.imageUrl : text.url}
                 staticLabel
                 ref={url}
                 type="url"
@@ -340,7 +348,7 @@ export function RichTextEditor({
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
                     event.preventDefault();
-                    insertLink();
+                    insertUrl();
                   }
                 }}
               />

@@ -1,4 +1,6 @@
 'use client';
+import { useNeuralConfig } from './config.js';
+
 import { useRef, useState, type CSSProperties } from 'react';
 import { Button } from './button.js';
 type CropperProps = {
@@ -18,8 +20,12 @@ function CropArea({
   zoomLabel = 'Zoom',
   onCrop,
   cropLabel = 'Crop',
-  locale = 'en',
+  locale: localeProp,
 }: CropperProps) {
+  const config = useNeuralConfig();
+  const locale =
+    localeProp ?? (config.locale?.toLowerCase().startsWith('es') ? 'es' : 'en');
+
   const es = locale === 'es',
     image = useRef<HTMLImageElement>(null),
     drag = useRef<{ x: number; y: number; left: number; top: number } | null>(

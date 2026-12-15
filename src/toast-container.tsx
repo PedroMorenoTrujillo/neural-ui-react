@@ -1,7 +1,8 @@
 'use client';
-import { Icon, IconProvider } from './icons.js';
+import { Icon } from './icons.js';
+import { StatusIcon } from './status-icon.js';
 import { Button } from './button.js';
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 export type ToastItem = {
   id: string;
   message: ReactNode;
@@ -9,13 +10,6 @@ export type ToastItem = {
   tone?: 'neutral' | 'success' | 'danger' | 'warning' | 'info';
   action?: { label: string; run: () => void };
 };
-const symbols = {
-  success: ['check', '✓'],
-  danger: ['status-error', '×'],
-  warning: ['warning', '!'],
-  info: ['info', 'i'],
-  neutral: ['info', 'i'],
-} as const;
 function Toast({
   item,
   timeout,
@@ -32,8 +26,6 @@ function Toast({
   const tone = item.tone ?? 'info',
     urgent = tone === 'danger',
     role = urgent ? 'alert' : 'status';
-  const resolve = useContext(IconProvider);
-  const [icon, fallback] = symbols[tone];
   const dismiss = useRef(onDismiss);
   useEffect(() => {
     dismiss.current = onDismiss;
@@ -56,7 +48,7 @@ function Toast({
       onMouseLeave={() => point(false)}
     >
       <span className="neu-toast__icon-wrap" aria-hidden="true">
-        {resolve?.(icon, 16) ?? fallback}
+        <StatusIcon tone={tone} />
       </span>
       <div className="neu-toast__body">
         <div role={item.action ? role : undefined}>

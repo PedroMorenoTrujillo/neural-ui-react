@@ -2,7 +2,6 @@
 import { useState, useRef } from 'react';
 import { Textarea } from './textarea.js';
 import { Button } from './button.js';
-import { Icon } from './icons.js';
 import { useValue } from './use-value.js';
 import type { State } from './shared.js';
 export type JsonEditorProps = State<string> & {
@@ -101,13 +100,39 @@ export function JsonEditor({
                 disabled={dirty}
                 onClick={() => navigate(path.slice(0, -1))}
               >
-                <Icon name="previous" size={18} />
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M19 12H5m7-7-7 7 7 7" />
+                </svg>
               </Button>
               <code>{pointer}</code>
             </>
           ) : (
             <>
-              <Icon name="braces" size={18} />
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M9 4H5v6l-2 2 2 2v6h4m6-16h4v6l2 2-2 2v6h-4" />
+              </svg>
               <strong>{documentLabel}</strong>
             </>
           )}
@@ -123,7 +148,20 @@ export function JsonEditor({
                 onClick={() => navigate([...path, k])}
               >
                 {k || '""'}
-                <Icon name="next" size={15} />
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
               </Button>
             ))}
           </div>
@@ -148,7 +186,20 @@ export function JsonEditor({
             disabled={!formatted}
             onClick={() => setView({ value, path, draft: formatted })}
           >
-            <Icon name="format" />
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M4 5h16M8 10h12M8 15h12M4 20h16" />
+            </svg>
             {formatLabel}
           </Button>
           {dirty && (
@@ -173,7 +224,6 @@ export function JsonEditor({
               onCommit?.(doc);
             }}
           >
-            <Icon name="check" />
             {applyLabel}
           </Button>
         </div>

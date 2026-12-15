@@ -2,7 +2,6 @@
 import { Input } from './input.js';
 import { Checkbox } from './checkbox.js';
 import { useEffect, useMemo } from 'react';
-import { Icon } from './icons.js';
 import { useValue } from './use-value.js';
 import { useTableWindow } from './table-window.js';
 import {
@@ -452,7 +451,19 @@ export function TreeTable({
                           aria-expanded={open}
                           onClick={() => toggle(n.id, open)}
                         >
-                          <Icon name={open ? 'down' : 'next'} />
+                          <svg
+                            width="16"
+                            height="16"
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d={open ? 'm6 9 6 6 6-6' : 'm9 6 6 6-6 6'} />
+                          </svg>
                         </button>
                       ) : null}
                       {multi && (

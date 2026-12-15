@@ -1,4 +1,6 @@
 'use client';
+import { useNeuralConfig } from './config.js';
+
 import {
   useId,
   useState,
@@ -131,7 +133,7 @@ export function ColorPicker({
   className,
   ref,
   swatches = [],
-  locale = 'en',
+  locale: localeProp,
   showAlpha,
   opacity,
   defaultOpacity = 1,
@@ -140,6 +142,10 @@ export function ColorPicker({
   'aria-describedby': described,
   ...props
 }: ColorPickerProps) {
+  const config = useNeuralConfig();
+  const locale =
+    localeProp ?? (config.locale?.toLowerCase().startsWith('es') ? 'es' : 'en');
+
   const uid = useId(),
     field = id ?? uid,
     es = locale === 'es';

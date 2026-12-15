@@ -1,4 +1,7 @@
 'use client';
+import { useNeuralConfig } from './config.js';
+import { calendarDay } from './calendar-day.js';
+
 import { Icon } from './icons.js';
 import { useId, type ComponentPropsWithRef } from 'react';
 export type NativeDateInputProps = Omit<
@@ -134,7 +137,7 @@ export function DateInput({
   label,
   id,
   name,
-  locale = 'en',
+  locale: localeProp,
   controlSize = 'md',
   presentation = 'overlay',
   firstDayOfWeek = 1,
@@ -166,6 +169,9 @@ export function DateInput({
   staticLabel = false,
   ...state
 }: DateInputProps) {
+  const config = useNeuralConfig();
+  const locale = localeProp ?? config.locale ?? 'en';
+
   const eu = locale.startsWith('es'),
     dayFirst = !locale.startsWith('en'),
     inline = presentation === 'inline';
@@ -216,10 +222,7 @@ export function DateInput({
     '',
   );
   const [anchor, mark] = useState('');
-  const now = new Date(),
-    today = iso(
-      new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())),
-    );
+  const today = calendarDay(config);
   const year = Number(cursor.slice(0, 4)),
     monthIndex = Number(cursor.slice(5, 7)) - 1;
   const pageYear = Math.floor(year / 12) * 12,
@@ -312,18 +315,7 @@ export function DateInput({
   }
   function show() {
     if (readOnly || disabled) return;
-    const now = new Date();
-    move(
-      restrict(
-        valid(value)
-          ? value
-          : iso(
-              new Date(
-                Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
-              ),
-            ),
-      ),
-    );
+    move(restrict(valid(value) ? value : today));
   }
   // Date, time and range panels have different heights. Keep the whole
   // surface in the available viewport and scroll its content if needed.
@@ -444,16 +436,27 @@ export function DateInput({
         <div className="neu-date-input__trigger">
           <svg
             className="neu-date-input__icon"
-            aria-hidden="true"
             width="18"
             height="18"
+            aria-hidden="true"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            focusable="false"
           >
-            <rect x="3" y="5" width="18" height="16" rx="2" />
-            <path d="M7 2v6m10-6v6M3 11h18" />
+            {timeOnly ? (
+              <>
+                <circle cx="12" cy="12" r="9" /> <path d="M12 7v5l3 2" />
+              </>
+            ) : (
+              <>
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4M8 3v4M3 11h18" />
+              </>
+            )}
           </svg>
           <input
             className="neu-date-input__field"
@@ -629,7 +632,19 @@ export function DateInput({
                     }
                     onClick={() => move(restrict(month(cursor, -step)))}
                   >
-                    <Icon name="previous" />
+                    <svg
+                      aria-hidden="true"
+                      width="1em"
+                      height="1em"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="15 6 9 12 15 18" />
+                    </svg>
                   </button>
                   {!period && showMonthYearPicker ? (
                     <span className="neu-date-input__cal-title neu-date-input__cal-title--pickers">
@@ -712,7 +727,19 @@ export function DateInput({
                     }
                     onClick={() => move(restrict(month(cursor, step)))}
                   >
-                    <Icon name="next" />
+                    <svg
+                      aria-hidden="true"
+                      width="1em"
+                      height="1em"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="9 6 15 12 9 18" />
+                    </svg>
                   </button>
                 </div>
                 {period ? (

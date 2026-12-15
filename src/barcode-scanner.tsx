@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Uploader } from './uploader.js';
 import { Button } from './button.js';
-import { Icon } from './icons.js';
 export type BarcodeScannerProps = {
   label: string;
   description?: string;
@@ -163,7 +162,20 @@ export function BarcodeScanner({
         />
         {!active && (
           <div className="symbol neu-barcode-scanner__symbol">
-            <Icon name="scan" size={46} />
+            <svg
+              width="46"
+              height="46"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 9v6m3-6v6m4-6v6m3-6v6" />
+            </svg>
           </div>
         )}
         <div role="status">
@@ -176,9 +188,25 @@ export function BarcodeScanner({
             ref={trigger}
             variant={allowImage ? 'outline' : 'solid'}
             aria-pressed={active}
-            icon="camera"
+
             onClick={() => (active ? stop() : void open())}
           >
+            {!active && (
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M3 7h4l2-3h6l2 3h4v13H3zM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0" />
+              </svg>
+            )}
             {active ? stopLabel : openLabel}
           </Button>
           {allowImage && (

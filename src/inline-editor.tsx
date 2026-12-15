@@ -1,4 +1,5 @@
 'use client';
+import { Icon } from './icons.js';
 import { useState, useRef } from 'react';
 import { Select, type Option } from './select.js';
 import { useValue } from './use-value.js';
@@ -84,7 +85,7 @@ export function InlineEditor({
           <span className="neu-inline-editor__value">
             {value || emptyLabel || label}
           </span>
-          {!readOnly && <span aria-hidden="true">✎</span>}
+          {!readOnly && <Icon name="edit" size={14} />}
         </button>
       ) : (
         <form
@@ -156,19 +157,33 @@ export function InlineEditor({
             <button
               type="submit"
               disabled={blocked}
-              className="neu-button neu-button--sm neu-button--brand neu-button--solid"
+              aria-label={save}
+              className={
+                'neu-button neu-button--icon-only neu-button--brand neu-button--solid neu-button--' +
+                size
+              }
             >
-              {save}
+              <Icon
+                name="confirm"
+                size={size === 'sm' ? 14 : size === 'lg' ? 18 : 16}
+              />
             </button>
             <button
               type="button"
-              className="neu-button neu-button--sm neu-button--neutral neu-button--ghost"
+              aria-label={cancel}
+              className={
+                'neu-button neu-button--icon-only neu-button--neutral neu-button--ghost neu-button--' +
+                size
+              }
               onClick={() => {
                 restore.current = true;
                 edit(null);
               }}
             >
-              {cancel}
+              <Icon
+                name="close"
+                size={size === 'sm' ? 14 : size === 'lg' ? 18 : 16}
+              />
             </button>
           </div>
         </form>

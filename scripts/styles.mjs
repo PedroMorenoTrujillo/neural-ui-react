@@ -1,5 +1,8 @@
 import { compile } from 'sass';
-import { readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+const tokens = JSON.parse(readFileSync('scripts/public-tokens.json', 'utf8'));
+const consumers = new Map(Object.keys(tokens).map((key) => [key, new Set()]));
+const defaults = new Map();
 for (const file of readdirSync('styles').filter((x) =>
   /^[a-z].*\.scss$/.test(x),
 )) {
@@ -9,7 +12,10 @@ for (const file of readdirSync('styles').filter((x) =>
   let css = compile('styles/' + file).css;
   // A light panel inside a dark page must restore the base token values.
   if (out === 'styles' || out === 'tokens') {
-    css = css.replace(/^:root \{/m, ':root, [data-theme="light"]:where(:not([data-neu-theme="high-contrast"] *)) {');
+    css = css.replace(
+      /^:root \{/m,
+      ':root, [data-theme="light"]:where(:not([data-neu-theme="high-contrast"] *)) {',
+    );
   }
   // React renders the host and the component root as one native element.
   // Lower specificity lets the BEM root choose its own display mode.
@@ -64,5 +70,45 @@ for (const file of readdirSync('styles').filter((x) =>
     ['.neu-radio--checked', '.neu-radio:has(input:checked)'],
   ])
     css = css.replaceAll(target, ':is(' + target + ', ' + scope + ')');
+  if (out === 'tokens') {
+    for (const [, token, value] of css.matchAll(
+      /^\s*(--neu-[\w-]+):\s*([^;]+);/gm,
+    )) {
+      if (!defaults.has(token)) defaults.set(token, value);
+    }
+  }
+  if (out !== 'styles') {
+    for (const [, key] of css.matchAll(/var\(\s*(--neu-[\w-]+)/g))
+      consumers.get(key)?.add(out);
+  }
   writeFileSync('dist/' + out + '.css', css);
 }
+
+const manifest = Object.entries(tokens).map(
+  ([token, [category, owner, fallback]]) => {
+    const value = defaults.get(token) ?? fallback;
+    if (value === undefined) throw Error('Missing token default: ' + token);
+    return {
+      token,
+      category,
+      owner,
+      public: true,
+      default: value,
+      defaultSource: defaults.has(token) ? 'root' : 'component-fallback',
+      fallback: [...new Set(value?.match(/--neu-[\w-]+/g) ?? [])],
+      consumedIn: [...consumers.get(token)].sort(),
+    };
+  },
+);
+writeFileSync(
+  'dist/token-manifest.json',
+  JSON.stringify(
+    {
+      schemaVersion: 1,
+      publicTokenCount: manifest.length,
+      tokens: manifest,
+    },
+    null,
+    2,
+  ) + '\n',
+);

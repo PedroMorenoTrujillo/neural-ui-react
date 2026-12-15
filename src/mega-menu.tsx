@@ -273,9 +273,20 @@ export function MegaMenu({
                     {item.badge != null && (
                       <span className="neu-mega-menu__badge">{item.badge}</span>
                     )}
-                    <span className="neu-mega-menu__chevron">
-                      <Icon name="down" />
-                    </span>
+                    <svg
+                      width="16"
+                      height="16"
+                      className="neu-mega-menu__chevron"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
                   </button>
                   {current === i && (
                     <div

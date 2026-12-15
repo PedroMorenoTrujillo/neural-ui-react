@@ -95,7 +95,7 @@ export function MenuButton({
         }}
       >
         {!iconOnly && (triggerContent ?? label)}
-        {(iconOnly || showChevron) && <Icon name="down" />}
+        {(iconOnly || showChevron) && <Icon name="disclosure-down" />}
       </button>
       {open && (
         <div

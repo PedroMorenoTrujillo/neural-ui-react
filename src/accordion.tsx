@@ -1,7 +1,6 @@
 'use client';
 import { useId, useState, type ReactNode } from 'react';
 import { type State } from './shared.js';
-import { Icon } from './icons.js';
 export function Accordion({
   items,
   multiple,
@@ -85,7 +84,19 @@ export function Accordion({
             >
               <span className="neu-accordion__title">{title}</span>
               <span className="neu-accordion__chevron">
-                <Icon name="down" />
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
               </span>
             </button>
             <div

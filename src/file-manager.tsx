@@ -1,4 +1,6 @@
 'use client';
+import { useNeuralConfig } from './config.js';
+
 import { useState, useRef, useEffect } from 'react';
 import { Button } from './button.js';
 import { DataView } from './data-view.js';
@@ -41,13 +43,17 @@ export function FileManager({
   files,
   back,
   onOpen,
-  locale = 'en',
+  locale: localeProp,
   rootLabel,
   folderId,
   onFolderChange,
   onRequest,
   readOnly = false,
 }: FileManagerProps) {
+  const config = useNeuralConfig();
+  const locale =
+    localeProp ?? (config.locale?.toLowerCase().startsWith('es') ? 'es' : 'en');
+
   const es = locale === 'es',
     root = rootLabel ?? (es ? 'Archivos' : 'Files'),
     canEdit = !readOnly && !!onRequest;

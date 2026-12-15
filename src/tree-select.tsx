@@ -311,7 +311,15 @@ export function TreeSelect({
               open && 'neu-tree-select__chevron--open',
             )}
           >
-            <Icon name="down" />
+            <svg
+              width="16"
+              height="16"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
           </span>
         </button>
         {clearable &&

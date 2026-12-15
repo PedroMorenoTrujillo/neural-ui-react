@@ -1,12 +1,40 @@
+'use client';
+import { useContext } from 'react';
+import { IconProvider } from './icons.js';
+function Inbox() {
+  const resolve = useContext(IconProvider);
+  return (
+    resolve?.('empty-inbox', 48, {
+      key: 'empty-inbox',
+      size: 48,
+      strokeWidth: 2,
+      label: null,
+    }) ?? (
+      <svg
+        width="1em"
+        height="1em"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
+        <path d="M4 4h16v16H4z M4 13h5l1 3h4l1-3h5" />
+      </svg>
+    )
+  );
+}
 import type { ReactNode } from 'react';
 export function EmptyState({
   size = 'md',
   tone = 'neutral',
   density = 'normal',
-  iconSize,
+  iconSize = '3rem',
   title,
   description,
-  icon,
+  icon = <Inbox />,
   children,
 }: {
   size?: 'md' | 'sm' | 'lg';

@@ -314,7 +314,15 @@ export function Tree({
               {pending ? (
                 <span className="neu-tree__spinner" aria-hidden="true" />
               ) : (
-                <Icon name="right" />
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path d="m7 5 6 5-6 5" />
+                </svg>
               )}
             </button>
           ) : (
@@ -408,7 +416,7 @@ export function Tree({
                 }
               }}
             >
-              <Icon name="grip" />
+              <Icon name="drag-handle" />
             </button>
           )}
         </div>

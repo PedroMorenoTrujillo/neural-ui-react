@@ -129,7 +129,7 @@ export function OrderList({
                     drag.current = null;
                   }}
                 >
-                  <Icon name="grip" />
+                  <Icon name="drag-handle" />
                 </span>
               )}
               <button
@@ -174,7 +174,7 @@ export function OrderList({
                       }
                     }}
                   >
-                    <Icon name={delta < 0 ? 'arrow-up' : 'arrow-down'} />
+                    <Icon name={delta < 0 ? 'move-up' : 'move-down'} />
                   </Button>
                 );
               })}

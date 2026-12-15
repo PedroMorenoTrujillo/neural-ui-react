@@ -28,7 +28,7 @@ function Star({ filled }: { filled: boolean }) {
       strokeLinejoin="round"
       strokeWidth="1.5"
     >
-      <path d="M12 2l3 6.5 7 .9-5.1 5 1.2 7-6.1-3.3-6.1 3.3 1.2-7-5.1-5 7-.9Z" />
+      <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
     </svg>
   );
 }

@@ -258,7 +258,19 @@ function Chips({
                   onRemove(o);
                 }}
               >
-                ×
+                <svg
+                  width="10"
+                  height="10"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             )}
           </span>
@@ -295,7 +307,21 @@ function Chips({
           <span className="neu-select__chip-measure-item" key={o.value}>
             <span className="neu-select__chip-measure-label">{o.label}</span>
             {!locked && !o.disabled && (
-              <span className="neu-select__chip-measure-remove">×</span>
+              <span className="neu-select__chip-measure-remove">
+                <svg
+                  width="10"
+                  height="10"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </span>
             )}
           </span>
         ))}
@@ -846,9 +872,11 @@ export function Select(props: SelectProps | MultiSelectProps) {
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="2"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
                         >
-                          <path d="M5 12l4 4L19 6" />
+                          <polyline points="20 6 9 17 4 12" />
                         </svg>
                       )}
                     </div>

@@ -2,7 +2,6 @@
 import { useState, useId, useRef, useEffect, type CSSProperties } from 'react';
 import { useValue } from './use-value.js';
 import type { State } from './shared.js';
-import { Icon } from './icons.js';
 export type TaskCard = {
   id: string;
   title: string;
@@ -218,7 +217,19 @@ export function Kanban({
                       }
                       onClick={() => begin(moving === c.id ? undefined : c.id)}
                     >
-                      <Icon name="move" />
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m8 4-4 4 4 4M4 8h12m0 4 4 4-4 4M20 16H8" />
+                      </svg>
                       {moveLabel}
                     </button>
                     {moving === c.id && (

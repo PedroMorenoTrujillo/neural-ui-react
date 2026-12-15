@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Icon } from './icons.js';
 import { useValue } from './use-value.js';
 import { clamp, type State } from './shared.js';
 export function Carousel({
@@ -118,14 +117,30 @@ export function Carousel({
           disabled={!circular && (back ? index === 0 : index === count - 1)}
           onClick={() => move(index + (back ? -1 : 1))}
         >
-          <span
-            style={{
-              display: 'inline-flex',
-              transform: vertical ? 'rotate(90deg)' : undefined,
-            }}
+          <svg
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
           >
-            <Icon name={back ? 'previous' : 'next'} size={20} />
-          </span>
+            <path
+              d={
+                vertical
+                  ? back
+                    ? 'm6 15 6-6 6 6'
+                    : 'm6 9 6 6 6-6'
+                  : back
+                    ? 'm15 18-6-6 6-6'
+                    : 'm9 18 6-6-6-6'
+              }
+            />
+          </svg>
         </button>
       )
     );

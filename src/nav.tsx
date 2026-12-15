@@ -119,7 +119,7 @@ export function Nav({
         {badge(item)}
         {item.external && (
           <span className="neu-nav__external-icon">
-            <Icon name="external" size={11} />
+            <Icon name="external-link" size={nested ? 11 : child ? 12 : 13} />
           </span>
         )}
       </a>

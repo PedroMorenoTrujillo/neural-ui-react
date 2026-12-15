@@ -1,6 +1,7 @@
 'use client';
 import { useState, useRef, useId, useEffect } from 'react';
 import { Icon } from './icons.js';
+import { StatusIcon } from './status-icon.js';
 export type NotificationItem = {
   id: string;
   text: string;
@@ -76,7 +77,7 @@ export function NotificationCenter({
         onClick={() => set(!open)}
       >
         <span aria-hidden="true" className="neu-nc__bell-icon">
-          <Icon name="bell" size={18} />
+          <Icon name="notifications" size={19.2} />
         </span>
         {count > 0 && (
           <span aria-hidden="true" className="neu-nc__badge">
@@ -141,11 +142,9 @@ export function NotificationCenter({
                       if (!item.read) onRead(item.id);
                     }}
                   >
-                    {item.icon && (
-                      <span className="neu-nc__item-icon" aria-hidden="true">
-                        {item.icon}
-                      </span>
-                    )}
+                    <span className="neu-nc__item-icon" aria-hidden="true">
+                      {item.icon ?? <StatusIcon tone={item.tone} />}
+                    </span>
                     {item.title && (
                       <span className="neu-nc__item-title">{item.title}</span>
                     )}

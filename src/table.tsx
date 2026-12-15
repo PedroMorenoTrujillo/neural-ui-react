@@ -832,7 +832,11 @@ export function Table<Row>({
                                   strokeWidth="2"
                                   aria-hidden="true"
                                 >
-                                  <path d="M9 5l7 7-7 7" />
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="m9 5 7 7-7 7"
+                                  />
                                 </svg>
                               </button>
                             </td>

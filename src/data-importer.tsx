@@ -1,4 +1,6 @@
 'use client';
+import { useNeuralConfig } from './config.js';
+
 import { Select } from './select.js';
 import { Input } from './input.js';
 import { Table } from './table.js';
@@ -109,9 +111,13 @@ export function DataImporter(props: DataImporterProps) {
     submit = 'Import',
     error = 'Invalid CSV',
     disabled = false,
-    locale = 'en',
+    locale: localeProp,
     editable = true,
   } = props;
+  const config = useNeuralConfig();
+  const locale =
+    localeProp ?? (config.locale?.toLowerCase().startsWith('es') ? 'es' : 'en');
+
   const [text, set] = useState(initialText),
     [invalid, flag] = useState(false);
   const [data, load] = useState<string[][]>([]),

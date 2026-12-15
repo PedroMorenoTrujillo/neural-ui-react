@@ -1,4 +1,6 @@
 'use client';
+import { useNeuralConfig } from './config.js';
+
 import { DateInput } from './date-input.js';
 import { useValue } from './use-value.js';
 import type { State } from './shared.js';
@@ -24,12 +26,16 @@ export function DateTimeRangeInput({
   endLabel,
   min,
   max,
-  locale = 'en',
+  locale: localeProp,
   required,
   disabled,
   readOnly,
   ...state
 }: DateTimeRangeInputProps) {
+  const config = useNeuralConfig();
+  const locale =
+    localeProp ?? (config.locale?.toLowerCase().startsWith('es') ? 'es' : 'en');
+
   const [range, set] = useValue<DateRange>(state, ['', '']);
   return (
     <fieldset className="neu-date-time-range-input" disabled={disabled}>

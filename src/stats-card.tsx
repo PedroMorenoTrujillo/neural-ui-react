@@ -1,3 +1,4 @@
+import { Icon } from './icons.js';
 export function StatsCard({
   footer,
   icon,
@@ -33,22 +34,16 @@ export function StatsCard({
                 (change > 0 ? 'up' : change < 0 ? 'down' : 'neutral')
               }
             >
-              {change !== 0 && (
-                <span
-                  aria-hidden="true"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flex: 'none',
-                    lineHeight: 1,
-                    width: '0.875rem',
-                    height: '0.875rem',
-                  }}
-                >
-                  {change > 0 ? '↗' : '↘'}
-                </span>
-              )}{' '}
+              <Icon
+                name={
+                  change > 0
+                    ? 'trend-up'
+                    : change < 0
+                      ? 'trend-down'
+                      : 'neutral-trend'
+                }
+                size={14}
+              />{' '}
               {change > 0 ? '+' : ''}
               {change < 0 ? '−' + Math.abs(change) : change}%
             </span>

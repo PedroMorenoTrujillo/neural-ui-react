@@ -200,7 +200,7 @@ export function PickList({
                       drag.current = null;
                     }}
                   >
-                    <Icon name="grip" />
+                    <Icon name="drag-handle" />
                   </span>
                 )}
                 <button
@@ -238,7 +238,7 @@ export function PickList({
                         if (other !== undefined) move(side, s, other);
                       }}
                     >
-                      <Icon name={delta < 0 ? 'arrow-up' : 'arrow-down'} />
+                      <Icon name={delta < 0 ? 'move-up' : 'move-down'} />
                     </Button>
                   );
                 })}
@@ -268,8 +268,8 @@ export function PickList({
               onClick={() => transfer(side, candidates)}
             >
               <span style={{ display: 'inline-flex' }}>
-                <Icon name={side ? 'arrow-left' : 'arrow-right'} />
-                {all && <Icon name={side ? 'arrow-left' : 'arrow-right'} />}
+                <Icon name={side ? 'move-left' : 'move-right'} />
+                {all && <Icon name={side ? 'move-left' : 'move-right'} />}
               </span>
             </button>
           );

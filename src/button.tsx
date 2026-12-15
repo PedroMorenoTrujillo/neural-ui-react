@@ -68,9 +68,19 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             </svg>
           </span>
         )}
-        {!loading && icon && iconPosition === 'start' && <Icon name={icon} />}
+        {!loading && icon && iconPosition === 'start' && (
+          <Icon
+            name={icon}
+            size={size === 'sm' ? 14 : size === 'lg' ? 18 : 16}
+          />
+        )}
         {children}
-        {!loading && icon && iconPosition === 'end' && <Icon name={icon} />}
+        {!loading && icon && iconPosition === 'end' && (
+          <Icon
+            name={icon}
+            size={size === 'sm' ? 14 : size === 'lg' ? 18 : 16}
+          />
+        )}
       </button>
     );
   },

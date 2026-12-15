@@ -252,7 +252,21 @@ export function Uploader({
               }}
             >
               <div className="neu-uploader__empty-icon" aria-hidden="true">
-                <Icon name="upload" size={24} />
+                <svg
+                  width="24"
+                  height="24"
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
               </div>
               <div className="neu-uploader__copy">
                 {headline && headline !== chooseLabel && (
@@ -291,7 +305,7 @@ export function Uploader({
             aria-describedby={descriptionIds}
             onClick={choose}
           >
-            <Icon name="arrow-up" />
+            <Icon name="upload" />
             {showPickerText && chooseLabel}
           </Button>
         )}
@@ -375,7 +389,20 @@ export function Uploader({
                       button.current?.focus();
                     }}
                   >
-                    {removeLabel}
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
                   </button>
                 </li>
               ))}

@@ -1,4 +1,6 @@
 'use client';
+import { useNeuralConfig } from './config.js';
+
 import { useEffect, useRef, useState, useId, type ReactNode } from 'react';
 import type {
   PDFDocumentProxy,
@@ -8,7 +10,6 @@ import type {
 } from 'pdfjs-dist';
 import { Button } from './button.js';
 import { Input } from './input.js';
-import { Icon } from './icons.js';
 export type PdfViewerProps = {
   title: string;
   filename?: string;
@@ -56,10 +57,14 @@ function DocumentViewer({
   workerSrc,
   title,
   filename = 'document.pdf',
-  locale = 'en',
+  locale: localeProp,
   onPageChange,
   onLoadError,
 }: SourceProps) {
+  const config = useNeuralConfig();
+  const locale =
+    localeProp ?? (config.locale?.toLowerCase().startsWith('es') ? 'es' : 'en');
+
   const es = locale === 'es',
     id = useId();
   const [documentState, ready] = useState<{
@@ -249,9 +254,123 @@ function DocumentViewer({
     printFrame.current = frame;
     document.body.append(frame);
   }
+  const toolIcons = {
+    search: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6" />
+      </svg>
+    ),
+    download: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+      </svg>
+    ),
+    print: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1" />
+      </svg>
+    ),
+    previous: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="m15 6-6 6 6 6" />
+      </svg>
+    ),
+    next: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="m9 6 6 6-6 6" />
+      </svg>
+    ),
+    minus: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M5 12h14" />
+      </svg>
+    ),
+    add: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M5 12h14M12 5v14" />
+      </svg>
+    ),
+  };
   const tool = (
     name: string,
-    icon: string,
+    icon: keyof typeof toolIcons,
     action: () => void,
     disabled = false,
   ): ReactNode => (
@@ -264,7 +383,7 @@ function DocumentViewer({
       disabled={disabled || !count}
       onClick={action}
     >
-      <Icon name={icon} size={18} />
+      {toolIcons[icon]}
     </Button>
   );
   return (
@@ -287,7 +406,7 @@ function DocumentViewer({
           disabled={!count}
           onClick={() => show(!search)}
         >
-          <Icon name="search" size={18} />
+          {toolIcons.search}
         </Button>
         {count && documentState ? (
           <a
@@ -296,7 +415,7 @@ function DocumentViewer({
             href={documentState.url}
             aria-label={es ? 'Descargar PDF' : 'Download PDF'}
           >
-            <Icon name="download" size={18} />
+            {toolIcons.download}
           </a>
         ) : (
           tool(es ? 'Descargar PDF' : 'Download PDF', 'download', () => {})

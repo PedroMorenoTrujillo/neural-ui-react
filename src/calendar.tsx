@@ -1,8 +1,10 @@
 'use client';
+import { useNeuralConfig } from './config.js';
+import { calendarDay } from './calendar-day.js';
+
 import { useState } from 'react';
 import { useValue } from './use-value.js';
 import type { State } from './shared.js';
-import { Icon } from './icons.js';
 export type CalendarEvent = {
   id: string;
   date: string;
@@ -37,11 +39,11 @@ function shift(d: Date, days: number) {
 export function Calendar({
   renderEvent,
   month,
-  locale = 'en',
-  previous = 'Previous',
-  next = 'Next',
+  locale: localeProp,
+  previous,
+  next,
   todayLabel,
-  today,
+  today: todayProp,
   firstDayOfWeek = 1,
   showHeader = true,
   events = [],
@@ -51,6 +53,11 @@ export function Calendar({
   onMonthChange,
   ...state
 }: CalendarProps) {
+  const config = useNeuralConfig();
+  const locale = localeProp ?? config.locale ?? 'en';
+
+  const today =
+    todayProp ?? (config.now === undefined ? undefined : calendarDay(config));
   const [selected, set] = useValue(state, ''),
     [page, browse] = useState<{ base: string; value: string }>();
   const es = locale.startsWith('es'),
@@ -85,12 +92,7 @@ export function Calendar({
     } else visit(iso(shift(active, (week ? 7 : 1) * dir)), true);
   }
   function now() {
-    const d = new Date();
-    visit(
-      today ??
-        iso(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))),
-      true,
-    );
+    visit(today ?? calendarDay(config), true);
   }
   function eventItem(event: CalendarEvent, compact = false) {
     const classes =
@@ -141,10 +143,23 @@ export function Calendar({
             <button
               type="button"
               className="neu-calendar__nav-btn"
-              aria-label={previous}
+              aria-label={previous ?? (es ? 'Anterior' : 'Previous')}
               onClick={() => step(-1)}
             >
-              <Icon name="previous" />
+              <svg
+                width="1em"
+                height="1em"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m15 18-6-6 6-6" />
+              </svg>
             </button>
             <button type="button" className="neu-calendar__today" onClick={now}>
               {todayLabel ?? (es ? 'Hoy' : 'Today')}
@@ -152,10 +167,23 @@ export function Calendar({
             <button
               type="button"
               className="neu-calendar__nav-btn"
-              aria-label={next}
+              aria-label={next ?? (es ? 'Siguiente' : 'Next')}
               onClick={() => step(1)}
             >
-              <Icon name="next" />
+              <svg
+                width="1em"
+                height="1em"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
             </button>
           </div>
         </header>

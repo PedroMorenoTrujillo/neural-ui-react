@@ -7208,7 +7208,7 @@
       {
         "name": "labels",
         "required": false,
-        "type": "Partial<{ strong: string; em: string; u: string; ul: string; ol: string; link: string; table: string; clear: string; variables: string; cancel: string; url: string; }>"
+        "type": "Partial<{ strong: string; em: string; u: string; ul: string; ol: string; link: string; image: string; imageUrl: string; table: string; clear: string; variables: string; cancel: string; url: string; }>"
       },
       {
         "name": "variables",
