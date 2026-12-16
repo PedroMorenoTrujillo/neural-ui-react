@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0-beta.5 — 2026-12-16
+
+### Fixed
+
+- DateInput and DateTimeRangeInput open the picker on the first touch without focusing the text field. Tap the text again to type. The panel adjusts when the on-screen keyboard closes.
+- OrderList and PickList show a moving preview and drop position on touch screens. Drag the handle or press and hold an item. PickList scrolls to reach a destination below the fold.
+- Calendar keeps day numbers and event indicators centered in narrow month grids. TreeSelect keeps the active outline inside each row.
+- DataView shows a visible spinner alongside the loading message in list, grid and table views.
+
 ## 1.0.0-beta.4 — 2026-12-16
 
 ### Fixed
