@@ -2,6 +2,7 @@
 import {
   useLayoutEffect,
   useRef,
+  type DragEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 
@@ -51,7 +52,76 @@ function scrollAtEdge(hit: Element | null, y: number) {
   return before !== window.scrollY;
 }
 
-export function useListTouchDrag<T>(
+// Use the same insertion point and marker for mouse, touch and pen.
+export function useListDrag<T extends string | object>(
+  enabled: boolean,
+  resolve: (source: T, hit: Element, y: number) => Drop | undefined,
+) {
+  const startTouch = useListTouchDrag(enabled, resolve);
+  const active = useRef<T | null>(null);
+  const marker = useRef<Element | null>(null);
+
+  function indicate(drop?: Drop) {
+    if (marker.current !== drop?.element)
+      marker.current?.removeAttribute('data-neu-drop');
+    marker.current = drop?.element ?? null;
+    if (drop) drop.element.setAttribute('data-neu-drop', drop.edge);
+  }
+  function finish() {
+    active.current = null;
+    indicate();
+  }
+  useLayoutEffect(() => finish, [enabled]);
+
+  function destination(e: DragEvent) {
+    if (enabled && active.current !== null && e.target instanceof Element)
+      return resolve(active.current, e.target, e.clientY);
+  }
+
+  return {
+    source(value: T, label: string, fixed: boolean) {
+      if (!enabled || fixed) return { draggable: false };
+      return {
+        draggable: true,
+        onPointerDown: (e: ReactPointerEvent<HTMLElement>) =>
+          startTouch(e, value),
+        onDragStart(e: DragEvent<HTMLElement>) {
+          if (e.defaultPrevented) return;
+          const row = e.currentTarget.parentElement!;
+          const { left, top } = row.getBoundingClientRect();
+          active.current = value;
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', label);
+          e.dataTransfer.setDragImage(row, e.clientX - left, e.clientY - top);
+        },
+        onDragEnd: finish,
+      };
+    },
+    target: {
+      onDragOver(e: DragEvent) {
+        const drop = destination(e);
+        indicate(drop);
+        if (drop) e.preventDefault();
+      },
+      onDragLeave(e: DragEvent) {
+        if (!(
+          e.relatedTarget instanceof Node &&
+          e.currentTarget.contains(e.relatedTarget)
+        ))
+          indicate();
+      },
+      onDrop(e: DragEvent) {
+        const drop = destination(e);
+        finish();
+        if (!drop) return;
+        e.preventDefault();
+        drop.commit();
+      },
+    },
+  };
+}
+
+function useListTouchDrag<T>(
   enabled: boolean,
   resolve: (source: T, hit: Element, y: number) => Drop | undefined,
 ) {

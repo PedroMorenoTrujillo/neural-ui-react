@@ -1,5 +1,5 @@
 'use client';
-import { useListTouchDrag } from './list-touch-drag.js';
+import { useListDrag } from './list-touch-drag.js';
 import { Icon } from './icons.js';
 import { Button } from './button.js';
 import { useRef, useState, useEffect } from 'react';
@@ -51,7 +51,6 @@ export function PickList({
   const [sourceOrder, order] = useState<readonly string[]>([]);
   const [marked, mark] = useState<readonly string[]>([]);
   const [queries, search] = useState<string[]>(defaultFilterValues ?? ['', '']);
-  const drag = useRef<{ side: Side; item: string } | null>(null);
   const focus = useRef<{ side: Side; item: string } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const target = items.filter((s) => options.includes(s));
@@ -130,7 +129,7 @@ export function PickList({
     if (side === 0) update(rest, next);
     else update(next, rest);
   }
-  const startTouch = useListTouchDrag<{ side: Side; item: string }>(
+  const drag = useListDrag<{ side: Side; item: string }>(
     dragDrop && !disabled,
     (from, hit, y) => {
       const column = hit.closest('.neu-pick-list__column');
@@ -177,26 +176,6 @@ export function PickList({
         role="group"
         aria-label={labels[side]}
         tabIndex={-1}
-        onDragOver={(e) => {
-          if (
-            dragDrop &&
-            !disabled &&
-            drag.current &&
-            drag.current.side !== side
-          )
-            e.preventDefault();
-        }}
-        onDrop={(e) => {
-          const from = drag.current;
-          if (!dragDrop || disabled || !from || from.side === side) return;
-          e.preventDefault();
-          drag.current = null;
-          const rows = e.currentTarget.querySelectorAll(
-            ':scope > .neu-pick-list__list > .neu-pick-list__item',
-          );
-          const at = pickListDropIndex(lists[side], shown, rows, e.clientY);
-          transfer(from.side, [from.item], at);
-        }}
       >
         <h3>{labels[side]}</h3>
         {filter && (
@@ -222,6 +201,7 @@ export function PickList({
           )}
           {shown.map((s, i) => {
             const fixed = disabled || locked.includes(s),
+              dragSource = drag.source({ side, item: s }, s, fixed),
               selected = marked.includes(s);
             return (
               <div
@@ -230,34 +210,12 @@ export function PickList({
                   dragDrop && 'neu-pick-list__item--draggable',
                 )}
                 key={s}
-                onDragOver={(e) => {
-                  if (drag.current?.side === side && !fixed) e.preventDefault();
-                }}
-                onDrop={(e) => {
-                  if (drag.current?.side === side) {
-                    e.preventDefault();
-                    move(side, drag.current.item, s);
-                    drag.current = null;
-                  }
-                }}
               >
                 {dragDrop && (
                   <span
                     aria-hidden="true"
                     className="neu-pick-list__drag-handle"
-                    draggable={!fixed}
-                    onPointerDown={
-                      fixed
-                        ? undefined
-                        : (e) => startTouch(e, { side, item: s })
-                    }
-                    onDragStart={(e) => {
-                      drag.current = { side, item: s };
-                      e.dataTransfer.setData('text/plain', s);
-                    }}
-                    onDragEnd={() => {
-                      drag.current = null;
-                    }}
+                    {...dragSource}
                   >
                     <Icon name="drag-handle" />
                   </span>
@@ -265,11 +223,7 @@ export function PickList({
                 <button
                   type="button"
                   aria-pressed={selected}
-                  onPointerDown={
-                    dragDrop && !fixed
-                      ? (e) => startTouch(e, { side, item: s })
-                      : undefined
-                  }
+                  {...dragSource}
                   disabled={fixed}
                   className={cx(
                     'neu-pick-list__option',
@@ -314,7 +268,7 @@ export function PickList({
     );
   }
   return (
-    <div ref={root} className="neu-pick-list__layout">
+    <div ref={root} className="neu-pick-list__layout" {...drag.target}>
       {column(0)}
       <div className="neu-pick-list__actions">
         {transferLabels.map((label, i) => {
@@ -331,9 +285,14 @@ export function PickList({
               disabled={disabled || !candidates.length}
               onClick={() => transfer(side, candidates)}
             >
-              <span style={{ display: 'inline-flex' }}>
-                <Icon name={side ? 'move-left' : 'move-right'} />
-                {all && <Icon name={side ? 'move-left' : 'move-right'} />}
+              <span className="neu-pick-list__arrows">
+                <Icon
+                  name={side ? 'move-left' : 'move-right'}
+                  size={all ? 14 : 16}
+                />
+                {all && (
+                  <Icon name={side ? 'move-left' : 'move-right'} size={14} />
+                )}
               </span>
             </button>
           );
