@@ -8,8 +8,8 @@ on:
         required: true
         type: string
       sha256:
-        description: SHA-256 of the package tested in the showcase
-        required: true
+        description: SHA-256 tested in the showcase (blank to build only)
+        required: false
         type: string
 
 permissions:
@@ -39,16 +39,16 @@ jobs:
       - name: Check release inputs
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
-          [[ "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          [[ -z "$EXPECTED" || "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
           test "$(node -p "require('./package.json').name")" = '@neural-ui/react'
           test "$(node -p "require('./package.json').version")" = "$VERSION"
       - run: npm install --global npm@10.9.8 --ignore-scripts
       - run: npm ci
       - run: npm run verify:release
-      - name: Match the reviewed tarball
+      - name: Pack for showcase verification
         run: |
           file=$(npm pack --silent --ignore-scripts)
-          echo "$EXPECTED  $file" | sha256sum --check
+          sha256sum "$file" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: react-package
@@ -56,7 +56,12 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+      - name: Match the reviewed tarball
+        if: inputs.sha256 != ''
+        run: echo "$EXPECTED  neural-ui-react-$VERSION.tgz" | sha256sum --check
+
   publish:
+    if: inputs.sha256 != ''
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 6

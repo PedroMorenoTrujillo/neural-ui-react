@@ -46,7 +46,14 @@ npm test
 
 Configura una sola vez el Trusted Publisher de npm para `@neural-ui/react`. Selecciona GitHub Actions, propietario `PedroMorenoTrujillo`, repositorio `neural-ui-react` y archivo `publish.yml`. Deja el entorno vacío. Habilita los permisos de publicación directa y de gestión de dist-tags. No guardes un token de npm en GitHub.
 
-Con el candidato validado y la revisión en la punta de `main`, el propietario puede iniciar una publicación manual. Usa el SHA-256 del archivo instalado en el showcase.
+Con la revisión en la punta de `main`, el propietario puede preparar el paquete sin publicar. Usa el archivo del trabajo de GitHub para que diferencias de empaquetado entre plataformas no alteren la suma.
+
+```sh
+gh workflow run publish.yml --ref main -f version="$VERSION"
+gh run download "$RUN_ID" -n react-package -D "$CANDIDATE_DIR"
+```
+
+Instala ese archivo en la copia aislada del showcase. Tras verificarlo, inicia la publicación con su SHA-256 y la misma revisión de `main`.
 
 ```sh
 gh workflow run publish.yml --ref main -f version="$VERSION" -f sha256="$SHA256"
