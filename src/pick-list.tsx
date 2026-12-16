@@ -187,6 +187,22 @@ export function PickList({
                   }
                 }}
               >
+                {dragDrop && (
+                  <span
+                    aria-hidden="true"
+                    className="neu-pick-list__drag-handle"
+                    draggable={!fixed}
+                    onDragStart={(e) => {
+                      drag.current = { side, item: s };
+                      e.dataTransfer.setData('text/plain', s);
+                    }}
+                    onDragEnd={() => {
+                      drag.current = null;
+                    }}
+                  >
+                    <Icon name="drag-handle" />
+                  </span>
+                )}
                 <button
                   type="button"
                   aria-pressed={selected}
@@ -204,22 +220,6 @@ export function PickList({
                 >
                   {renderItem?.(s) ?? s}
                 </button>
-                {dragDrop && (
-                  <span
-                    aria-hidden="true"
-                    className="neu-pick-list__drag-handle"
-                    draggable={!fixed}
-                    onDragStart={(e) => {
-                      drag.current = { side, item: s };
-                      e.dataTransfer.setData('text/plain', s);
-                    }}
-                    onDragEnd={() => {
-                      drag.current = null;
-                    }}
-                  >
-                    <Icon name="drag-handle" />
-                  </span>
-                )}
                 {[-1, 1].map((delta) => {
                   const other = shown[i + delta];
                   return (

@@ -116,21 +116,6 @@ export function OrderList({
               }}
               onDrop={(e) => drop(e, s)}
             >
-              <button
-                type="button"
-                className="neu-order-list__option"
-                disabled={fixed}
-                aria-pressed={pressed}
-                onClick={() =>
-                  select(
-                    pressed
-                      ? selected.filter((x) => x !== s)
-                      : [...selected, s],
-                  )
-                }
-              >
-                {renderItem?.(s) ?? s}
-              </button>
               {dragDrop && (
                 <span
                   aria-hidden="true"
@@ -147,6 +132,21 @@ export function OrderList({
                   <Icon name="drag-handle" />
                 </span>
               )}
+              <button
+                type="button"
+                className="neu-order-list__option"
+                disabled={fixed}
+                aria-pressed={pressed}
+                onClick={() =>
+                  select(
+                    pressed
+                      ? selected.filter((x) => x !== s)
+                      : [...selected, s],
+                  )
+                }
+              >
+                {renderItem?.(s) ?? s}
+              </button>
               {[-1, 1].map((delta) => {
                 const neighbor = visible[i + delta];
                 return (

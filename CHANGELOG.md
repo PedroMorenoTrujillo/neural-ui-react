@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-beta.3 — 2026-12-16
+
+### Fixed
+
+- OrderList and PickList place the drag handle at the start of each row. Labels use the remaining width, with move actions at the end in both reading directions.
+- Drag handles have a larger target on touch screens and show when an item is locked. OrderList separates the search field from the list.
+
 ## 1.0.0-beta.2 — 2026-12-16
 
 ### Fixed

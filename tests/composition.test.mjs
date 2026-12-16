@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
+import { OrderList } from '../dist/order-list.js';
+import { PickList } from '../dist/pick-list.js';
 import { Nav } from '../dist/nav.js';
 import { Table } from '../dist/table.js';
 import { Select } from '../dist/select.js';
@@ -95,7 +97,9 @@ test('Nav retains the disabled link name and role without a destination', () => 
       h(Nav, {
         label: 'Navigation',
         collapsed,
-        items: [{ label: 'Settings', href: '/settings', disabled: true, badge: 2 }],
+        items: [
+          { label: 'Settings', href: '/settings', disabled: true, badge: 2 },
+        ],
       }),
     );
     const link = markup.match(/<a\b[^>]*>/)?.[0];
@@ -105,5 +109,31 @@ test('Nav retains the disabled link name and role without a destination', () => 
     assert.doesNotMatch(link, /\s(?:href|tabindex)=/i);
     if (collapsed) assert.match(link, /aria-label="Settings 2"/);
     else assert.match(markup, />Settings<\/span>/);
+  }
+});
+
+test('draggable lists put the grip before the option and lock it with its item', () => {
+  const items = ['Atlas', 'Locked'];
+  for (const [List, props] of [
+    [OrderList, { label: 'Order', defaultValue: items }],
+    [PickList, { labels: ['Source', 'Target'], options: items }],
+  ]) {
+    const render = (dragDrop) =>
+      renderToString(h(List, { ...props, locked: ['Locked'], dragDrop }));
+    const html = render(true);
+    const grips = [
+      ...html.matchAll(/__drag-handle"[^>]*draggable="(true|false)"/g),
+    ];
+    const options = [...html.matchAll(/__option\b/g)];
+    assert.deepEqual(
+      grips.map((m) => m[1]),
+      ['true', 'false'],
+    );
+    assert.equal(options.length, 2);
+    assert.ok(grips[0].index < options[0].index);
+    assert.ok(
+      options[0].index < grips[1].index && grips[1].index < options[1].index,
+    );
+    assert.doesNotMatch(render(false), /__drag-handle/);
   }
 });
