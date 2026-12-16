@@ -7,6 +7,8 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from 'react';
+import { Icon } from './icons.js';
+import { useListDrag } from './list-touch-drag.js';
 import { useValue } from './use-value.js';
 import type { State } from './shared.js';
 export type TaskCard = {
@@ -41,6 +43,8 @@ function describeMove({ action, card, column, position }: KanbanMove) {
 export type KanbanProps = State<readonly TaskCard[]> & {
   columns: readonly string[];
   moveLabel?: string;
+  up?: string;
+  down?: string;
   instructions?: string;
   moveAnnouncement?: (move: KanbanMove) => string;
   invalidLabel?: string;
@@ -55,6 +59,8 @@ export type KanbanProps = State<readonly TaskCard[]> & {
 export function Kanban({
   columns,
   moveLabel = 'Move',
+  up = 'Move up',
+  down = 'Move down',
   instructions = 'Press Space or Enter to start moving a card. Use arrows, Home or End to choose a position. Press Space or Enter to confirm or Escape to cancel.',
   moveAnnouncement = describeMove,
   invalidLabel = 'Invalid board',
@@ -96,6 +102,70 @@ export function Kanban({
     restore.current = id;
     begin(undefined);
   }
+  // Positions refer to the destination after removing the moving card.
+  function place(card: TaskCard, column: string, offset: number) {
+    const others = cards.filter(
+      (item) => item !== card && item.column === column,
+    );
+    const next = cards.filter((item) => item !== card);
+    const before = others[offset],
+      last = others.at(-1);
+    const insertion = before
+      ? next.indexOf(before)
+      : last
+        ? next.indexOf(last) + 1
+        : next.length;
+    next.splice(insertion, 0, { ...card, column });
+    set(next);
+  }
+  const board = useRef<HTMLDivElement>(null);
+  const drag = useListDrag<string>(true, (id, hit, y) => {
+    const section = hit.closest('.neu-kanban__column');
+    if (!board.current || section?.parentElement !== board.current) return;
+    const column = section.getAttribute('aria-label');
+    const card = cards.find((c) => c.id === id);
+    if (!card || card.disabled || column === null || !columns.includes(column))
+      return;
+    const list = section.querySelector('.neu-kanban__list');
+    if (!list) return;
+    const items = cards.filter((c) => c.column === column);
+    const from = items.indexOf(card);
+    const others = items.filter((c) => c !== card);
+    const over = hit.closest('.neu-kanban__card-shell');
+    let offset = others.length;
+    for (let i = 0; i < others.length; i++) {
+      const row = targets.current.get(others[i]!.id)?.parentElement;
+      if (!row) return;
+      if (from >= 0 && row === over) {
+        offset = i >= from ? i + 1 : i;
+        break;
+      }
+      const box = row.getBoundingClientRect();
+      if (y < box.top + box.height / 2) {
+        offset = i;
+        break;
+      }
+    }
+    if (from === offset) return;
+    const anchor = others[offset] ?? others.at(-1);
+    return {
+      element: anchor ? targets.current.get(anchor.id)!.parentElement! : list,
+      edge: !anchor ? 'empty' : others[offset] ? 'before' : 'after',
+      commit: () => {
+        setTarget(undefined);
+        begin(undefined);
+        announce(
+          moveAnnouncement({
+            action: 'request',
+            card,
+            column,
+            position: offset + 1,
+          }),
+        );
+        place(card, column, offset);
+      },
+    };
+  });
   function move(id: string, column: string) {
     const card = cards.find((x) => x.id === id);
     if (
@@ -164,17 +234,8 @@ export function Kanban({
     setTarget(undefined);
     if (action === 'cancel' || (card.column === column && index === offset))
       return;
-    const next = cards.filter((item) => item !== card);
-    const before = others[offset],
-      last = others.at(-1);
-    const insertion = before
-      ? next.indexOf(before)
-      : last
-        ? next.indexOf(last) + 1
-        : next.length;
-    next.splice(insertion, 0, { ...card, column });
     restoreCard.current = id;
-    set(next);
+    place(card, column, offset);
   }
   const names = new Set(columns),
     ids = new Set<string>();
@@ -194,6 +255,8 @@ export function Kanban({
       role="group"
       aria-describedby={uid}
       className="neu-kanban"
+      ref={board}
+      {...drag.target}
       style={
         { '--neu-kanban-column-width': columnWidth + 'px' } as CSSProperties
       }
@@ -208,16 +271,7 @@ export function Kanban({
         const list = cards.filter((c) => c.column === col),
           limit = limits[col];
         return (
-          <section
-            className="neu-kanban__column"
-            aria-label={col}
-            key={col}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              move(e.dataTransfer.getData('application/x-neu-card'), col);
-            }}
-          >
+          <section className="neu-kanban__column" aria-label={col} key={col}>
             <header className="neu-kanban__column-header">
               <div className="neu-kanban__column-title">
                 <span
@@ -247,16 +301,10 @@ export function Kanban({
                 <p className="neu-kanban__empty">{emptyLabel}</p>
               )}
               {list.map((c, index) => (
-                <div
-                  key={c.id}
-                  draggable={!c.disabled}
-                  onDragStart={(e) =>
-                    e.dataTransfer.setData('application/x-neu-card', c.id)
-                  }
-                  className="neu-kanban__card-shell"
-                >
+                <div key={c.id} className="neu-kanban__card-shell">
                   <article
                     className="neu-kanban__card"
+                    {...drag.source(c.id, c.title, !!c.disabled)}
                     data-neu-kanban-card-id={c.id}
                     role="button"
                     tabIndex={0}
@@ -388,6 +436,39 @@ export function Kanban({
                         id={uid + '-' + encodeURIComponent(c.id)}
                         aria-label={moveLabel + ' ' + c.title}
                       >
+                        {[-1, 1].map((delta) => {
+                          const offset = index + delta;
+                          const label = delta < 0 ? up : down;
+                          return (
+                            <button
+                              key={delta}
+                              type="button"
+                              disabled={
+                                c.disabled ||
+                                offset < 0 ||
+                                offset >= list.length
+                              }
+                              aria-label={label + ' ' + c.title}
+                              title={label}
+                              onClick={() => {
+                                stop(c.id);
+                                announce(
+                                  moveAnnouncement({
+                                    action: 'request',
+                                    card: c,
+                                    column: col,
+                                    position: offset + 1,
+                                  }),
+                                );
+                                place(c, col, offset);
+                              }}
+                            >
+                              <Icon
+                                name={delta < 0 ? 'move-up' : 'move-down'}
+                              />
+                            </button>
+                          );
+                        })}
                         {columns
                           .filter((s) => s !== col)
                           .map((s) => (

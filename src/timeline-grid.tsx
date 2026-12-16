@@ -81,6 +81,9 @@ export function TimelineGrid({
             >
               {periods.map((day, i) => {
                 const checked = slot?.[0] === row.label && slot[1] === day,
+                  occupied = (
+                    'activities' in row ? row.activities : [row]
+                  ).some((item) => item.start <= i && i <= item.end),
                   style = { gridColumn: i + 1 },
                   cls =
                     'neu-timeline-grid__slot' +
@@ -94,7 +97,20 @@ export function TimelineGrid({
                     className={cls + ' neu-timeline-grid__slot-button'}
                     style={style}
                     onClick={() => onSlot(row.label, day)}
-                  />
+                  >
+                    {occupied && (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="neu-timeline-grid__slot-edge"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="neu-timeline-grid__slot-edge"
+                        />
+                      </>
+                    )}
+                  </button>
                 ) : (
                   <div key={day} className={cls} style={style} />
                 );

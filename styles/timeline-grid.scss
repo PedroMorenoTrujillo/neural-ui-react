@@ -9,6 +9,7 @@ neu-timeline-grid {
   gap: var(--neu-space-4);
   width: 100%;
   overflow-x: auto;
+  container: neu-timeline-grid / inline-size;
   color: var(--neu-text);
 
   &--density-compact {
@@ -138,7 +139,8 @@ neu-timeline-grid {
   cursor: pointer;
 }
 
-.neu-timeline-grid__slot-button:hover {
+.neu-timeline-grid__slot-button:empty:hover {
+  border-radius: var(--neu-radius);
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--neu-primary) 7%, var(--neu-surface-2)),
@@ -147,6 +149,26 @@ neu-timeline-grid {
   box-shadow:
     inset 1px 0 0 color-mix(in srgb, var(--neu-primary) 22%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.neu-timeline-grid__slot-button:not(:empty) {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+// Each exposed edge is a hit target for the same slot. Never tint the
+// opposite edge or the space under the activity when hovering one edge.
+.neu-timeline-grid__slot-edge {
+  inline-size: 100%;
+  block-size: 24px;
+  box-sizing: border-box;
+  padding: 3px;
+  border-radius: var(--neu-radius);
+
+  &:hover {
+    background: color-mix(in srgb, var(--neu-primary) 12%, transparent) content-box;
+  }
 }
 
 .neu-timeline-grid__slot-button:focus-visible,
@@ -222,6 +244,18 @@ neu-timeline-grid {
   .neu-timeline-grid__row {
     grid-template-columns: minmax(140px, 180px) minmax(0, 1fr);
     gap: var(--neu-space-3);
+  }
+}
+
+@container neu-timeline-grid (max-width: 24rem) {
+  .neu-timeline-grid__header,
+  .neu-timeline-grid__row {
+    grid-template-columns: min(7rem, 34cqi) minmax(0, 1fr);
+    gap: var(--neu-space-2);
+  }
+
+  .neu-timeline-grid__row-label {
+    overflow-wrap: anywhere;
   }
 }
 

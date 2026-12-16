@@ -1,0 +1,36 @@
+.neu-list-drag-source {
+  opacity: 0.35;
+}
+
+.neu-list-drag-preview {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: var(--neu-z-tooltip, 2000);
+  margin: 0;
+  border-radius: var(--neu-radius-md, 0.5rem);
+  background: var(--neu-surface, #fff);
+  color: var(--neu-text, #111827);
+  box-shadow: var(--neu-shadow-lg, 0 12px 28px rgb(15 23 42 / 24%));
+  outline: 2px solid var(--neu-primary, #2563eb);
+  opacity: 0.9;
+
+  &, * { pointer-events: none; }
+}
+
+[data-neu-drop='before'],
+[data-neu-drop='after'] {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--neu-primary, #2563eb);
+    pointer-events: none;
+  }
+}
+[data-neu-drop='before']::after { top: 0; }
+[data-neu-drop='after']::after { bottom: 0; }
+[data-neu-drop='empty'] { border-color: var(--neu-primary, #2563eb); }

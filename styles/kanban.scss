@@ -1,3 +1,4 @@
+@use './list-drag';
 @use './button-interaction' as *;
 
 neu-kanban {
@@ -150,6 +151,9 @@ neu-kanban {
   border-radius: var(--neu-radius);
   background: var(--neu-surface);
   cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .neu-kanban__card:focus-visible {
@@ -367,13 +371,9 @@ neu-kanban {
   cursor: not-allowed;
 }
 
-.cdk-drag-preview.neu-kanban__card-shell {
-  box-shadow: var(--neu-shadow-lg);
-  border-color: color-mix(in srgb, var(--neu-primary) 40%, var(--neu-border) 60%);
-}
-
-.cdk-drag-placeholder.neu-kanban__card-shell {
-  opacity: 0.35;
+.neu-kanban__list[data-neu-drop='empty'] {
+  outline: 2px dashed var(--neu-primary);
+  outline-offset: -4px;
 }
 
 .neu-kanban__move-actions { flex-wrap:wrap; }

@@ -142,7 +142,7 @@ function useListTouchDrag<T>(
       return;
     // The grip starts immediately. On the option itself, leave quick taps
     // and swipes to the browser so selection and normal scrolling still work.
-    const hold = e.currentTarget instanceof HTMLButtonElement;
+    const hold = e.currentTarget.matches('button, [role="button"]');
     if (!hold) e.preventDefault();
     cancel.current();
     const handle: HTMLElement = e.currentTarget;

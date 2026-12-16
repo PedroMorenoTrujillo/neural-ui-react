@@ -12,7 +12,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--neu-table-space-sm, 0.5rem);
-    padding-block: var(--neu-table-space-sm, 0.5rem);
+    padding-block: var(--neu-table-space-sm, 0.5rem) var(--neu-space-4, 1rem);
   }
 
   .neu-table2__toolbar {
@@ -103,7 +103,7 @@
   }
 
   .neu-table2__filter-row td {
-    padding-block: var(--neu-table-space-xs, 0.25rem);
+    padding-block: var(--neu-table-space-sm, 0.5rem);
   }
 
   .neu-table2__row-filter {
@@ -307,6 +307,7 @@
 }
 .neu-react-table .neu-table2__pagination {
   flex-wrap: wrap;
+  container: neu-table-pager / inline-size;
   .neu-table2__page-size { inline-size: 4.75rem; margin-inline-start: .5rem; }
   .neu-table2__page-control, .neu-table2__page-number { min-inline-size: 2.25rem; min-block-size: 2.25rem; font: inherit; }
   .neu-table2__page-number[aria-current] {
@@ -322,6 +323,20 @@
   .neu-table2__pagination-report { color: var(--neu-text-muted); margin-inline-start: .75rem; }
   &:dir(rtl) .neu-table2__page-control svg { transform: scaleX(-1); }
 }
+@container neu-table-pager (max-width: 24rem) {
+  .neu-react-table .neu-table2__pagination {
+    .neu-table2__page-control, .neu-table2__page-number {
+      min-inline-size: 1.75rem;
+      padding-inline: 0.25rem;
+    }
+    .neu-table2__pagination-report {
+      flex-basis: 100%;
+      margin-inline-start: 0;
+      text-align: center;
+    }
+  }
+}
+
 .neu-react-table .neu-table2__pagination .neu-input-host {
   max-inline-size: 8rem;
 }
@@ -387,7 +402,8 @@
     }
   }
   .neu-table2__row-filter {
-    inline-size: 11.25rem;
+    inline-size: 100%;
+    min-inline-size: 8rem;
     font-weight: normal;
     > div {padding-block-start: .5rem; min-inline-size: 0;}
   }

@@ -4925,6 +4925,16 @@
         "type": "string"
       },
       {
+        "name": "up",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "down",
+        "required": false,
+        "type": "string"
+      },
+      {
         "name": "instructions",
         "required": false,
         "type": "string"

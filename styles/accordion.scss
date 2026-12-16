@@ -97,10 +97,10 @@
   line-height: 1.7;
   min-block-size: 0;
   padding: 0 var(--neu-space-5);
-  transition: padding-bottom 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: padding-block 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 
   .neu-accordion__item--expanded > .neu-accordion__panel > & {
-    padding-bottom: var(--neu-space-4);
+    padding-block: var(--neu-space-4);
   }
 }
 
