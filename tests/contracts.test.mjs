@@ -14,7 +14,7 @@ import {
 } from '../dist/index.js';
 const read = (x) =>
   JSON.parse(readFileSync(new URL(x, import.meta.url), 'utf8'));
-test('every page is retained and incomplete components stay explicit', () => {
+test('catalog preserves all pages and maps them to React entry points', () => {
   let original = read('../docs/angular-v2-catalog.json'),
     react = read('../dist/catalog.json');
   assert.deepEqual(
@@ -22,10 +22,23 @@ test('every page is retained and incomplete components stay explicit', () => {
     original.components.map((x) => x.slug),
   );
   assert.equal(
-    react.components.filter((x) => x.reactStatus === 'pilot').length,
+    read('../docs/coverage.json').filter((x) => x.reactStatus === 'pilot').length,
     3,
   );
   assert.equal(react.components.length, 117);
+  const matrix = read('../dist/coverage.json');
+  assert.equal(matrix.length, react.components.length);
+  for (const [index, item] of react.components.entries()) {
+    const row = matrix[index];
+    assert.equal(item.slug, row.slug);
+    assert.equal(item.entrypoint, '@neural-ui/react/' + row.slug);
+    assert.equal(item.entrypoint, row.source);
+    assert.equal(item.name, row.symbol);
+    assert.equal(item.kind, row.kind);
+    for (const key of ['angular', 'reactStatus']) {
+      assert.ok(!(key in item) && !(key in row));
+    }
+  }
 });
 test('button is safe in forms by default and exposes pending state', () => {
   const text = renderToString(h(Button, { loading: true }, 'Save'));

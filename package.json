@@ -1,13 +1,35 @@
 {
   "name": "@neural-ui/react",
-  "version": "0.0.1-preview.0",
-  "private": true,
-  "description": "Neural UI components for React",
+  "version": "1.0.0-beta.1",
+  "description": "React components for forms, data tables, schedules and document workflows, with TypeScript and CSS design tokens.",
   "license": "MIT",
+  "author": "Pedro Moreno Trujillo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PedroMorenoTrujillo/neural-ui-react.git"
+  },
+  "homepage": "https://ui.neuralui.org/",
+  "bugs": {
+    "url": "https://github.com/PedroMorenoTrujillo/neural-ui-react/issues"
+  },
+  "keywords": [
+    "neural-ui",
+    "react",
+    "react-components",
+    "typescript",
+    "design-system",
+    "forms",
+    "data-table",
+    "accessibility",
+    "theming"
+  ],
   "type": "module",
+  "types": "./dist/index.d.ts",
+  "style": "./dist/styles.css",
   "files": [
     "dist",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "sideEffects": [
     "**/*.css"
@@ -640,8 +662,10 @@
     "./styles/watermark.css": "./dist/watermark.css"
   },
   "scripts": {
-    "build": "node scripts/build-catalog.mjs && tsc -p tsconfig.json && node scripts/styles.mjs && node scripts/matrix.mjs",
-    "test": "npm run build && node --test"
+    "build": "tsc -p tsconfig.json && node scripts/styles.mjs && node scripts/matrix.mjs",
+    "test": "npm run build && node --test",
+    "docs:sync": "npm run build && node scripts/readme.mjs --write",
+    "verify:release": "npm test && node scripts/readme.mjs && node scripts/verify-release.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
@@ -656,5 +680,10 @@
     "pdfjs-dist": "6.5.438",
     "qrcode-generator": "^2.0.4",
     "read-excel-file": "9.3.26"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org/"
   }
 }

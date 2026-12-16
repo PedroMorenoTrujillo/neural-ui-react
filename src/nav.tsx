@@ -80,6 +80,7 @@ export function Nav({
       <a
         key={item.href}
         href={item.disabled ? undefined : item.href}
+        role={item.disabled ? 'link' : undefined}
         aria-current={active ? (item.currentType ?? 'page') : undefined}
         aria-disabled={item.disabled || undefined}
         aria-label={

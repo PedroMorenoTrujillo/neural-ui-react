@@ -88,3 +88,22 @@ test('Nav identifies the current section without changing ordinary page navigati
     assert.ok(markup.includes('aria-current="' + expected + '"'));
   }
 });
+
+test('Nav retains the disabled link name and role without a destination', () => {
+  for (const collapsed of [true, false]) {
+    const markup = renderToString(
+      h(Nav, {
+        label: 'Navigation',
+        collapsed,
+        items: [{ label: 'Settings', href: '/settings', disabled: true, badge: 2 }],
+      }),
+    );
+    const link = markup.match(/<a\b[^>]*>/)?.[0];
+    assert.ok(link);
+    assert.match(link, /role="link"/);
+    assert.match(link, /aria-disabled="true"/);
+    assert.doesNotMatch(link, /\s(?:href|tabindex)=/i);
+    if (collapsed) assert.match(link, /aria-label="Settings 2"/);
+    else assert.match(markup, />Settings<\/span>/);
+  }
+});

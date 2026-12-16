@@ -10,5 +10,4 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
-      - run: npm pack --dry-run
+      - run: npm run verify:release

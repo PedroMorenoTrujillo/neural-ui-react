@@ -1,8 +1,8 @@
 import ts from 'typescript';
+import { catalog } from './build-catalog.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 const json = (f) => JSON.parse(readFileSync(f));
-const catalog = json('dist/catalog.json'),
-  contract = json('docs/angular-v2-contract.json');
+const contract = json('docs/angular-v2-contract.json');
 const program = ts.createProgram(['dist/index.d.ts'], {
   module: ts.ModuleKind.NodeNext,
   moduleResolution: ts.ModuleResolutionKind.NodeNext,
@@ -110,4 +110,15 @@ const matrix = catalog.components.map(
   },
 );
 writeFileSync('docs/coverage.json', JSON.stringify(matrix, null, 2) + '\n');
-writeFileSync('dist/coverage.json', JSON.stringify(matrix) + '\n');
+const { name, version } = json('package.json');
+const coverage = matrix.map(({ slug, category, symbol, kind, api, variants }) => ({
+  slug, category, symbol, kind, api, variants, source: name + '/' + slug,
+}));
+const components = coverage.map(({ slug, category, symbol, source, kind }) => ({
+  slug, category, kind, name: symbol, entrypoint: source,
+}));
+writeFileSync('dist/coverage.json', JSON.stringify(coverage) + '\n');
+writeFileSync(
+  'dist/catalog.json',
+  JSON.stringify({ name, version, categories: catalog.categories, components }, null, 2) + '\n',
+);
