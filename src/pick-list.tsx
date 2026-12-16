@@ -2,6 +2,7 @@
 import { Icon } from './icons.js';
 import { Button } from './button.js';
 import { useRef, useState, useEffect } from 'react';
+import { pickListDropIndex } from './pick-list-position.js';
 import { useValue } from './use-value.js';
 import { cx, type State } from './shared.js';
 export type PickListProps = State<readonly string[]> & {
@@ -114,16 +115,19 @@ export function PickList({
     if (side === 0) update(next, target);
     else update(source, next);
   }
-  function transfer(side: Side, selected: readonly string[]) {
+  function transfer(side: Side, selected: readonly string[], at?: number) {
     const moved = lists[side].filter(
       (s) => selected.includes(s) && !locked.includes(s),
     );
     if (disabled || !moved.length) return;
     const rest = lists[side].filter((s) => !moved.includes(s));
-    focus.current = { side: side === 0 ? 1 : 0, item: moved[0]! };
+    const destination = side === 0 ? 1 : 0;
+    const next = lists[destination].slice();
+    next.splice(at ?? next.length, 0, ...moved);
+    focus.current = { side: destination, item: moved[0]! };
     mark(marked.filter((s) => !moved.includes(s)));
-    if (side === 0) update(rest, [...target, ...moved]);
-    else update([...source, ...moved], rest);
+    if (side === 0) update(rest, next);
+    else update(next, rest);
   }
   function column(side: Side) {
     const shown = visible(side);
@@ -134,14 +138,24 @@ export function PickList({
         aria-label={labels[side]}
         tabIndex={-1}
         onDragOver={(e) => {
-          if (drag.current && drag.current.side !== side) e.preventDefault();
+          if (
+            dragDrop &&
+            !disabled &&
+            drag.current &&
+            drag.current.side !== side
+          )
+            e.preventDefault();
         }}
         onDrop={(e) => {
-          if (drag.current && drag.current.side !== side) {
-            e.preventDefault();
-            transfer(drag.current.side, [drag.current.item]);
-            drag.current = null;
-          }
+          const from = drag.current;
+          if (!dragDrop || disabled || !from || from.side === side) return;
+          e.preventDefault();
+          drag.current = null;
+          const rows = e.currentTarget.querySelectorAll(
+            ':scope > .neu-pick-list__list > .neu-pick-list__item',
+          );
+          const at = pickListDropIndex(lists[side], shown, rows, e.clientY);
+          transfer(from.side, [from.item], at);
         }}
       >
         <h3>{labels[side]}</h3>

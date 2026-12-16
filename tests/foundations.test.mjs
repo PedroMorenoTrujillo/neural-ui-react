@@ -1,3 +1,4 @@
+import { pickListDropIndex } from '../dist/pick-list-position.js';
 import { neuReorder, neuTransfer } from '../dist/drag-drop.js';
 import { matchesKeyFilter } from '../dist/key-filter.js';
 import test from 'node:test';
@@ -81,4 +82,27 @@ test('whole input patterns are stable for repeated checks', () => {
     assert(matchesKeyFilter(text, name));
     assert(!matchesKeyFilter(text + '!', name));
   }
+});
+
+test('PickList inserts before the row under the pointer or after the last visible row', () => {
+  const items = ['Atlas', 'Birch', 'Cedar'];
+  const rows = [40, 100, 145].map((bottom) => ({
+    getBoundingClientRect: () => ({ bottom }),
+  }));
+  for (const [y, index] of [[5, 0], [39, 0], [40, 1], [92, 1], [127, 2], [160, 3]]) {
+    assert.equal(pickListDropIndex(items, items, rows, y), index);
+  }
+  assert.equal(pickListDropIndex([], [], [], 12), 0);
+});
+
+test('PickList resolves filtered drops in the complete destination', () => {
+  const items = ['Atlas', 'Birch', 'Cedar', 'Delta', 'Locked'];
+  const matches = ['Birch', 'Delta'];
+  const rows = [20, 72].map((bottom) => ({
+    getBoundingClientRect: () => ({ bottom }),
+  }));
+  assert.equal(pickListDropIndex(items, matches, rows, 0), 1);
+  assert.equal(pickListDropIndex(items, matches, rows, 48), 3);
+  assert.equal(pickListDropIndex(items, matches, rows, 90), 4);
+  assert.equal(pickListDropIndex(items, [], [], 90), 5);
 });
