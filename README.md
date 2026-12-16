@@ -31,7 +31,7 @@ Each component has an ES module entry point and TypeScript declarations. Import 
 <!-- neural-ui-metrics:start -->
 | Package | Version | React and React DOM | Catalog entries | Public CSS tokens |
 | --- | --- | --- | ---: | ---: |
-| @neural-ui/react | `1.0.0-beta.1` | `>=19.0.9 <20` | 117 | 270 |
+| @neural-ui/react | `1.0.0-beta.2` | `>=19.0.9 <20` | 117 | 270 |
 <!-- neural-ui-metrics:end -->
 
 The package exports `@neural-ui/react/catalog.json` for component discovery, `@neural-ui/react/coverage.json` for the API inventory and `@neural-ui/react/token-manifest.json` for public CSS properties. Use the exported TypeScript types for generic parameters, callback signatures and nested options.

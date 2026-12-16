@@ -15,8 +15,7 @@
   z-index: 1;
 }
 .neu-select select:focus-visible,
-.neu-listbox select:focus-visible,
-.neu-date-input__trigger:focus-within {
+.neu-listbox select:focus-visible {
   outline: 2px solid var(--neu-border-focus);
   outline-offset: 2px;
 }

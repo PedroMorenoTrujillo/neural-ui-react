@@ -200,6 +200,7 @@ export function DateInput({
     field = id ?? uid,
     panel = uid + '-calendar',
     input = useRef<HTMLInputElement>(null);
+  const focusIntent = useRef<'edit' | 'panel' | 'restore'>('panel');
   const timeOnly = mode === 'time',
     multiple = mode === 'multiple';
   const includeTime =
@@ -311,11 +312,23 @@ export function DateInput({
     mark('');
     if (!inline) move('');
     else move(restrict(valid(value) ? value : today));
+    // Returning focus after a selection or Escape must not reopen the popup.
+    focusIntent.current = 'restore';
     input.current?.focus();
+    focusIntent.current = 'panel';
   }
-  function show() {
+  function show(intent: 'edit' | 'panel' = 'panel') {
     if (readOnly || disabled) return;
+    focusIntent.current = intent;
     move(restrict(valid(value) ? value : today));
+  }
+  function openForEditing() {
+    if (!open && !inline && focusIntent.current !== 'restore') show('edit');
+  }
+  function focusCalendar() {
+    if (timeOnly)
+      document.getElementById(panel)?.querySelector('button')?.focus();
+    else document.getElementById(panel + cursor)?.focus();
   }
   // Date, time and range panels have different heights. Keep the whole
   // surface in the available viewport and scroll its content if needed.
@@ -349,14 +362,21 @@ export function DateInput({
     };
   }, [open, inline, panel]);
   useEffect(() => {
-    if (!open) mark('');
-    else if (
+    if (!open) {
+      mark('');
+      return;
+    }
+    // Keep the caret available for typing until the user enters the calendar.
+    if (
+      focusIntent.current === 'edit' &&
+      document.activeElement === input.current
+    )
+      return;
+    if (
       !inline ||
       document.getElementById(panel)?.contains(document.activeElement)
     )
-      if (timeOnly)
-        document.getElementById(panel)?.querySelector('button')?.focus();
-      else document.getElementById(panel + cursor)?.focus();
+      focusCalendar();
   }, [cursor, open, panel, inline, timeOnly]);
   useEffect(() => {
     if (inline && !disabled && !readOnly)
@@ -477,9 +497,8 @@ export function DateInput({
             autoComplete="off"
             disabled={disabled}
             readOnly={readOnly || range || period || multiple}
-            onClick={() => {
-              if (period || range || multiple) show();
-            }}
+            onFocus={openForEditing}
+            onClick={openForEditing}
             required={required}
             id={field}
             value={
@@ -504,20 +523,18 @@ export function DateInput({
               flag(false);
             }}
             onKeyDown={(e) => {
-              if (e.key === 'ArrowDown' && inline && open) {
-                e.preventDefault();
-                document.getElementById(panel + cursor)?.focus();
-                return;
-              }
+              if (e.key === 'Tab' && !inline) move('');
               if (e.key === 'ArrowDown' && !readOnly) {
                 e.preventDefault();
-                show();
+                if (open) focusCalendar();
+                else show();
               }
               if (e.key === 'Enter') {
                 e.preventDefault();
                 parse();
+                if (draft !== undefined && !inline) move('');
               }
-              if (e.key === 'Escape' && !open) {
+              if (e.key === 'Escape') {
                 flag(false);
                 edit(undefined);
               }

@@ -229,56 +229,45 @@ export function CascadeSelect({
         {expanded && (
           <div className="neu-cascade-select__panel">
             {slots?.header}
-            {group && (
-              <button
-                type="button"
-                className="neu-cascade-select__back"
-                tabIndex={-1}
-                aria-label={backLabel + ' ' + group.label}
+            {(group || (rootLabel && rootLabel !== labels[0])) && (
+              <nav
+                className="neu-cascade-select__breadcrumbs"
+                aria-label={breadcrumbLabel || label}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={back}
               >
-                <Icon name="previous" />
-                {group.label}
-              </button>
+                {group && (
+                  <>
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      className="neu-cascade-select__breadcrumb neu-cascade-select__back"
+                      aria-label={backLabel + ' · ' + (rootLabel || labels[0])}
+                      onClick={back}
+                    >
+                      <span
+                        className="neu-cascade-select__back-icon"
+                        aria-hidden="true"
+                      >
+                        <Icon name="arrow-left" size={18} />
+                      </span>
+                      {rootLabel || labels[0]}
+                    </button>
+                    <span
+                      className="neu-cascade-select__separator"
+                      aria-hidden="true"
+                    >
+                      /
+                    </span>
+                  </>
+                )}
+                <span
+                  className="neu-cascade-select__breadcrumb neu-cascade-select__breadcrumb--active"
+                  aria-current="page"
+                >
+                  {group ? group.label : rootLabel}
+                </span>
+              </nav>
             )}
-            <nav
-              className="neu-cascade-select__breadcrumbs"
-              aria-label={breadcrumbLabel || label}
-            >
-              <button
-                type="button"
-                tabIndex={-1}
-                aria-current={!group ? 'page' : undefined}
-                className={
-                  'neu-cascade-select__breadcrumb' +
-                  (!group ? ' neu-cascade-select__breadcrumb--active' : '')
-                }
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={back}
-              >
-                {rootLabel || labels[0]}
-              </button>
-              {group && (
-                <>
-                  <span
-                    className="neu-cascade-select__separator"
-                    aria-hidden="true"
-                  >
-                    /
-                  </span>
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    className="neu-cascade-select__breadcrumb neu-cascade-select__breadcrumb--active"
-                    aria-current="page"
-                    onClick={() => ref.current?.focus()}
-                  >
-                    {group.label}
-                  </button>
-                </>
-              )}
-            </nav>
             <div className="neu-cascade-select__level-heading">
               {group ? labels[1] : labels[0]}
             </div>
@@ -323,7 +312,7 @@ export function CascadeSelect({
                       className="neu-cascade-select__option-arrow"
                       aria-hidden="true"
                     >
-                      →
+                      <Icon name="arrow-right" />
                     </span>
                   )}
                 </div>

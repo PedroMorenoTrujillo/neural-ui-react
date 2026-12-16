@@ -145,6 +145,12 @@ $drum-item-h: 36px;
     box-shadow: var(--neu-focus-ring);
   }
 
+  &:has(> .neu-date-input__field:focus) {
+    outline: 2px solid var(--neu-border-focus, var(--neu-primary));
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
   .neu-date-input--error & {
     border-color: var(--neu-error);
   }
@@ -161,6 +167,10 @@ $drum-item-h: 36px;
   border: 0;
   outline: 0;
   cursor: text;
+
+  .neu-date-input__trigger > &:focus-visible {
+    outline: none;
+  }
 
   &[readonly] {
     cursor: pointer;
@@ -299,7 +309,8 @@ $drum-item-h: 36px;
 // ---- Calendar ----
 .neu-date-input__calendar {
   padding: var(--neu-space-3);
-  width: 280px;
+  width: 100%;
+  container-type: inline-size;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
@@ -360,7 +371,13 @@ $drum-item-h: 36px;
   font: inherit;
   font-size: var(--neu-text-xs);
   text-overflow: ellipsis;
+  white-space: nowrap;
+  box-sizing: border-box;
   cursor: pointer;
+
+  &:dir(rtl) {
+    background-position: left 10px center, left 16px center;
+  }
 
   &:first-child {
     flex: 1;
@@ -368,7 +385,8 @@ $drum-item-h: 36px;
   }
 
   &:last-child {
-    flex: 0 0 5rem;
+    flex: 0 0 4.25rem;
+    padding-inline: var(--neu-space-1) 24px;
     font-variant-numeric: tabular-nums;
   }
 
@@ -624,8 +642,26 @@ $drum-item-h: 36px;
 }
 
 .neu-date-input__picker {
-  display: block;
+  display: flex;
+  align-items: center;
   min-width: 0;
+}
+
+@container (max-width: 17.5rem) {
+  .neu-date-input__cal-title--pickers {
+    gap: var(--neu-space-1);
+  }
+
+  .neu-date-input__picker:is(:first-child, :last-child) {
+    background-image: none;
+    padding-inline: var(--neu-space-1);
+    text-align: center;
+    justify-content: center;
+  }
+
+  .neu-date-input__picker:last-child {
+    flex-basis: 3rem;
+  }
 }
 
 .neu-date-input__picker--month {
