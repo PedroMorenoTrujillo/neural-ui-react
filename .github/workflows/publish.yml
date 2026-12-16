@@ -1,0 +1,98 @@
+name: Publish React beta
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact beta version in package.json
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 of the package tested in the showcase
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-react-release
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+  EXPECTED: ${{ inputs.sha256 }}
+  NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+
+jobs:
+  verify:
+    if: github.repository == 'PedroMorenoTrujillo/neural-ui-react' && github.ref == 'refs/heads/main' && github.actor == 'PedroMorenoTrujillo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.22.3'
+      - name: Check release inputs
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
+          [[ "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          test "$(node -p "require('./package.json').name")" = '@neural-ui/react'
+          test "$(node -p "require('./package.json').version")" = "$VERSION"
+      - run: npm install --global npm@10.9.8 --ignore-scripts
+      - run: npm ci
+      - run: npm run verify:release
+      - name: Match the reviewed tarball
+        run: |
+          file=$(npm pack --silent --ignore-scripts)
+          echo "$EXPECTED  $file" | sha256sum --check
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: react-package
+          path: neural-ui-react-*.tgz
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.22.3'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: react-package
+      - run: npm install --global npm@11.21.3 --ignore-scripts
+      - name: Publish the verified beta and promote the same bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          file="neural-ui-react-$VERSION.tgz"
+          echo "$EXPECTED  $file" | sha256sum --check
+          package="@neural-ui/react"
+          integrity="sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+          versions=$(npm view "$package" versions --json --prefer-online)
+          if ! jq -e --arg v "$VERSION" 'index($v) != null' <<< "$versions" >/dev/null; then
+            npm publish "$file" --access public --tag beta --provenance --ignore-scripts
+          fi
+          for attempt in {1..10}; do
+            remote=$(npm view "$package@$VERSION" dist.integrity --prefer-online || true)
+            if [[ "$remote" == "$integrity" ]]; then break; fi
+            sleep 4
+          done
+          test "$remote" = "$integrity"
+          for tag in beta latest; do
+            if [[ "$(npm view "$package" "dist-tags.$tag" --prefer-online)" != "$VERSION" ]]; then
+              npm dist-tag add "$package@$VERSION" "$tag"
+            fi
+          done
+          npm dist-tag ls "$package"
