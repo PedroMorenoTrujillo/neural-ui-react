@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.4 — 2026-12-16
+
+### Fixed
+
+- PickList now inserts items at the drop position when dragging between lists in either direction. Filtered lists preserve the order of hidden items, and dropping below the last match places the item immediately after it.
+
 ## 1.0.0-beta.3 — 2026-12-16
 
 ### Fixed
