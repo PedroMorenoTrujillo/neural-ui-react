@@ -3,6 +3,7 @@ import { useState, type ReactNode, type Key } from 'react';
 import { useValue } from './use-value.js';
 import { Select, type SelectProps } from './select.js';
 import { Input } from './input.js';
+import { Spinner } from './spinner.js';
 import { Button } from './button.js';
 import { cx } from './shared.js';
 export type DataMode = 'list' | 'grid' | 'table';
@@ -142,14 +143,13 @@ export function DataView<T>({
           </div>
         )}
       </div>
-      {loading || !items.length ? (
-        <div
-          role="status"
-          className={
-            loading ? 'neu-data-view__loading' : 'neu-data-view__empty'
-          }
-        >
-          {loading ? loadingLabel : emptyLabel}
+      {loading ? (
+        <div className="neu-data-view__loading">
+          <Spinner label={loadingLabel} size={32} />
+        </div>
+      ) : !items.length ? (
+        <div role="status" className="neu-data-view__empty">
+          {emptyLabel}
         </div>
       ) : selected === 'table' && columns?.length ? (
         <div style={{ overflowX: 'auto' }}>

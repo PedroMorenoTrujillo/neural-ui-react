@@ -1,4 +1,5 @@
 'use client';
+import { useListTouchDrag } from './list-touch-drag.js';
 import { Icon } from './icons.js';
 import { Button } from './button.js';
 import { useRef, type DragEvent } from 'react';
@@ -60,6 +61,7 @@ export function OrderList({
     },
     '',
   );
+  const list = useRef<HTMLOListElement>(null);
   const drag = useRef<string | null>(null);
   const visible = items.filter(
     (s) =>
@@ -82,6 +84,21 @@ export function OrderList({
       ),
     );
   }
+  const startTouch = useListTouchDrag<string>(
+    dragDrop && !disabled,
+    (from, hit) => {
+      const row = hit.closest('.neu-order-list__item');
+      if (!list.current || !row || row.parentElement !== list.current) return;
+      const i = Array.from(list.current.children).indexOf(row);
+      const to = visible[i];
+      if (to === undefined || from === to || locked.includes(to)) return;
+      return {
+        element: row,
+        edge: visible.indexOf(from) < i ? 'after' : 'before',
+        commit: () => move(from, to),
+      };
+    },
+  );
   function drop(event: DragEvent, to: string) {
     event.preventDefault();
     if (drag.current !== null) move(drag.current, to);
@@ -100,7 +117,7 @@ export function OrderList({
           onChange={(e) => search(e.target.value)}
         />
       )}
-      <ol aria-label={label} className="neu-order-list__items">
+      <ol ref={list} aria-label={label} className="neu-order-list__items">
         {visible.map((s, i) => {
           const fixed = disabled || locked.includes(s),
             pressed = selected.includes(s);
@@ -121,6 +138,7 @@ export function OrderList({
                   aria-hidden="true"
                   className="neu-order-list__drag-handle"
                   draggable={!fixed}
+                  onPointerDown={fixed ? undefined : (e) => startTouch(e, s)}
                   onDragStart={(e) => {
                     drag.current = s;
                     e.dataTransfer.setData('text/plain', s);
@@ -135,6 +153,9 @@ export function OrderList({
               <button
                 type="button"
                 className="neu-order-list__option"
+                onPointerDown={
+                  dragDrop && !fixed ? (e) => startTouch(e, s) : undefined
+                }
                 disabled={fixed}
                 aria-pressed={pressed}
                 onClick={() =>

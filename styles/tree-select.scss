@@ -139,6 +139,8 @@
 }
 
 .neu-tree-select__node {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -151,6 +153,11 @@
   padding: 0.5rem 0.75rem;
   text-align: start;
   cursor: pointer;
+}
+
+.neu-tree-select__node--active {
+  outline: 2px solid var(--neu-primary, #2563eb);
+  outline-offset: -2px;
 }
 
 .neu-tree-select__node--selected {
@@ -172,6 +179,12 @@
   min-height: 2.5rem;
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+
+  // Overlay scrollbars on phones otherwise cover the active row's edge.
+  @media (pointer: coarse) {
+    padding-inline-end: 0.5rem;
+  }
 }
 
 .neu-tree-select__virtual-spacer {
@@ -221,6 +234,10 @@
 
   .neu-tree-select__clear {
     color: ButtonText;
+  }
+
+  .neu-tree-select__node--active {
+    outline: 2px solid Highlight;
   }
 }
 

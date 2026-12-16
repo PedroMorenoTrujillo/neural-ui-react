@@ -410,16 +410,13 @@ export function TreeSelect({
                     }
                     className={cx(
                       'neu-tree-select__node',
+                      focus?.node === node && 'neu-tree-select__node--active',
                       selectedSet.has(node.value) &&
                         'neu-tree-select__node--selected',
                     )}
                     style={{
                       ...windowed.style(i),
                       paddingInlineStart: 12 + (query ? 0 : depth - 1) * 18,
-                      outline:
-                        focus?.node === node
-                          ? '2px solid var(--neu-primary)'
-                          : undefined,
                     }}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => choose(node)}

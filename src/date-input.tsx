@@ -200,6 +200,8 @@ export function DateInput({
     field = id ?? uid,
     panel = uid + '-calendar',
     input = useRef<HTMLInputElement>(null);
+  const toggleButton = useRef<HTMLButtonElement>(null);
+  const touch = useRef(false);
   const focusIntent = useRef<'edit' | 'panel' | 'restore'>('panel');
   const timeOnly = mode === 'time',
     multiple = mode === 'multiple';
@@ -314,7 +316,9 @@ export function DateInput({
     else move(restrict(valid(value) ? value : today));
     // Returning focus after a selection or Escape must not reopen the popup.
     focusIntent.current = 'restore';
-    input.current?.focus();
+    // Returning to the editable input on touch would summon the IME again.
+    const target = touch.current && !inline ? toggleButton : input;
+    target.current?.focus({ preventScroll: true });
     focusIntent.current = 'panel';
   }
   function show(intent: 'edit' | 'panel' = 'panel') {
@@ -417,15 +421,18 @@ export function DateInput({
         'min(40rem, ' + Math.max(0, Math.floor(room)) + 'px)';
     }
     const reposition = () => place();
+    // A previous field's keyboard can still be closing on the first frame.
+    const resize = () =>
+      place(touch.current && focusIntent.current === 'panel');
     place(true);
-    window.addEventListener('resize', reposition);
+    window.addEventListener('resize', resize);
     window.addEventListener('scroll', reposition, true);
-    viewport?.addEventListener('resize', reposition);
+    viewport?.addEventListener('resize', resize);
     viewport?.addEventListener('scroll', reposition);
     return () => {
-      window.removeEventListener('resize', reposition);
+      window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', reposition, true);
-      viewport?.removeEventListener('resize', reposition);
+      viewport?.removeEventListener('resize', resize);
       viewport?.removeEventListener('scroll', reposition);
     };
   }, [open, inline, panel, includeTime, timeOnly, range]);
@@ -485,6 +492,9 @@ export function DateInput({
     <div
       className={'neu-date-input-host neu-date-input-host--' + controlSize}
       style={{ position: 'relative' }}
+      onPointerDownCapture={(e) => {
+        touch.current = e.pointerType === 'touch' || e.pointerType === 'pen';
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
           if (!inline) move('');
@@ -504,7 +514,16 @@ export function DateInput({
       }}
     >
       {staticLabel && (
-        <label className="neu-date-input__label" htmlFor={field}>
+        <label
+          className="neu-date-input__label"
+          htmlFor={field}
+          onClick={(e) => {
+            if (touch.current && !inline && !readOnly && !disabled) {
+              e.preventDefault();
+              show();
+            }
+          }}
+        >
           {label}
         </label>
       )}
@@ -522,7 +541,16 @@ export function DateInput({
           (!!message || externalInvalid) && 'neu-date-input--error',
         )}
       >
-        <div className="neu-date-input__trigger">
+        <div
+          className="neu-date-input__trigger"
+          onClick={(e) => {
+            if (
+              e.target === e.currentTarget ||
+              (e.target as Element).closest('.neu-date-input__icon')
+            )
+              toggleButton.current?.click();
+          }}
+        >
           <svg
             className="neu-date-input__icon"
             width="18"
@@ -567,7 +595,31 @@ export function DateInput({
             disabled={disabled}
             readOnly={readOnly || range || period || multiple}
             onFocus={openForEditing}
-            onClick={openForEditing}
+            onPointerDown={(e) => {
+              // First tap picks a date. A second tap on the text opts into typing.
+              if (
+                touch.current &&
+                !inline &&
+                !open &&
+                !readOnly &&
+                !disabled &&
+                document.activeElement !== input.current
+              )
+                e.preventDefault();
+            }}
+            onClick={() => {
+              if (!touch.current || inline) return openForEditing();
+              if (!open) {
+                if (
+                  focusIntent.current !== 'edit' ||
+                  document.activeElement !== input.current
+                )
+                  show();
+              } else if (!readOnly && !range && !period && !multiple) {
+                focusIntent.current = 'edit';
+                move('');
+              }
+            }}
             required={required}
             id={field}
             value={
@@ -601,7 +653,10 @@ export function DateInput({
               if (e.key === 'Enter') {
                 e.preventDefault();
                 parse();
-                if (draft !== undefined && !inline) move('');
+                if (draft !== undefined && !inline) {
+                  focusIntent.current = 'panel';
+                  move('');
+                }
               }
               if (e.key === 'Escape') {
                 flag(false);
@@ -625,6 +680,7 @@ export function DateInput({
           )}
           <button
             type="button"
+            ref={toggleButton}
             className="neu-date-input__open"
             aria-label={words.open}
             disabled={disabled || readOnly}

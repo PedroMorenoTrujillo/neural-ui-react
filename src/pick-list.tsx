@@ -1,4 +1,5 @@
 'use client';
+import { useListTouchDrag } from './list-touch-drag.js';
 import { Icon } from './icons.js';
 import { Button } from './button.js';
 import { useRef, useState, useEffect } from 'react';
@@ -129,6 +130,45 @@ export function PickList({
     if (side === 0) update(rest, next);
     else update(next, rest);
   }
+  const startTouch = useListTouchDrag<{ side: Side; item: string }>(
+    dragDrop && !disabled,
+    (from, hit, y) => {
+      const column = hit.closest('.neu-pick-list__column');
+      if (
+        !root.current ||
+        !column ||
+        column.parentElement !== root.current ||
+        locked.includes(from.item) ||
+        !visible(from.side).includes(from.item)
+      )
+        return;
+      const side: Side = column === root.current.firstElementChild ? 0 : 1;
+      const shown = visible(side);
+      const rows = column.querySelectorAll(
+        ':scope > .neu-pick-list__list > .neu-pick-list__item',
+      );
+      if (side === from.side) {
+        const row = hit.closest('.neu-pick-list__item');
+        if (!row) return;
+        const i = Array.from(rows).indexOf(row);
+        const to = shown[i];
+        if (to === undefined || from.item === to || locked.includes(to)) return;
+        return {
+          element: row,
+          edge: shown.indexOf(from.item) < i ? 'after' : 'before',
+          commit: () => move(side, from.item, to),
+        };
+      }
+      const at = pickListDropIndex(lists[side], shown, rows, y);
+      const anchor = lists[side][at];
+      const i = anchor === undefined ? -1 : shown.indexOf(anchor);
+      return {
+        element: rows[i] ?? rows[rows.length - 1] ?? column,
+        edge: !rows.length ? 'empty' : i < 0 ? 'after' : 'before',
+        commit: () => transfer(from.side, [from.item], at),
+      };
+    },
+  );
   function column(side: Side) {
     const shown = visible(side);
     return (
@@ -206,6 +246,11 @@ export function PickList({
                     aria-hidden="true"
                     className="neu-pick-list__drag-handle"
                     draggable={!fixed}
+                    onPointerDown={
+                      fixed
+                        ? undefined
+                        : (e) => startTouch(e, { side, item: s })
+                    }
                     onDragStart={(e) => {
                       drag.current = { side, item: s };
                       e.dataTransfer.setData('text/plain', s);
@@ -220,6 +265,11 @@ export function PickList({
                 <button
                   type="button"
                   aria-pressed={selected}
+                  onPointerDown={
+                    dragDrop && !fixed
+                      ? (e) => startTouch(e, { side, item: s })
+                      : undefined
+                  }
                   disabled={fixed}
                   className={cx(
                     'neu-pick-list__option',

@@ -1,3 +1,5 @@
+@use 'spinner';
+
 .neu-data-view {
   display: block;
   color: var(--neu-text, #111827);
@@ -95,6 +97,13 @@ html[data-theme='dark'] {
   padding: 2rem;
   text-align: center;
   color: var(--neu-text-muted, #6b7280);
+}
+
+.neu-data-view__loading .neu-spinner-host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--neu-space-3, 0.75rem);
+  color: inherit;
 }
 
 .neu-data-view__pagination {
