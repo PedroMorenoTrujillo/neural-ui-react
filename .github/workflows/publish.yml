@@ -64,7 +64,7 @@ jobs:
     if: inputs.sha256 != ''
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 16
     permissions:
       contents: read
       id-token: write
@@ -94,15 +94,32 @@ jobs:
           if ! jq -e --arg v "$VERSION" 'index($v) != null' <<< "$versions" >/dev/null; then
             npm publish "$file" --access public --tag beta --provenance --ignore-scripts --loglevel=verbose
           fi
-          for attempt in {1..10}; do
-            remote=$(npm view "$package@$VERSION" dist.integrity --prefer-online || true)
-            if [[ "$remote" == "$integrity" ]]; then break; fi
-            sleep 4
+          # npm can accept a publish with HTTP 202 before the tarball is available.
+          for attempt in {1..60}; do
+            if remote=$(npm view "$package@$VERSION" dist.integrity --prefer-online --fetch-retries=0 --fetch-timeout=5000 2>/dev/null) && [[ -n "$remote" ]]; then
+              if [[ "$remote" != "$integrity" ]]; then
+                echo "::error::Published integrity differs from the verified tarball"
+                exit 1
+              fi
+              break
+            fi
+            if [[ "$attempt" == 60 ]]; then
+              echo "::error::npm has not exposed the package yet. Check the registry before retrying."
+              exit 1
+            fi
+            echo "Waiting for npm to serve $package@$VERSION ($attempt/60)"
+            sleep 10
           done
-          test "$remote" = "$integrity"
           for tag in beta latest; do
             if [[ "$(npm view "$package" "dist-tags.$tag" --prefer-online)" != "$VERSION" ]]; then
               npm dist-tag add "$package@$VERSION" "$tag" --loglevel=verbose
             fi
           done
           npm dist-tag ls "$package"
+          for attempt in {1..12}; do
+            tags=$(npm view "$package" dist-tags --json --prefer-online)
+            if jq -e --arg v "$VERSION" '.beta == $v and .latest == $v' <<< "$tags"; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::Could not confirm both npm tags"
+          exit 1
