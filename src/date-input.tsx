@@ -338,29 +338,97 @@ export function DateInput({
     const anchor = popup?.parentElement;
     if (!popup || !anchor) return;
     const viewport = window.visualViewport;
-    function place() {
+    const gutter = 8;
+    const gap = 6;
+    function place(onOpen = false) {
       if (!popup || !anchor) return;
+      const root = getComputedStyle(document.documentElement);
+      const rem = parseFloat(root.fontSize);
+      const left = (viewport?.offsetLeft ?? 0) + gutter;
+      const width =
+        (viewport?.width ?? document.documentElement.clientWidth) - 2 * gutter;
+      const top =
+        (viewport?.offsetTop ?? 0) +
+        gutter +
+        (parseFloat(root.scrollPaddingTop) || 0);
+      const bottom =
+        (viewport?.offsetTop ?? 0) +
+        (viewport?.height ?? window.innerHeight) -
+        gutter -
+        (parseFloat(root.scrollPaddingBottom) || 0);
       const rect = anchor.getBoundingClientRect();
-      const top = viewport?.offsetTop ?? 0;
-      const above = rect.top - top;
-      const below =
-        top + (viewport?.height ?? window.innerHeight) - rect.bottom;
-      const up = below < popup.scrollHeight + 14 && above > below;
-      const space = Math.max(0, Math.floor((up ? above : below) - 12));
-      popup.style.top = up ? 'auto' : 'calc(100% + 4px)';
-      popup.style.bottom = up ? 'calc(100% + 4px)' : 'auto';
-      popup.style.maxHeight = 'min(40rem, ' + space + 'px)';
+      const labelHeight = Math.max(
+        0,
+        rect.top -
+          (anchor.parentElement?.getBoundingClientRect().top ?? rect.top),
+      );
+      const split = includeTime && !timeOnly && !range && width >= 30 * rem;
+      popup.classList.toggle('neu-date-input__panel--split', split);
+      popup.classList.toggle(
+        'neu-date-input__panel--compact-time',
+        includeTime &&
+          !timeOnly &&
+          !split &&
+          bottom - top - rect.height - labelHeight < 42 * rem,
+      );
+      const panelWidth = Math.min(
+        width - gutter * 2,
+        split ? 30 * rem : Math.min(Math.max(rect.width, 18 * rem), 21 * rem),
+      );
+      const rtl = getComputedStyle(anchor).direction === 'rtl';
+      const desired =
+        panelWidth > rect.width
+          ? rect.left + (rect.width - panelWidth) / 2
+          : rtl
+            ? rect.right - panelWidth
+            : rect.left;
+      const x = Math.max(left, Math.min(desired, left + width - panelWidth));
+      popup.style.width = panelWidth + 'px';
+      popup.style.insetInlineStart =
+        (rtl ? rect.right - x - panelWidth : x - rect.left) + 'px';
+
+      const above = rect.top - labelHeight - gap - top;
+      const below = bottom - rect.bottom - gap;
+      const height = Math.min(
+        40 * rem,
+        popup.scrollHeight + popup.offsetHeight - popup.clientHeight,
+      );
+      const up = height > below && above > below;
+      const room = up ? above : below;
+      // Only move the page on first opening, never while the user is scrolling.
+      // Keep the field and the popup together, even on a short phone screen.
+      const needed = Math.min(
+        height,
+        bottom - top - rect.height - labelHeight - gap,
+      );
+      if (onOpen && needed > room + 1) {
+        window.scrollBy({
+          top: (up ? -1 : 1) * Math.ceil(needed - room),
+          behavior: 'instant',
+        });
+        place();
+        return;
+      }
+      popup.style.top = up ? 'auto' : 'calc(100% + ' + gap + 'px)';
+      popup.style.bottom = up
+        ? 'calc(100% + ' + (gap + labelHeight) + 'px)'
+        : 'auto';
+      popup.style.maxHeight =
+        'min(40rem, ' + Math.max(0, Math.floor(room)) + 'px)';
     }
-    place();
-    window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, true);
-    viewport?.addEventListener('resize', place);
+    const reposition = () => place();
+    place(true);
+    window.addEventListener('resize', reposition);
+    window.addEventListener('scroll', reposition, true);
+    viewport?.addEventListener('resize', reposition);
+    viewport?.addEventListener('scroll', reposition);
     return () => {
-      window.removeEventListener('resize', place);
-      window.removeEventListener('scroll', place, true);
-      viewport?.removeEventListener('resize', place);
+      window.removeEventListener('resize', reposition);
+      window.removeEventListener('scroll', reposition, true);
+      viewport?.removeEventListener('resize', reposition);
+      viewport?.removeEventListener('scroll', reposition);
     };
-  }, [open, inline, panel]);
+  }, [open, inline, panel, includeTime, timeOnly, range]);
   useEffect(() => {
     if (!open) {
       mark('');
@@ -447,6 +515,7 @@ export function DateInput({
             : 'neu-date-input neu-date-input--float',
           (!!value || draft !== undefined) && 'neu-date-input--has-value',
           open && 'neu-date-input--open',
+          includeTime && !timeOnly && 'neu-date-input--datetime',
           'neu-date-input--' + controlSize,
           disabled && 'neu-date-input--disabled',
           readOnly && 'neu-date-input--readonly',

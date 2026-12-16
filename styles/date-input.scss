@@ -156,6 +156,18 @@ $drum-item-h: 36px;
   }
 }
 
+.neu-date-input--datetime .neu-date-input__trigger {
+  container: date-time-field / inline-size;
+  gap: clamp(0px, 10% - 25px, var(--neu-space-2));
+  padding-inline: clamp(2px, 10% - 22px, var(--neu-space-3));
+}
+
+@container date-time-field (max-width: 17.5rem) {
+  .neu-date-input--datetime .neu-date-input__icon {
+    display: none;
+  }
+}
+
 .neu-date-input__field {
   flex: 1;
   min-width: 0;
@@ -262,7 +274,8 @@ $drum-item-h: 36px;
   border-radius: var(--neu-radius);
   box-shadow: var(--neu-shadow-lg);
   display: flex;
-  flex-direction: column; // tiempo siempre debajo
+  flex-direction: column;
+  box-sizing: border-box;
   overflow: hidden;
   animation: neu-datepicker-in 0.12s ease;
 
@@ -279,6 +292,67 @@ $drum-item-h: 36px;
     width: fit-content;
     max-width: 100%;
   }
+}
+
+.neu-date-input__panel--split {
+  flex-direction: row;
+  align-items: stretch;
+
+  .neu-date-input__calendar {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  .neu-date-input__time {
+    flex: 0 0 11rem;
+    box-sizing: border-box;
+    border-inline-start: 1px solid var(--neu-border);
+  }
+}
+
+.neu-date-input__panel--compact-time {
+  .neu-date-input__time {
+    position: sticky;
+    inset-block-end: 0;
+    background: var(--neu-surface);
+    border-block-start: 1px solid var(--neu-border);
+    padding: var(--neu-space-2);
+    gap: 0;
+  }
+  .neu-date-input__drum {
+    flex-direction: row;
+    gap: 0;
+    flex: 1;
+    min-inline-size: 0;
+    justify-content: center;
+  }
+  .neu-date-input__drum-item--adjacent {
+    display: none;
+  }
+  .neu-date-input__drum-track::before {
+    top: 0;
+  }
+  .neu-date-input__drum-item--selected {
+    width: 2.5rem;
+    font-size: 1.125rem;
+  }
+  .neu-date-input__drum-arrow {
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    max-inline-size: 3rem;
+  }
+  .neu-date-input__drum-arrow svg {
+    transform: rotate(-90deg);
+  }
+  .neu-date-input__drum-arrow:dir(rtl) svg {
+    transform: rotate(90deg);
+  }
+}
+
+// A fixed minimum width on each button would overlap adjacent grid cells on phones.
+.neu-date-input__cal-week .neu-date-input__cal-day {
+  min-inline-size: 0;
 }
 
 @media (max-width: 600px) {
@@ -329,7 +403,9 @@ $drum-item-h: 36px;
   font-size: var(--neu-text-sm);
   font-weight: 600;
   color: var(--neu-text);
-  text-transform: capitalize;
+  &::first-letter {
+    text-transform: uppercase;
+  }
 }
 
 .neu-date-input__cal-title--pickers {

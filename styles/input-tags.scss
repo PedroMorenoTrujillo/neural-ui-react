@@ -9,7 +9,11 @@
 .neu-input-tags--invalid .neu-input-tags__control { border-color: var(--neu-error, #dc2626); }
 .neu-input-tags--size-sm .neu-input-tags__control { min-height: 2.25rem; font-size: var(--neu-text-sm, .875rem); }
 .neu-input-tags--size-lg .neu-input-tags__control { min-height: 3.5rem; font-size: var(--neu-text-lg, 1.125rem); }
-.neu-input-tags--focus .neu-input-tags__control:focus-within { border-color: var(--neu-primary, #007aff); box-shadow: var(--neu-focus-ring, 0 0 0 3px rgb(0 122 255 / .15)); }
+.neu-input-tags__control:has(> .neu-input-tags__input:focus) {
+  outline: 2px solid var(--neu-border-focus, var(--neu-primary, #007aff));
+  outline-offset: 2px;
+}
+.neu-input-tags__control > .neu-input-tags__input:focus-visible { outline: none; }
 .neu-input-tags--disabled .neu-input-tags__control { opacity: .65; cursor: not-allowed; background: var(--neu-surface-2, #f3f4f6); }
 .neu-input-tags__item { display: inline-flex; min-width: 0; max-width: 100%; flex: 0 0 auto; align-items: center; gap: .25rem; padding: .25rem .375rem .25rem .5rem; border-radius: var(--neu-radius-full, 9999px); background: var(--neu-primary-50, #eff6ff); color: var(--neu-text, #0f172a); font-size: var(--neu-text-sm, .875rem); }
 .neu-input-tags__item-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -23,7 +27,7 @@
 .neu-input-tags__option:hover:not(:disabled), .neu-input-tags__option--active { background: var(--neu-primary-50, #eff6ff); }
 .neu-input-tags__option:focus-visible { outline: 2px solid var(--neu-primary, #007aff); outline-offset: -2px; }
 .neu-input-tags__option:disabled { opacity: .5; cursor: not-allowed; }
-@media (forced-colors: active) { .neu-input-tags__control:focus-within, .neu-input-tags__option:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; } }
+@media (forced-colors: active) { .neu-input-tags__control:has(> .neu-input-tags__input:focus), .neu-input-tags__option:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; } }
 
 .neu-input-tags__remove:focus-visible {outline:2px solid currentColor;outline-offset:1px;}
 

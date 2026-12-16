@@ -37,7 +37,16 @@ export function Knob({
   const [value, set] = useValue(state, min),
     v = Math.min(max, Math.max(min, value)),
     pct = max > min ? clamp(((v - min) * 100) / (max - min)) : 0;
-  const drag = useRef<{ y: number; start: number; id: number } | null>(null);
+  const drag = useRef<{
+    id: number;
+    cx: number;
+    cy: number;
+    radius: number;
+    angle: number | null;
+    y: number;
+    value: number;
+    vertical: boolean;
+  } | null>(null);
   function adjust(e: PointerEvent<HTMLInputElement>) {
     const origin = drag.current;
     if (
@@ -49,9 +58,33 @@ export function Knob({
       step <= 0
     )
       return;
-    const delta = ((origin.y - e.clientY) * (max - min)) / 150;
-    const next = min + Math.round((origin.start + delta - min) / step) * step;
-    set(Math.min(max, Math.max(min, Number(next.toPrecision(12)))));
+    const x = e.clientX - origin.cx;
+    const y = e.clientY - origin.cy;
+    const range = max - min;
+    let delta: number;
+    if (origin.vertical) {
+      // A drag starting on the value has no reliable initial angle.
+      delta = ((origin.y - e.clientY) * range) / 150;
+      origin.y = e.clientY;
+    } else {
+      if (Math.hypot(x, y) < origin.radius * 0.15) {
+        origin.angle = null;
+        return;
+      }
+      const angle = Math.atan2(y, x);
+      const turn = angle - (origin.angle ?? angle);
+      origin.angle = angle;
+      // Use the short arc across the -π/π boundary, even during a full sweep.
+      const radians = Math.atan2(Math.sin(turn), Math.cos(turn));
+      delta = (radians * 180 * range) / (Math.PI * 260);
+    }
+    origin.value = Math.min(max, Math.max(min, origin.value + delta));
+    const steps = Math.min(
+      Math.round((origin.value - min) / step),
+      Math.floor(range / step + 1e-10),
+    );
+    const next = Number((min + steps * step).toPrecision(12));
+    if (next !== v) set(next);
   }
   return (
     <label className={'neu-knob' + (disabled ? ' neu-knob--disabled' : '')}>
@@ -128,7 +161,22 @@ export function Knob({
             e.currentTarget.focus();
             if (readOnly) return;
             e.currentTarget.setPointerCapture(e.pointerId);
-            drag.current = { start: v, y: e.clientY, id: e.pointerId };
+            const rect = e.currentTarget.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const radius = Math.min(rect.width, rect.height) / 2;
+            const x = e.clientX - cx;
+            const y = e.clientY - cy;
+            drag.current = {
+              id: e.pointerId,
+              cx,
+              cy,
+              radius,
+              angle: Math.atan2(y, x),
+              y: e.clientY,
+              value: v,
+              vertical: Math.hypot(x, y) < radius * 0.15,
+            };
           }}
           onPointerMove={adjust}
           onLostPointerCapture={() => (drag.current = null)}

@@ -70,7 +70,10 @@ select.neu-listbox__options {
   outline-offset: 2px;
 }
 @media (forced-colors: active) {
-  :is([class^='neu-'], [class*=' neu-']):focus-visible {
+  // Composite fields draw their forced-colors focus ring on the wrapper.
+  :is([class^='neu-'], [class*=' neu-']):focus-visible:where(
+    :not(.neu-input-tags__input, .neu-password__control, .neu-date-input__field)
+  ) {
     outline: 2px solid Highlight !important;
     outline-offset: 2px !important;
   }

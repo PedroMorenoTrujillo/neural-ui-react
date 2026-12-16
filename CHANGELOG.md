@@ -4,10 +4,14 @@
 
 ### Fixed
 
+- Knob follows clockwise and counterclockwise drags around the dial. Dragging from the center still supports vertical adjustment.
+- OrderList and PickList keep the item label full width when drag handles appear.
+- InputTags and Password show focus around the complete field, with separate keyboard indicators for the remove and visibility buttons.
 - CascadeSelect now uses one back action in the breadcrumb, with a directional arrow that follows the reading direction and an accessible name that identifies the parent level.
 - Aligned the level heading and options, increased the panel padding and enlarged the touch targets.
 - DateInput and both DateTimeRangeInput fields open on focus without interrupting text entry. The focus indicator surrounds the entire control, and closing the popup restores focus without reopening it.
 - DateInput keeps month names on one line in narrow calendars.
+- Date and time panels respect page scroll padding, show the clock beside the calendar when space permits and keep the selected time visible on small screens.
 
 ## 1.0.0-beta.1 — 2026-12-16
 
