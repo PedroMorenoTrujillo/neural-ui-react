@@ -1,4 +1,5 @@
 'use client';
+import { useSlideMotion } from './use-slide-motion.js';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useValue } from './use-value.js';
 import { clamp, type State } from './shared.js';
@@ -76,6 +77,12 @@ export function Carousel({
       set(index);
     }
   }, [count, index, value, set]);
+  const track = useSlideMotion(
+    index,
+    count,
+    circular || autoplayInterval > 0,
+    vertical,
+  );
   const first = Math.max(0, Math.min(index * stride, slides.length - visible));
   const autoplay = autoplayInterval > 0 && count > 1;
   useEffect(() => {
@@ -198,6 +205,7 @@ export function Carousel({
             aria-atomic="true"
           >
             <div
+              ref={track}
               className="neu-carousel__track"
               style={
                 visible > 1

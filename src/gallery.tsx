@@ -1,4 +1,5 @@
 'use client';
+import { useSlideMotion } from './use-slide-motion.js';
 import { useState, type ComponentProps } from 'react';
 import { ImageViewer, type ViewerImage } from './image-viewer.js';
 import { Icon } from './icons.js';
@@ -53,9 +54,16 @@ export function Gallery({
   const [value, set] = useValue(state, 0),
     [preview, display] = useState<number>();
   const count = images.length;
+  const index = clamp(value, 0, Math.max(0, count - 1));
+  const stage = useSlideMotion(
+    index,
+    count,
+    circular,
+    false,
+    previewEnabled ? '.neu-gallery__preview' : ':scope > :first-child',
+  );
   if (!count) return null;
-  const index = clamp(value, 0, count - 1),
-    img = images[index]!,
+  const img = images[index]!,
     origin = preview ?? index;
   function move(n: number) {
     set(circular ? (n + count) % count : clamp(n, 0, count - 1));
@@ -96,7 +104,7 @@ export function Gallery({
           (thumbnailsAtStart ? ' neu-gallery__surface--start' : '')
         }
       >
-        <div className="neu-gallery__stage">
+        <div ref={stage} className="neu-gallery__stage">
           {previewEnabled ? (
             <ImageViewer
               {...images[0]!}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0 — 2026-12-16
+
+First stable release of Neural UI for React 19. Install with `npm install @neural-ui/react`.
+
+### Changes since beta.5
+
+- PickList and OrderList display the full row while dragging, with a marker at the drop position. PickList transfer buttons have more space around the arrows.
+- Kanban supports vertical reordering within a column. Pagination keeps numeric page sizes on one line. Timeline highlights stay within the target and Accordion panels have more space above their content.
+- BottomSheet and the modal Sidebar slide in and out. Carousel, Gallery, ImageViewer and Compare animate changes and respect reduced motion.
+
 ## 1.0.0-beta.5 — 2026-12-16
 
 ### Fixed

@@ -26,3 +26,21 @@
 .neu-compare:dir(rtl) .neu-compare__handle::before { transform: translate(50%, -50%); }
 .neu-compare__handle:focus-within { outline: 2px solid var(--neu-primary-fg,#fff); outline-offset: 2px; }
 .neu-compare--disabled { touch-action: auto; }
+
+/* Interpolate the layers, custom indicator and handle as one divider. */
+@property --neu-compare-percent {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .neu-compare {
+    transition: --neu-compare-percent 160ms ease-out;
+  }
+
+  .neu-compare:active,
+  .neu-compare[data-slide-on-hover]:hover {
+    transition-duration: 55ms;
+  }
+}

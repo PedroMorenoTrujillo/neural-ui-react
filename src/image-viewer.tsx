@@ -1,4 +1,5 @@
 'use client';
+import { useSlideMotion } from './use-slide-motion.js';
 import { useState, type ReactNode } from 'react';
 import { ModalFrame } from './modal-frame.js';
 import { Icon } from './icons.js';
@@ -61,6 +62,7 @@ export function ImageViewer({
   const slides = [{ src, alt }, ...additional],
     current = slides[index] ?? slides[0]!,
     { zoom, degrees, flipped } = settings;
+  const stage = useSlideMotion(index, slides.length, circular);
   const max = Number.isFinite(maxZoom) ? Math.max(1, maxZoom) : 4;
   function change(s: ViewerSettings) {
     apply(s);
@@ -250,7 +252,7 @@ export function ImageViewer({
               </button>
             </div>
           </div>
-          <div className="neu-iv__stage">
+          <div ref={stage} className="neu-iv__stage">
             <img
               className="neu-iv__img"
               src={current.src}

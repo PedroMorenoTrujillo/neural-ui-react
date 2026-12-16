@@ -31,17 +31,17 @@ Each component has an ES module entry point and TypeScript declarations. Import 
 <!-- neural-ui-metrics:start -->
 | Package | Version | React and React DOM | Catalog entries | Public CSS tokens |
 | --- | --- | --- | ---: | ---: |
-| @neural-ui/react | `1.0.0-beta.5` | `>=19.0.9 <20` | 117 | 270 |
+| @neural-ui/react | `1.0.0` | `>=19.0.9 <20` | 117 | 270 |
 <!-- neural-ui-metrics:end -->
 
 The package exports `@neural-ui/react/catalog.json` for component discovery, `@neural-ui/react/coverage.json` for the API inventory and `@neural-ui/react/token-manifest.json` for public CSS properties. Use the exported TypeScript types for generic parameters, callback signatures and nested options.
 
 ## Installation
 
-Install the beta with the `beta` tag. Use the same version of `react` and `react-dom`. See [peer dependencies](#peer-dependencies) for the supported range.
+Use the same version of `react` and `react-dom`. See [peer dependencies](#peer-dependencies) for the supported range.
 
 ```sh
-npm install @neural-ui/react@beta
+npm install @neural-ui/react
 ```
 
 ## Setup
@@ -295,10 +295,10 @@ Neural UI reúne componentes de React para formularios, tablas, calendarios y do
 
 ### Instalación y configuración
 
-Instala la beta con la etiqueta `beta`. React y React DOM deben tener la misma versión, desde la 19.0.9 incluida hasta la 20 excluida (`>=19.0.9 <20`).
+React y React DOM deben tener la misma versión, desde la 19.0.9 incluida hasta la 20 excluida (`>=19.0.9 <20`).
 
 ```sh
-npm install @neural-ui/react@beta
+npm install @neural-ui/react
 ```
 
 Importa `@neural-ui/react/styles.css` una sola vez en la entrada de Vite o en el layout raíz de Next.js. Esta hoja incluye los tokens y los estilos de los componentes. Si prefieres cargar solo los estilos que necesitas, importa primero `@neural-ui/react/styles/tokens.css` y después las hojas de cada control y de sus componentes internos. Consulta las [dos formas de cargar los estilos](#setup).

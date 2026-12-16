@@ -36,13 +36,13 @@ npm test
 
 ## 3. Antes de distribuir
 
-- El candidato público usa `publishConfig.tag` con el canal `beta`. Mientras la beta sea la distribución predeterminada, `latest` y `beta` deben apuntar a la misma versión publicada. Para cada publicación posterior, confirma el destino de ambas etiquetas antes de modificarlas. La CI de cada push o PR solo verifica el paquete.
+- Las versiones estables se publican en `latest` y las versiones preliminares en `beta`. El flujo solo modifica la etiqueta del canal elegido. La CI de cada push o PR solo verifica el paquete.
 - Confirma la versión y el canal de distribución con el responsable de la publicación. Traslada las notas de `Unreleased` a esa versión con la fecha efectiva.
 - Confirma que los enlaces de documentación, repositorio e incidencias son accesibles al público destinatario. Añade los enlaces e insignias del registro cuando exista la ficha publicada.
 - Revisa el rango de dependencias, la licencia, los avisos de terceros y los archivos incluidos. Confirma los permisos del ámbito `@neural-ui`, el registro y las credenciales fuera de los archivos del proyecto.
 - Después de cualquier cambio de versión, visibilidad o metadatos, vuelve a generar el paquete y verifica el archivo exacto que se va a distribuir. Registra el hash, la revisión de Git y los resultados. Publicar, crear etiquetas remotas y desplegar el showcase requieren autorización independiente.
 
-## 4. Publicar una beta desde GitHub Actions
+## 4. Publicar desde GitHub Actions
 
 Configura una sola vez el Trusted Publisher de npm para `@neural-ui/react`. Selecciona GitHub Actions, propietario `PedroMorenoTrujillo`, repositorio `neural-ui-react` y archivo `publish.yml`. Deja el entorno vacío. Habilita los permisos de publicación directa y de gestión de dist-tags. No guardes un token de npm en GitHub.
 
@@ -59,4 +59,4 @@ Instala ese archivo en la copia aislada del showcase. Tras verificarlo, inicia l
 gh workflow run publish.yml --ref main -f version="$VERSION" -f sha256="$SHA256"
 ```
 
-El primer trabajo recompila y contrasta el archivo. Solo el segundo recibe el permiso de identidad OIDC. Si la versión ya existe, solo se pueden actualizar sus etiquetas cuando coincida la integridad SHA-512. Antes de actualizar el showcase, confirma ambas etiquetas con `npm view @neural-ui/react dist-tags --prefer-online`. Si cambia el canal predeterminado, revisa el flujo antes de iniciar otra beta.
+El primer trabajo recompila y contrasta el archivo. Solo el segundo recibe el permiso de identidad OIDC. Si la versión ya existe, solo se pueden actualizar sus etiquetas cuando coincida la integridad SHA-512. Antes de actualizar el showcase, confirma la etiqueta de la versión y comprueba que la del otro canal se conserva con `npm view @neural-ui/react dist-tags --prefer-online`.

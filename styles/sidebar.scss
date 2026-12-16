@@ -14,7 +14,7 @@
   z-index: var(--neu-z-overlay, 400);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--neu-transition-slow);
+  transition: opacity var(--neu-transition-slow, 350ms ease);
 
   &--visible {
     opacity: 1;
@@ -38,8 +38,8 @@
   flex-direction: column;
   transform: translateX(-100%);
   transition:
-    transform var(--neu-transition-slow),
-    box-shadow var(--neu-transition-slow);
+    transform var(--neu-transition-slow, 350ms ease),
+    box-shadow var(--neu-transition-slow, 350ms ease);
   overflow: hidden;
 
   @include neu-from-mobile {
@@ -237,4 +237,45 @@ dialog.neu-sidebar-frame {
 }
 dialog.neu-sidebar-frame::backdrop {
   background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.neu-sidebar-frame {
+    transition:
+      display var(--neu-transition-slow, 350ms ease) allow-discrete,
+      overlay var(--neu-transition-slow, 350ms ease) allow-discrete;
+
+    &:not([open]) {
+      pointer-events: none;
+    }
+  }
+
+  @starting-style {
+    dialog.neu-sidebar-frame[open] > .neu-sidebar__overlay {
+      opacity: 0;
+    }
+
+    dialog.neu-sidebar-frame[open] > .neu-sidebar {
+      transform: translateX(-100%);
+      box-shadow: none;
+
+      &.neu-sidebar--right {
+        transform: translateX(100%);
+      }
+
+      &:dir(rtl) {
+        transform: translateX(100%);
+      }
+
+      &.neu-sidebar--right:dir(rtl) {
+        transform: translateX(-100%);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.neu-sidebar-frame > :is(.neu-sidebar, .neu-sidebar__overlay) {
+    transition: none;
+  }
 }

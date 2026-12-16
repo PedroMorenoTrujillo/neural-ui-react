@@ -101,3 +101,44 @@ dialog.neu-bottom-sheet-frame {
 dialog.neu-bottom-sheet-frame::backdrop {
   background: transparent;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.neu-bottom-sheet-frame {
+    --_sheet-motion: var(--neu-transition-slow, 350ms ease);
+    transition:
+      display var(--_sheet-motion) allow-discrete,
+      overlay var(--_sheet-motion) allow-discrete;
+
+    &:not([open]) {
+      pointer-events: none;
+    }
+
+    > .neu-bottom-sheet {
+      transform: translateY(100%);
+      transition: transform var(--_sheet-motion);
+    }
+
+    > .neu-bottom-sheet__backdrop {
+      opacity: 0;
+      transition: opacity var(--_sheet-motion);
+    }
+
+    &[open] > .neu-bottom-sheet {
+      transform: translateY(0);
+    }
+
+    &[open] > .neu-bottom-sheet__backdrop {
+      opacity: 1;
+    }
+
+    @starting-style {
+      &[open] > .neu-bottom-sheet {
+        transform: translateY(100%);
+      }
+
+      &[open] > .neu-bottom-sheet__backdrop {
+        opacity: 0;
+      }
+    }
+  }
+}

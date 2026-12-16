@@ -28,13 +28,13 @@ try {
   assert.equal(pkg.version, archive.version);
   assert.equal(pkg.types, pkg.exports['.'].types);
   assert.equal(pkg.style, pkg.exports['./styles.css']);
-  if (pkg.version.includes('-beta.')) {
-    assert.ok(!pkg.private);
-    assert.equal(pkg.publishConfig.tag, 'beta');
-    assert.equal(pkg.publishConfig.access, 'public');
-    assert.ok(read('CHANGELOG.md').includes('## ' + pkg.version + ' '));
-    assert.ok(read('README.md').includes('npm install @neural-ui/react@beta'));
-  }
+  const beta = pkg.version.includes('-beta.');
+  assert.ok(!pkg.private);
+  assert.equal(pkg.publishConfig.tag, beta ? 'beta' : 'latest');
+  assert.equal(pkg.publishConfig.access, 'public');
+  assert.ok(read('CHANGELOG.md').includes('## ' + pkg.version + ' '));
+  const command = 'npm install @neural-ui/react' + (beta ? '@beta' : '');
+  assert.ok(read('README.md').split('\n').includes(command));
   assert.equal(pkg.license, 'MIT');
   assert.match(read('LICENSE'), /MIT License/);
   assert.ok(pkg.author && pkg.repository?.url && pkg.description);

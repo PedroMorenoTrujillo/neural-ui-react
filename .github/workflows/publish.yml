@@ -1,10 +1,10 @@
-name: Publish React beta
+name: Publish React
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Exact beta version in package.json
+        description: Exact release version in package.json
         required: true
         type: string
       sha256:
@@ -38,7 +38,7 @@ jobs:
           node-version: '22.22.3'
       - name: Check release inputs
         run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]
           [[ -z "$EXPECTED" || "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
           test "$(node -p "require('./package.json').name")" = '@neural-ui/react'
           test "$(node -p "require('./package.json').version")" = "$VERSION"
@@ -76,7 +76,7 @@ jobs:
         with:
           name: react-package
       - run: npm install --global npm@11.21.3 --ignore-scripts
-      - name: Publish the verified beta and promote the same bytes
+      - name: Publish the verified package to its release channel
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -89,10 +89,12 @@ jobs:
           file="neural-ui-react-$VERSION.tgz"
           echo "$EXPECTED  $file" | sha256sum --check
           package="@neural-ui/react"
+          tag=latest
+          if [[ "$VERSION" == *-beta.* ]]; then tag=beta; fi
           integrity="sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
           versions=$(npm view "$package" versions --json --prefer-online)
           if ! jq -e --arg v "$VERSION" 'index($v) != null' <<< "$versions" >/dev/null; then
-            npm publish "$file" --access public --tag beta --provenance --ignore-scripts --loglevel=verbose
+            npm publish "$file" --access public --tag "$tag" --provenance --ignore-scripts --loglevel=verbose
           fi
           # npm can accept a publish with HTTP 202 before the tarball is available.
           for attempt in {1..60}; do
@@ -110,16 +112,14 @@ jobs:
             echo "Waiting for npm to serve $package@$VERSION ($attempt/60)"
             sleep 10
           done
-          for tag in beta latest; do
-            if [[ "$(npm view "$package" "dist-tags.$tag" --prefer-online)" != "$VERSION" ]]; then
-              npm dist-tag add "$package@$VERSION" "$tag" --loglevel=verbose
-            fi
-          done
+          if [[ "$(npm view "$package" "dist-tags.$tag" --prefer-online)" != "$VERSION" ]]; then
+            npm dist-tag add "$package@$VERSION" "$tag" --loglevel=verbose
+          fi
           npm dist-tag ls "$package"
           for attempt in {1..12}; do
             tags=$(npm view "$package" dist-tags --json --prefer-online)
-            if jq -e --arg v "$VERSION" '.beta == $v and .latest == $v' <<< "$tags"; then exit 0; fi
+            if jq -e --arg v "$VERSION" --arg tag "$tag" '.[$tag] == $v' <<< "$tags"; then exit 0; fi
             sleep 5
           done
-          echo "::error::Could not confirm both npm tags"
+          echo "::error::Could not confirm npm tag $tag"
           exit 1

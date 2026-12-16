@@ -94,6 +94,7 @@ export function Compare({
         disabled && 'neu-compare--disabled',
         className,
       )}
+      data-slide-on-hover={slideOnHover || undefined}
       style={
         {
           width: '100%',
