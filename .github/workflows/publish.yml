@@ -81,13 +81,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          echo "Publishing $GITHUB_WORKFLOW_REF with npm $(npm --version)"
+          test -n "$ACTIONS_ID_TOKEN_REQUEST_URL" && test -n "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" || {
+            echo "::error::GitHub did not provide the OIDC request context"
+            exit 1
+          }
           file="neural-ui-react-$VERSION.tgz"
           echo "$EXPECTED  $file" | sha256sum --check
           package="@neural-ui/react"
           integrity="sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
           versions=$(npm view "$package" versions --json --prefer-online)
           if ! jq -e --arg v "$VERSION" 'index($v) != null' <<< "$versions" >/dev/null; then
-            npm publish "$file" --access public --tag beta --provenance --ignore-scripts
+            npm publish "$file" --access public --tag beta --provenance --ignore-scripts --loglevel=verbose
           fi
           for attempt in {1..10}; do
             remote=$(npm view "$package@$VERSION" dist.integrity --prefer-online || true)
@@ -97,7 +102,7 @@ jobs:
           test "$remote" = "$integrity"
           for tag in beta latest; do
             if [[ "$(npm view "$package" "dist-tags.$tag" --prefer-online)" != "$VERSION" ]]; then
-              npm dist-tag add "$package@$VERSION" "$tag"
+              npm dist-tag add "$package@$VERSION" "$tag" --loglevel=verbose
             fi
           done
           npm dist-tag ls "$package"
