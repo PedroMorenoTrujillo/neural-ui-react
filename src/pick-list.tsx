@@ -10,6 +10,7 @@ export type PickListProps = State<readonly string[]> & {
   options: readonly string[];
   renderItem?: (item: string) => React.ReactNode;
   labels: [string, string];
+  /** Items that cannot be selected. They still participate in ordering, drag transfers and move-all. */
   locked?: readonly string[];
   filter?: boolean;
   filterLabels?: [string?, string?];
@@ -87,7 +88,9 @@ export function PickList({
         [],
     ).find((el) => el.value === pending.item);
     (
-      button ??
+      (button?.disabled
+        ? button.parentElement?.querySelector<HTMLButtonElement>('.neu-pick-list__item-move:enabled')
+        : button) ??
       column?.querySelector<HTMLInputElement>('input') ??
       column
     )?.focus();
@@ -97,28 +100,24 @@ export function PickList({
     if (
       disabled ||
       from === to ||
-      locked.includes(from) ||
-      locked.includes(to) ||
       !shown.includes(from) ||
       !shown.includes(to)
     )
       return;
-    const ordered = shown.filter((s) => !locked.includes(s));
+    const ordered = shown.slice();
     const dest = ordered.indexOf(to);
     ordered.splice(ordered.indexOf(from), 1);
     ordered.splice(dest, 0, from);
     let i = 0;
     const next = lists[side].map((s) =>
-      shown.includes(s) && !locked.includes(s) ? ordered[i++]! : s,
+      shown.includes(s) ? ordered[i++]! : s,
     );
     focus.current = { side, item: from };
     if (side === 0) update(next, target);
     else update(source, next);
   }
-  function transfer(side: Side, selected: readonly string[], at?: number) {
-    const moved = lists[side].filter(
-      (s) => selected.includes(s) && !locked.includes(s),
-    );
+  function transfer(side: Side, candidates: readonly string[], at?: number) {
+    const moved = lists[side].filter((s) => candidates.includes(s));
     if (disabled || !moved.length) return;
     const rest = lists[side].filter((s) => !moved.includes(s));
     const destination = side === 0 ? 1 : 0;
@@ -137,7 +136,6 @@ export function PickList({
         !root.current ||
         !column ||
         column.parentElement !== root.current ||
-        locked.includes(from.item) ||
         !visible(from.side).includes(from.item)
       )
         return;
@@ -151,7 +149,7 @@ export function PickList({
         if (!row) return;
         const i = Array.from(rows).indexOf(row);
         const to = shown[i];
-        if (to === undefined || from.item === to || locked.includes(to)) return;
+        if (to === undefined || from.item === to) return;
         return {
           element: row,
           edge: shown.indexOf(from.item) < i ? 'after' : 'before',
@@ -200,8 +198,8 @@ export function PickList({
             </span>
           )}
           {shown.map((s, i) => {
-            const fixed = disabled || locked.includes(s),
-              dragSource = drag.source({ side, item: s }, s, fixed),
+            const selectionDisabled = disabled || locked.includes(s),
+              dragSource = drag.source({ side, item: s }, s, disabled),
               selected = marked.includes(s);
             return (
               <div
@@ -224,7 +222,7 @@ export function PickList({
                   type="button"
                   aria-pressed={selected}
                   {...dragSource}
-                  disabled={fixed}
+                  disabled={selectionDisabled}
                   className={cx(
                     'neu-pick-list__option',
                     selected && 'is-selected',
@@ -248,9 +246,7 @@ export function PickList({
                       className="neu-pick-list__item-move"
                       type="button"
                       key={delta}
-                      disabled={
-                        fixed || other === undefined || locked.includes(other)
-                      }
+                      disabled={disabled || other === undefined}
                       aria-label={(delta < 0 ? up : down) + ' ' + s}
                       onClick={() => {
                         if (other !== undefined) move(side, s, other);
@@ -276,7 +272,7 @@ export function PickList({
             all = i >= 2;
           const candidates = (
             all && moveAllScope === 'all' ? lists[side] : visible(side)
-          ).filter((s) => !locked.includes(s) && (all || marked.includes(s)));
+          ).filter((s) => all || (!locked.includes(s) && marked.includes(s)));
           return (
             <button
               type="button"
