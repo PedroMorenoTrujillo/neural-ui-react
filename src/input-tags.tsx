@@ -92,6 +92,7 @@ export function InputTags({
   ...state
 }: InputTagsProps) {
   const [items, set] = useValue<readonly string[]>(state, []);
+  const needsTag = required && !items.length;
   const [text, edit] = useState(''),
     [dismiss, hide] = useState(false),
     [cursor, highlight] = useState(-1);
@@ -246,7 +247,10 @@ export function InputTags({
           aria-labelledby={labelledBy || undefined}
           aria-busy={loading}
           aria-required={required || ariaRequired}
-          required={required && !items.length}
+          required={needsTag}
+          // A draft is not a submitted tag. Until the first tag is added,
+          // required rejects empty text and the empty pattern rejects drafts.
+          pattern={needsTag ? '' : undefined}
           aria-invalid={invalid}
           onFocus={() => {
             focus(true);

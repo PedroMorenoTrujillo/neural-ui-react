@@ -9,6 +9,41 @@ import { Table } from '../dist/table.js';
 import { Select } from '../dist/select.js';
 import { TreeSelect } from '../dist/tree-select.js';
 import { FilterBuilder } from '../dist/filter-builder.js';
+import { InputTags } from '../dist/input-tags.js';
+import { Uploader } from '../dist/uploader.js';
+
+test('upload zones preserve the instruction, destination and required hint', () => {
+  const render = (dropzoneLabel) =>
+    renderToString(h(Uploader, {
+      label: 'Invoices',
+      headline: 'PDF',
+      description: 'Drop a file',
+      required: true,
+      dropzoneLabel,
+      onFiles() {},
+    }));
+  for (const label of [undefined, 'Invoices']) {
+    const markup = render(label);
+    assert.match(markup, /aria-label="PDF Drop a file · Invoices"/);
+    assert.match(markup, /aria-label="Choose file · Invoices"/);
+    assert.match(markup, /role="button" aria-describedby="[^"]+-required"/);
+  }
+  assert.match(render('Upload'), /aria-label="PDF Drop a file · Upload · Invoices"/);
+});
+
+test('required InputTags counts submitted tags, not the editor draft', () => {
+  const render = (required, value) =>
+    renderToString(h(InputTags, { name: 'tags', label: 'Tags', required, value }));
+  const empty = render(true, []);
+  assert.match(empty, / required=""/);
+  assert.match(empty, / pattern=""/);
+  assert.doesNotMatch(empty, / name="tags"/);
+  const filled = render(true, ['React']);
+  assert.match(filled, / name="tags"[^>]*value="React"/);
+  assert.match(filled, /aria-required="true"/);
+  assert.doesNotMatch(filled, / (required|pattern)=/);
+  assert.doesNotMatch(render(false, []), / (required|pattern)=/);
+});
 
 const city = { label: 'Madrid', value: 'm' };
 test('selected content resolves the single value on server render', () => {

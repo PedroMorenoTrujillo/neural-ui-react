@@ -123,6 +123,12 @@ export function Uploader({
   const disabled = inactive || readOnly;
   const inputID = inputId || id + '-input';
   const hasError = !!(invalid || error || rejected.length);
+  const visibleHeadline = headline !== chooseLabel ? headline : undefined;
+  const instruction = [visibleHeadline, description].filter(Boolean).join(' ');
+  function withDestination(action: string, extra?: string) {
+    const parts = new Set([action, extra, label].filter(Boolean));
+    return Array.from(parts).join(' · ') || chooseLabel;
+  }
   const descriptionIds =
     [
       dropzone && id + '-description',
@@ -215,19 +221,9 @@ export function Uploader({
           <>
             <div
               className="neu-uploader__dropzone"
-              aria-label={
-                dropzoneLabel
-                  ? [dropzoneLabel, headline, description]
-                      .filter(Boolean)
-                      .join(' ')
-                  : undefined
-              }
+              aria-label={withDestination(instruction, dropzoneLabel)}
               role="button"
-              aria-describedby={
-                [label && id, required && id + '-required']
-                  .filter(Boolean)
-                  .join(' ') || undefined
-              }
+              aria-describedby={required ? id + '-required' : undefined}
               aria-disabled={disabled || undefined}
               tabIndex={disabled ? -1 : 0}
               onKeyDown={(e) => {
@@ -269,8 +265,8 @@ export function Uploader({
                 </svg>
               </div>
               <div className="neu-uploader__copy">
-                {headline && headline !== chooseLabel && (
-                  <p className="neu-uploader__headline">{headline} </p>
+                {visibleHeadline && (
+                  <p className="neu-uploader__headline">{visibleHeadline} </p>
                 )}
                 <p
                   id={id + '-description'}
@@ -286,6 +282,7 @@ export function Uploader({
                 className="neu-uploader__picker-trigger"
                 ref={button}
                 disabled={disabled}
+                aria-label={withDestination(chooseLabel)}
                 aria-describedby={descriptionIds}
                 onClick={choose}
               >

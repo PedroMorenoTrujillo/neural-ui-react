@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2 — 2026-12-20
+
+- Uploader and DataImporter now include the destination in the accessible names of drop zones and their file picker buttons. The visible instructions remain part of the name.
+- Required InputTags fields now require a confirmed tag. A draft or whitespace alone can no longer pass form validation.
+
 ## 1.0.1 — 2026-12-20
 
 - VirtualList keeps the requested scroll position when the browser replaces offscreen rows. This prevents a three-row jump after scrolling from the top in Chrome.
