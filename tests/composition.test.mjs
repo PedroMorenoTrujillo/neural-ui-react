@@ -147,7 +147,7 @@ test('Nav retains the disabled link name and role without a destination', () => 
   }
 });
 
-test('draggable lists put the grip before the option and lock it with its item', () => {
+test('draggable lists keep the handle and move controls active on unselectable items', () => {
   const items = ['Atlas', 'Locked'];
   for (const [List, props] of [
     [OrderList, { label: 'Order', defaultValue: items }],
@@ -162,13 +162,30 @@ test('draggable lists put the grip before the option and lock it with its item',
     const options = [...html.matchAll(/__option\b/g)];
     assert.deepEqual(
       grips.map((m) => m[1]),
-      ['true', 'false'],
+      ['true', 'true'],
     );
     assert.equal(options.length, 2);
     assert.ok(grips[0].index < options[0].index);
     assert.ok(
       options[0].index < grips[1].index && grips[1].index < options[1].index,
     );
+    assert.match(html, /<button[^>]*disabled=""[^>]*>Locked<\/button>/);
+    assert.doesNotMatch(html.match(/<button[^>]*aria-label="Up Locked"[^>]*>/)[0], /disabled=/);
+    const disabled = renderToString(h(List, { ...props, disabled: true, dragDrop: true }));
+    assert.doesNotMatch(disabled, /draggable="true"/);
     assert.doesNotMatch(render(false), /__drag-handle/);
   }
+});
+
+test('PickList includes a locked filter hit only in move-all actions', () => {
+  const html = renderToString(h(PickList, {
+    labels: ['Source', 'Target'],
+    options: ['A', 'Locked'],
+    locked: ['Locked'],
+    filter: true,
+    defaultFilterValues: ['Locked', ''],
+  }));
+  assert.match(html, /<button[^>]*aria-label="Add selected"[^>]*disabled=""/);
+  assert.match(html, /<button[^>]*aria-label="Add all"[^>]*>/);
+  assert.doesNotMatch(html.match(/<button[^>]*aria-label="Add all"[^>]*>/)[0], /disabled=/);
 });
