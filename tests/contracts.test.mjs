@@ -11,6 +11,7 @@ import {
   CodeBlock,
   Listbox,
   ToastContainer,
+  VirtualList,
 } from '../dist/index.js';
 const read = (x) =>
   JSON.parse(readFileSync(new URL(x, import.meta.url), 'utf8'));
@@ -163,4 +164,16 @@ test('toast text uses paragraphs without nesting block content in a paragraph', 
     toast(h('div', null, 'Details')),
     /<div class="neu-toast__message"><div>Details<\/div><\/div>/,
   );
+});
+
+test('VirtualList owns scroll positioning when replacing virtual rows', () => {
+  const html = renderToString(h(VirtualList, {
+    items: Array.from({ length: 200 }, (_, i) => i),
+    height: 288,
+    rowHeight: 48,
+    label: 'Projects',
+    getKey: id => id,
+    renderItem: id => String(id),
+  }));
+  assert.match(html, /class="neu-virtual-list__viewport"[^>]*overflow-anchor:none/);
 });

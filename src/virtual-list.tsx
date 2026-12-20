@@ -83,7 +83,8 @@ export function VirtualList<T>({
         role="region"
         aria-label={label}
         className="neu-virtual-list__viewport"
-        style={{ height, overflow: 'auto', padding: 0, width: '100%' }}
+        // The virtual spacers already preserve the offset when rows are replaced.
+        style={{ height, overflow: 'auto', overflowAnchor: 'none', padding: 0, width: '100%' }}
         onScroll={(e) => set(e.currentTarget.scrollTop)}
       >
         {!items.length && emptyLabel != null ? (

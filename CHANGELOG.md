@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — 2026-12-20
+
+- VirtualList keeps the requested scroll position when the browser replaces offscreen rows. This prevents a three-row jump after scrolling from the top in Chrome.
+
 ## 1.0.0 — 2026-12-16
 
 First stable release of Neural UI for React 19. Install with `npm install @neural-ui/react`.

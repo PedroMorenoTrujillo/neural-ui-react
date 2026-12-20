@@ -1,6 +1,6 @@
 {
   "name": "@neural-ui/react",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "React components for forms, data tables, schedules and document workflows, with TypeScript and CSS design tokens.",
   "license": "MIT",
   "author": "Pedro Moreno Trujillo",
