@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.3 — 2026-12-21
 
 - OrderList and PickList allow unselectable rows to move via arrows or drag handles. PickList includes them in move-all actions while keeping them out of selected-only transfers.
 - Range sliders reserve 44 px for touch interaction and keep the visible thumb at 18 px.
