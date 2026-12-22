@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 — 2026-12-22
+
+- Tooltip accepts non-interactive JSX through the existing `text` prop and exports `TooltipProps`. The hint follows the trigger on scroll and resize, flips at viewport edges and stays visible when the pointer moves onto it.
+
 ## 1.0.3 — 2026-12-21
 
 - OrderList and PickList allow unselectable rows to move via arrows or drag handles. PickList includes them in move-all actions while keeping them out of selected-only transfers.
