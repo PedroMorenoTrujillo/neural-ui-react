@@ -9818,7 +9818,7 @@
       {
         "name": "text",
         "required": true,
-        "type": "string"
+        "type": "ReactNode"
       },
       {
         "name": "onClick",
