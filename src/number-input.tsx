@@ -1,4 +1,5 @@
 'use client';
+import { numericPaste } from './number-input-paste.js';
 import { Icon } from './icons.js';
 import { useId, useState, type ComponentPropsWithRef } from 'react';
 export type NumberInputProps = Omit<
@@ -34,11 +35,31 @@ export function NumberInput({
   const uid = useId(),
     field = id ?? uid;
   const [raw, update] = useState(String(props.defaultValue ?? ''));
+  const [stepBase] = useState(() =>
+    String(props.value ?? props.defaultValue ?? ''),
+  );
   const value = String(props.value ?? raw);
   const formatted =
     formatValue && value !== '' && Number.isFinite(Number(value))
       ? formatValue(Number(value))
       : undefined;
+  function canCommit(input: HTMLInputElement) {
+    if (!input.validity.valid) return false;
+    // React updates the value attribute of controlled inputs. Without min
+    // this moves the native step base to the edit itself, making it always valid.
+    if (
+      !formatValue ||
+      props.value == null ||
+      input.min ||
+      !input.step ||
+      input.step === 'any'
+    )
+      return true;
+    const check = input.cloneNode(false) as HTMLInputElement;
+    check.defaultValue = stepBase;
+    check.value = input.value;
+    return !check.validity.stepMismatch;
+  }
   function step(up: boolean) {
     const input = document.getElementById(field) as HTMLInputElement;
     if (props.step === 'any') return;
@@ -106,6 +127,27 @@ export function NumberInput({
             update(e.target.value);
             props.onChange?.(e);
           }}
+          onPaste={(e) => {
+            props.onPaste?.(e);
+            if (
+              !formatValue ||
+              e.defaultPrevented ||
+              props.readOnly ||
+              props.disabled
+            )
+              return;
+            const text = e.clipboardData.getData('text/plain');
+            const number = numericPaste(text);
+            if (number === text) return;
+            e.preventDefault();
+            // type=number has no setRangeText. Insert at the current selection
+            // through the browser editor to preserve undo and native input events.
+            if (number !== null) {
+              const doc = e.currentTarget.ownerDocument;
+              if (doc.activeElement === e.currentTarget)
+                doc.execCommand?.('insertText', false, number);
+            }
+          }}
           onKeyDown={(e) => {
             props.onKeyDown?.(e);
             if (
@@ -116,10 +158,13 @@ export function NumberInput({
               return;
             const el = e.currentTarget;
             if (e.key === 'Enter') {
-              if (el.validity.valid)
+              if (canCommit(el))
                 onCommit?.(el.value === '' ? null : el.valueAsNumber);
               return;
             }
+            // Formatted fields expose the raw number on focus. Let Home and
+            // End move the caret there, including native Shift selection.
+            if (formatValue) return;
             const bound =
               e.key === 'Home' ? el.min : e.key === 'End' ? el.max : '';
             if (bound !== '') {
