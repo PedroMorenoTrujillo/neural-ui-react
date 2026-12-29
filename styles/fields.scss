@@ -90,35 +90,6 @@ select.neu-listbox__options {
   outline-offset: 1px;
 }
 
-.neu-number-input__control--formatted {
-  position: relative;
-}
-.neu-number-input__display {
-  position: absolute;
-  inset-inline: 11px 2.5rem;
-  top: 50%;
-  transform: translateY(-50%);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
-  color: var(--neu-text);
-  font-variant-numeric: tabular-nums;
-}
-.neu-number-input__control--formatted > .neu-number-input__field:not(:focus) {
-  color: transparent;
-}
-.neu-number-input__field:focus + .neu-number-input__display {
-  display: none;
-}
-@media (forced-colors: active) {
-  .neu-number-input__control--formatted > .neu-number-input__field:not(:focus) {
-    color: FieldText;
-  }
-  .neu-number-input__display {
-    display: none;
-  }
-}
 .neu-knob__dial > input {
   position: absolute;
   inset: 0;

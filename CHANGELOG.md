@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 — 2026-12-29
+
+- Formatted NumberInput fields keep Home and End available for caret navigation, hide the display value while editing with individual styles, and preserve decimal places when pasting grouped currency amounts. Enter checks the original step base for controlled values without a minimum.
+
 ## 1.1.0 — 2026-12-22
 
 - Tooltip accepts non-interactive JSX through the existing `text` prop and exports `TooltipProps`. The hint follows the trigger on scroll and resize, flips at viewport edges and stays visible when the pointer moves onto it.
